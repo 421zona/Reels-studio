@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Reel Studio">
+  <defs>
+    <linearGradient id="bg" x1="0.2" y1="0" x2="0.8" y2="1">
+      <stop offset="0%" stop-color="#617557" />
+      <stop offset="100%" stop-color="#4B5C43" />
+    </linearGradient>
+    <linearGradient id="card" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#FBF7EF" />
+      <stop offset="100%" stop-color="#F2E9D9" />
+    </linearGradient>
+  </defs>
+  <rect x="10" y="10" width="492" height="492" rx="108" fill="url(#bg)" />
+  <circle cx="256" cy="256" r="192" fill="none" stroke="#FAF6EE" stroke-opacity="0.22" stroke-width="6" />
+  <rect x="151" y="87" width="210" height="338" rx="32" fill="url(#card)" />
+  <rect x="178" y="120" width="48" height="11" rx="5.5" fill="#55674C" />
+  <rect x="232" y="120" width="48" height="11" rx="5.5" fill="#876548" />
+  <rect x="286" y="120" width="48" height="11" rx="5.5" fill="#C2B29D" />
+  <circle cx="256" cy="248" r="61" fill="#55674C" fill-opacity="0.12" />
+  <path d="M236 214 L236 282 L294 248 Z" fill="#55674C" stroke="#55674C" stroke-width="14" stroke-linejoin="round" />
+  <rect x="197" y="349" width="118" height="13" rx="6.5" fill="#876548" />
+  <rect x="219" y="374" width="74" height="12" rx="6" fill="#C2B29D" />
+</svg>

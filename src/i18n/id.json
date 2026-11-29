@@ -1,0 +1,921 @@
+{
+  "meta": {
+    "pageTitle": "Reel Studio — Motion Graphic Harian 9:16",
+    "pageDescription": "Buat Reels harian 1080×1920 untuk ibu rumah tangga: rumah, anak, dapur, keuangan, dan rutinitas.",
+    "ogTitle": "Reel Studio — Motion Graphic Harian 9:16",
+    "ogDescription": "Animasi motion graphic vertikal 1080×1920 berdurasi 20 detik siap untuk Instagram Reels dan YouTube Shorts."
+  },
+  "lang": {
+    "switcherAria": "Pilih bahasa aplikasi",
+    "idLabel": "ID",
+    "enLabel": "EN",
+    "switchedToast": "Bahasa diubah ke Bahasa Indonesia."
+  },
+  "app": {
+    "name": "Reel Studio",
+    "subtitle": "20 dtk · Siap Reels",
+    "tagline": "Buat Reels harian untuk ibu rumah tangga: rumah, anak, dapur, keuangan, dan rutinitas.",
+    "stageAria": "Panggung animasi vertikal 1080 kali 1920",
+    "inspectorAria": "Panel kontrol studio motion graphic"
+  },
+  "buttons": {
+    "play": "Putar",
+    "pause": "Jeda",
+    "playAria": "Putar animasi",
+    "pauseAria": "Jeda animasi",
+    "downloadMp4": "Unduh MP4",
+    "downloadMp4Aria": "Unduh video MP4",
+    "redownloadMp4": "Unduh Ulang MP4",
+    "redownloadShort": "Unduh ulang",
+    "rendering": "Merender...",
+    "renderingWebm": "Merender WebM...",
+    "exportWebm": "Alternatif .WebM",
+    "exportFrames": "Ekspor Frame",
+    "exportingFrames": "Mengekspor {current}/{total}...",
+    "copyCaptionFull": "Salin Caption Lengkap",
+    "copyCaptionShort": "Salin Caption",
+    "captionCopied": "Caption disalin",
+    "copiedShort": "Disalin",
+    "copyFailed": "Gagal menyalin",
+    "failedShort": "Gagal",
+    "newVideo": "Buat Video Baru",
+    "surpriseMe": "Surprise Me!",
+    "makingVideo": "Membuat video…",
+    "weeklyQueue": "Antrean 7 Hari",
+    "history": "Riwayat",
+    "historyWithCount": "Riwayat ({count})",
+    "advancedSettings": "Atur Lanjutan",
+    "close": "Tutup",
+    "cancel": "Batal",
+    "proceedDownload": "Tetap Unduh",
+    "fix": "Perbaiki",
+    "shuffleSound": "Acak Suara",
+    "shuffleTheme": "Acak Lagi",
+    "saveTheme": "Simpan Tema",
+    "uploadNarration": "Unggah Narasi (Opsional)",
+    "remove": "Hapus",
+    "viewImage": "Lihat gambar",
+    "apply": "Terapkan",
+    "changeHook": "Ganti Hook",
+    "resetExample": "Reset ke Contoh",
+    "surpriseVisual": "Surprise Visual!",
+    "shuffleVisual": "Acak Visual",
+    "saveFavorite": "Simpan Favorit",
+    "returnFavoriteVisual": "Kembali ke Style Favorit",
+    "shuffle": "Acak",
+    "start": "Mulai",
+    "exit": "Keluar",
+    "replay": "Putar Ulang",
+    "open": "Buka",
+    "createVariation": "Buat Ulang Variasi",
+    "redownload": "Unduh Ulang",
+    "createVideo": "Buat Video",
+    "fillSevenRandom": "Isi 7 Tema Acak",
+    "downloadPng": "Unduh PNG"
+  },
+  "chips": {
+    "groupAria": "Pilihan yang diubah saat Surprise Me!",
+    "sound": "Sound",
+    "vibe": "Vibe",
+    "theme": "Tema",
+    "pickAtLeastOne": "Pilih minimal satu"
+  },
+  "daily": {
+    "selectThemeLabel": "Pilih tema",
+    "selectThemeAria": "Pilih tema Reels siap pakai",
+    "selectThemePlaceholder": "Pilih tema",
+    "surpriseThemeOption": "✨ Surprise tema",
+    "activeThemeKicker": "Tema Aktif",
+    "defaultThemeTitle": "Merapikan rumah saat anak rewel",
+    "defaultThemeMeta": "15 menit · Contoh awal",
+    "defaultThemeDuration": "15 menit",
+    "customThemeFallbackTitle": "Tema Kustom",
+    "customThemeMeta": "15–30 menit · Tema Kustom",
+    "favoriteThemeMeta": "{duration} · Tema Favorit",
+    "bankThemeMeta": "{duration} · Bank Tema #{index}/{total}",
+    "historyThemeMeta": "Riwayat · {date}",
+    "variationThemeMeta": "Variasi baru · {title}",
+    "variationBanner": "Vibe: {vibe} • Sound: {sound} • Formula: {formula}",
+    "variationCreated": "Variasi baru dibuat • Vibe: {vibe} • Sound: {sound}",
+    "historyOpened": "Riwayat dibuka: {title}",
+    "themeApplied": "Tema “{title}” diterapkan.",
+    "typeCustomThemeFirst": "Ketik judul tema kustom terlebih dahulu.",
+    "favoriteLoaded": "Tema favorit dimuat.",
+    "favoriteRemoved": "Tema dihapus dari favorit.",
+    "favoriteSavedStorage": "“{title}” disimpan ke favorit.",
+    "favoriteSavedSession": "“{title}” disimpan untuk sesi ini.",
+    "themeGroupFallback": "Tema Harian",
+    "themeGroups": {
+      "rumah": "Rumah & Beres-beres",
+      "parenting": "Parenting & Rutinitas Anak",
+      "dapur": "Dapur & Menu",
+      "keuangan": "Keuangan & Belanja",
+      "produktivitas": "Produktivitas & Waktu",
+      "selfcare": "Self-care & Ketenangan",
+      "tips": "Tips Praktis"
+    },
+    "formulas": {
+      "problem_solution": "Problem → Solusi",
+      "three_steps": "3 Langkah Cepat",
+      "tips_15": "Tips 15 Menit",
+      "small_habit": "Kebiasaan Kecil",
+      "before_after": "Sebelum → Sesudah",
+      "daily_checklist": "Checklist Harian"
+    }
+  },
+  "stage": {
+    "placeholderTitle": "Preview akan muncul di sini",
+    "placeholderHint": "Pilih tema atau tekan Surprise Me!",
+    "loadingVideo": "Menyiapkan video…",
+    "videoGenerationFailed": "Video belum berhasil dibuat. Coba lagi.",
+    "iconFoleyActive": "Icon Foley aktif: {label}",
+    "focusToggleOn": "Aktif",
+    "focusToggleOff": "Fokus",
+    "hookControlsAria": "Kontrol fokus interaktif",
+    "commentSend": "Mulai",
+    "readyToRecordAria": "Siap merekam layar",
+    "animationDoneAria": "Animasi selesai",
+    "previewModalTitle": "Pratinjau PNG 1080 × 1920",
+    "previewModalNoteBefore": "Di Safari iPad, tekan lama pada gambar di bawah lalu pilih ",
+    "previewModalNoteStrong": "Simpan ke Foto",
+    "previewModalNoteAfter": " jika unduhan tidak otomatis tersimpan.",
+    "previewModalImgAlt": "Pratinjau scene motion graphic 1080 kali 1920",
+    "sceneLabelPrefix": "Scene {num}",
+    "viewFileAria": "Lihat {file}",
+    "motionWidgets": {
+      "default": {
+        "chatBubble": "Mulai dari 1 area?",
+        "commentPlaceholder": "Pilih 1 sudut dulu...",
+        "strikeWord": "Bereskan semua sekaligus",
+        "barCaption": "Rumah rapi bertahap",
+        "stampText": "1 AREA CUKUP",
+        "ctaLockText": "SIMPAN BESOK"
+      },
+      "kitchen": {
+        "chatBubble": "Cek bahan dulu yuk?",
+        "commentPlaceholder": "Catat 1 menu ringkas...",
+        "strikeWord": "Masak ribet pagi-pagi",
+        "barCaption": "Persiapan dapur bertahap",
+        "stampText": "SIAP 15 MENIT",
+        "ctaLockText": "SIMPAN RESEP"
+      },
+      "finance": {
+        "chatBubble": "Pisah pos belanja dulu?",
+        "commentPlaceholder": "Catat 1 prioritas pos...",
+        "strikeWord": "Belanja tanpa batas",
+        "barCaption": "Kontrol pos lebih rapi",
+        "stampText": "HEMAT TERUKUR",
+        "ctaLockText": "SIMPAN POLA"
+      },
+      "kids": {
+        "chatBubble": "Ajak anak pilih 1?",
+        "commentPlaceholder": "Tulis 1 rutinitas tenang...",
+        "strikeWord": "Paksa selesai sekaligus",
+        "barCaption": "Ritme anak makin tenang",
+        "stampText": "TENANG BERTAHAP",
+        "ctaLockText": "COBA HARI INI"
+      },
+      "time": {
+        "chatBubble": "Pasang timer 15 menit?",
+        "commentPlaceholder": "Tulis 1 target hari ini...",
+        "strikeWord": "Tumpuk semua daftar",
+        "barCaption": "Alur waktu lebih jelas",
+        "stampText": "FOKUS TERARAH",
+        "ctaLockText": "KUNCI JADWAL"
+      },
+      "counterUnits": {
+        "minutesFocus": "MENIT FOKUS",
+        "mainBuckets": "POS UTAMA",
+        "routineDays": "HARI RUTIN",
+        "percentOrganized": "% TERATUR",
+        "quickMinutes": "MENIT CEPAT",
+        "percentSaved": "% LEBIH HEMAT",
+        "minutesReady": "MENIT SIAP",
+        "minutesCalm": "MENIT TENANG"
+      },
+      "terminalLines": [
+        "> fokus: {tag}",
+        "> ubah: cara pandang",
+        "> langkah 01/03 · mulai",
+        "> langkah 02/03 · proses",
+        "> langkah 03/03 · kunci",
+        "> selesai: simpan cepat"
+      ],
+      "terminalFallbackTag": "15 menit"
+    }
+  },
+  "resultCard": {
+    "statusSaved": "{ext} tersimpan ✅",
+    "subtitleCaptionReminder": "Jangan lupa caption untuk posting.",
+    "specsLine": "{ext} • 1080 × 1920 • {seconds} detik • Stereo",
+    "savedFilePrefix": "Tersimpan: {fileName}",
+    "dismissAria": "Tutup kartu hasil"
+  },
+  "exportCheck": {
+    "title": "Periksa cepat sebelum unduh:",
+    "durationOutOfRange": "Durasi video di luar rentang ideal 15–22 detik ({seconds} dtk).",
+    "missingRequired": "Teks wajib masih kosong: {fields}.",
+    "tooLong": "Teks terlalu panjang untuk layar vertikal: {fields}.",
+    "shariaViolation": "Konten mengandung kata yang tidak sesuai panduan aplikasi ({term}).",
+    "noVideoStream": "Stream video tidak tersedia di browser ini.",
+    "noAudioStream": "Stream audio browser tidak tersedia.",
+    "soundMutedWarn": "Suara foley sedang mati (video akan diekspor tanpa audio)."
+  },
+  "export": {
+    "preparingRender": "Menyiapkan render...",
+    "checkingWebm": "Memeriksa dukungan WebM...",
+    "preparingVideoAudio": "Menyiapkan ekspor video & audio...",
+    "preparingAacMp4": "Menyiapkan audio stereo AAC & MP4...",
+    "muxingAac": "Menggabungkan audio stereo AAC...",
+    "renderingMp4": "Merender video MP4 (1080×1920)...",
+    "verifyingMp4": "Memverifikasi audio & MP4...",
+    "preparingStream": "Menyiapkan stream audio stereo & {ext}...",
+    "recordingVideo": "Merekam video {ext} + audio stereo...",
+    "finalizingVideo": "Menyelesaikan file video...",
+    "downloadingVideo": "Mengunduh video...",
+    "cancelled": "Render video dibatalkan.",
+    "webmUnsupported": "Format WebM belum didukung browser ini. Gunakan tombol Unduh MP4 atau Mode Rekam di Safari.",
+    "videoUnsupported": "Browser ini belum mendukung ekspor video. Gunakan Mode Rekam di Safari.",
+    "pngReadyDefault": "PNG siap disimpan.",
+    "pngUnsupported": "Browser tidak mendukung ekspor gambar.",
+    "pngReadySingle": "{fileName} siap (1080×1920 PNG).",
+    "pngTapView": "Ketuk Lihat gambar untuk menyimpan PNG.",
+    "pngBatchReady": "{count} frame siap: scene-1.png – scene-{count}.png (1080×1920 PNG).",
+    "pngBatchFailed": "Gagal mengekspor frame. Coba unduh per scene di daftar.",
+    "narrationUnsupported": "Browser tidak dapat membaca file audio narasi.",
+    "narrationLoading": "Memuat narasi...",
+    "narrationReadError": "File audio narasi tidak dapat dibaca. Gunakan format MP3, M4A, atau WAV.",
+    "secShort": "dtk",
+    "secLong": "detik"
+  },
+  "studio": {
+    "title": "Atur Lanjutan",
+    "subtitle": "Suara · Teks · Warna & Ikon",
+    "aria": "Pengaturan lanjutan studio",
+    "closeAria": "Tutup pengaturan lanjutan",
+    "tabsAria": "Navigasi pengaturan lanjutan",
+    "tabSound": "Suara & Alat",
+    "tabText": "Edit Teks",
+    "tabDesign": "Desain & Ikon",
+    "soundKitTitle": "Sound Motion Kit",
+    "soundKitActiveMood": "Mood aktif: {mood}",
+    "soundKitAria": "Pemilih Sound Motion Kit non-musik",
+    "soundKitAuto": "Otomatis",
+    "soundKitAutoPrefix": "Otomatis ({name})",
+    "soundKitVariation": "Variasi #{seed}",
+    "iconFoleyOn": "Icon Foley: Aktif",
+    "iconFoleyOff": "Icon Foley: Nonaktif",
+    "motionMoodTitle": "Mood Gerak",
+    "motionMoodSub": "Otomatis / Manual",
+    "motionMoodAria": "Pemilih mood gerak",
+    "motionMoodAuto": "Otomatis",
+    "motionMoodDescAuto": "Otomatis ({mood}) · Menyesuaikan ritme transisi dengan tema.",
+    "motionMoodDescSnappy": "Snappy · Transisi whip-slide & color-flip tegas dan energik.",
+    "motionMoodDescCalm": "Calm · Transisi iris lembut dengan tekstur scrapbook tenang.",
+    "motionMoodDescFocus": "Focus · Garis lengkung rapi dan gerak terarah minim distraksi.",
+    "timelineAria": "Linimasa animasi 20 detik",
+    "clockFormat": "{current} / 20.0 dtk",
+    "soundOn": "Suara Aktif",
+    "soundOff": "Suara Mati",
+    "recordMode": "Mode Rekam",
+    "narrationInputAria": "Unggah file audio narasi opsional",
+    "favoritesTitle": "Tema Favorit",
+    "favoritesCount": "{count} tersimpan",
+    "favoritesEmpty": "Belum ada tema favorit. Klik Simpan Tema untuk menyimpan teks saat ini.",
+    "favoritesLoadAria": "Muat tema favorit {title}",
+    "favoritesRemoveAria": "Hapus tema favorit {title}",
+    "customThemeLabel": "Tema Kustom",
+    "customThemePlaceholder": "Contoh: Bekal sekolah praktis 15 menit",
+    "sceneInputLabels": [
+      "1. Hook",
+      "2. Pesan Utama",
+      "3. Langkah 1",
+      "4. Langkah 2",
+      "5. Langkah 3",
+      "6. CTA"
+    ],
+    "sceneShortLabels": [
+      "Hook",
+      "Pesan utama",
+      "Langkah 1",
+      "Langkah 2",
+      "Langkah 3",
+      "CTA"
+    ],
+    "scenePanelLabels": [
+      "Scene 1 · Hook",
+      "Scene 2 · Pesan utama",
+      "Scene 3 · Langkah 1",
+      "Scene 4 · Langkah 2",
+      "Scene 5 · Langkah 3",
+      "Scene 6 · CTA"
+    ],
+    "sceneTimeRanges": [
+      "0–3 dtk",
+      "3–7 dtk",
+      "7–10,3 dtk",
+      "10,3–13,7 dtk",
+      "13,7–17 dtk",
+      "17–20 dtk"
+    ],
+    "scenePlaceholders": [
+      "Contoh: Anak rewel? Waktu hanya 15 menit?",
+      "Contoh: Jangan berusaha menyelesaikan semua.",
+      "Contoh: Beri 1 tugas kecil",
+      "Contoh: Rapikan 1 area saja",
+      "Contoh: Siapkan 1 makanan sederhana",
+      "Contoh: Simpan untuk besok."
+    ],
+    "wordCount": "{count} / 6 kata",
+    "emptyText": "(Teks kosong)",
+    "sceneAriaEmpty": "Kosong",
+    "jumpToSceneAria": "Lompat ke {scene}",
+    "downloadPngAria": "Unduh PNG 1080 kali 1920 untuk {scene}",
+    "qualityCheckTitle": "Cek Kualitas Teks",
+    "qualityCheckScore": "{passed} / {total} lulus",
+    "sceneListTitle": "Daftar Scene & Unduh PNG Satuan",
+    "sceneListCount": "6 scene",
+    "activeStyleKicker": "Style Aktif",
+    "favoriteStyleTag": "Style Favorit",
+    "favoriteMark": "Favorit",
+    "colorPaletteTitle": "Palet Warna & Style",
+    "colorPaletteCount": "10 pilihan",
+    "colorPaletteAria": "Pilihan 10 style visual",
+    "sceneIconsTitle": "Ikon Tiap Adegan",
+    "sceneIconsSub": "Otomatis sesuai tema",
+    "sceneIconLabels": [
+      "Adegan 1 · Hook",
+      "Adegan 2 · Pesan Utama",
+      "Adegan 3 · Langkah 1",
+      "Adegan 4 · Langkah 2",
+      "Adegan 5 · Langkah 3",
+      "Adegan 6 · CTA"
+    ],
+    "sceneIconSelectAria": [
+      "Pilih ikon Adegan 1 Hook",
+      "Pilih ikon Adegan 2 Pesan Utama",
+      "Pilih ikon Adegan 3 Langkah 1",
+      "Pilih ikon Adegan 4 Langkah 2",
+      "Pilih ikon Adegan 5 Langkah 3",
+      "Pilih ikon Adegan 6 CTA"
+    ],
+    "sceneIconShuffleAria": [
+      "Acak ikon Adegan 1 Hook",
+      "Acak ikon Adegan 2 Pesan Utama",
+      "Acak ikon Adegan 3 Langkah 1",
+      "Acak ikon Adegan 4 Langkah 2",
+      "Acak ikon Adegan 5 Langkah 3",
+      "Acak ikon Adegan 6 CTA"
+    ],
+    "visualRandomFeedback": "Style acak: {name}.",
+    "visualFavSaved": "Style favorit disimpan: {name}.",
+    "visualFavSession": "Style favorit disetel untuk sesi ini: {name}.",
+    "visualFavReturned": "Kembali ke style favorit: {name}."
+  },
+  "quality": {
+    "q1Title": "1. Hook jelas dalam 3 detik",
+    "q1Empty": "Hook masih kosong. Saran revisi: tulis 1 situasi atau pertanyaan konkret dalam 3–6 kata.",
+    "q1Long": "Hook terlalu panjang ({count} kata) untuk 3 detik. Saran revisi: ringkas jadi maksimal 6 kata.",
+    "q1Short": "Hook terlalu singkat sehingga konteks belum jelas. Saran revisi: sebutkan situasi nyata dalam 3–6 kata.",
+    "q1Vague": "Pembuka terlalu umum. Saran revisi: langsung mulai dari masalah yang dirasakan penonton.",
+    "q1Pass": "Ringkas ({count} kata) dan langsung terbaca dalam 3 detik.",
+    "q2Title": "2. Maksimal 6 kata per layar",
+    "q2Over": "Lebih dari 6 kata di: {scenes}. Saran revisi: potong kata penghubung agar singkat.",
+    "q2OverItem": "{label} ({count} kata)",
+    "q2Empty": "Masih kosong di: {scenes}. Saran revisi: isi 2–6 kata agar layar terbaca utuh.",
+    "q2Pass": "Semua 6 layar berisi 6 kata atau kurang.",
+    "q3Title": "3. CTA sudah jelas",
+    "q3Empty": "CTA masih kosong. Saran revisi: tambahkan ajakan jelas seperti “Simpan untuk besok.”",
+    "q3NoVerb": "Belum ada kata kerja ajakan yang jelas. Saran revisi: awali dengan tindakan seperti “Simpan…”, “Coba…”, atau “Bagikan…”.",
+    "q3Long": "Ajakan sudah ada, namun terlalu panjang ({count} kata). Saran revisi: padatkan menjadi 2–5 kata.",
+    "q3Pass": "Ajakan tindakan sudah jelas dan langsung mudah diikuti.",
+    "q4Title": "4. Bebas kalimat generik / seperti AI",
+    "q4Fail": "Terdeteksi frasa klise di {items}. Saran revisi: ganti dengan bahasa sehari-hari yang konkret.",
+    "q4Pass": "Bahasa terasa natural, spesifik, dan tidak klise.",
+    "q5Title": "5. Tidak ada klaim tanpa sumber",
+    "q5Fail": "Terdeteksi klaim di {items}. Saran revisi: sebutkan sumber jelas atau ubah jadi saran praktis.",
+    "q5Pass": "Tidak ditemukan statistik, klaim ilmiah, atau janji mutlak tanpa sumber.",
+    "q6Title": "6. Sesuai panduan konten syariat",
+    "q6Fail": "Terdapat istilah terlarang di {items}. Ganti dengan bahasa yang sesuai panduan aplikasi.",
+    "q6Pass": "Seluruh teks bersih, positif, dan sesuai panduan aplikasi."
+  },
+  "soundKits": {
+    "snappy": {
+      "fullName": "Snappy / Urgent",
+      "desc": "Klik mekanis renyah, whoosh udara pendek, tick cepat, shutter ganda"
+    },
+    "calm": {
+      "fullName": "Calm / Cozy",
+      "desc": "Tap kayu lembut, pop bubble rendah, gesekan kertas halus, ambience ruangan pelan"
+    },
+    "planner": {
+      "fullName": "Tactile / Planner",
+      "desc": "Toggle switch, pencil tick, stamp thud, counter tick"
+    },
+    "playful": {
+      "fullName": "Playful / Fun",
+      "desc": "Pop ringan, bounce pendek, klik plastik ringan, swish kartu"
+    },
+    "clean": {
+      "fullName": "Clean / Minimal",
+      "desc": "Klik halus, swish pendek, tap lembut, ambience minimal"
+    },
+    "dramatic": {
+      "fullName": "Dramatic / Impact",
+      "desc": "Stamp berat, whoosh dalam, riser noise pendek, thud final"
+    }
+  },
+  "iconFoley": {
+    "icon_bottle": "Botol",
+    "icon_book": "Buku",
+    "icon_glass": "Gelas",
+    "icon_basket": "Keranjang",
+    "icon_key": "Kunci",
+    "icon_clock": "Jam",
+    "icon_coin": "Koin/uang",
+    "icon_paper": "Kertas/checklist",
+    "icon_cloth": "Pakaian",
+    "icon_plate": "Piring",
+    "icon_switch": "Saklar",
+    "icon_box": "Kotak"
+  },
+  "icons": {
+    "categories": {
+      "kitchen": "Dapur & Makan",
+      "home": "Rumah & Beres-beres",
+      "kids": "Anak & Rutinitas",
+      "time": "Manajemen & Waktu",
+      "finance": "Keuangan & Belanja"
+    },
+    "items": {
+      "utensils": "Sendok & Garpu",
+      "bowl": "Mangkuk Hangat",
+      "apple": "Apel & Bahan Segar",
+      "lunchbox": "Kotak Bekal",
+      "bottle": "Botol Minum",
+      "timer": "Timer Cepat",
+      "cup": "Cangkir Hangat",
+      "glass": "Gelas Minum",
+      "plate": "Piring Makan",
+      "sparkles": "Kilau Bersih",
+      "broom": "Sapu Rumah",
+      "box": "Kotak Penyimpanan",
+      "hanger": "Hanger & Cucian",
+      "home": "Rumah Tenang",
+      "basket": "Keranjang Rapi",
+      "key": "Kunci Rumah",
+      "switch": "Saklar Lampu",
+      "blocks": "Balok Mainan",
+      "book": "Buku & Belajar",
+      "moon-star": "Tidur & Bintang",
+      "sun": "Matahari Pagi",
+      "backpack": "Ransel Sekolah",
+      "clock": "Jam Analog",
+      "calendar": "Kalender Jadwal",
+      "list-checks": "Checklist Bertahap",
+      "clipboard": "Clipboard Nota",
+      "check-circle": "Centang Selesai",
+      "bookmark": "Simpan & Tandai",
+      "shopping-bag": "Tas Belanja",
+      "coins": "Koin Hemat",
+      "calculator": "Kalkulator",
+      "receipt": "Nota Belanja"
+    }
+  },
+  "visualStyles": {
+    "warm": {
+      "name": "Tenang & Hangat",
+      "desc": "Kertas krem · ikon garis · gerak lembut"
+    },
+    "modern": {
+      "name": "Bersih & Modern",
+      "desc": "Putih bersih · geometris · tegas halus"
+    },
+    "storybook": {
+      "name": "Buku Anak",
+      "desc": "Pastel lembut · garis ramah · organik"
+    },
+    "editorial": {
+      "name": "Editorial Minimal",
+      "desc": "Tipografi besar · ruang kosong · wipe"
+    },
+    "feminine": {
+      "name": "Lembut & Feminin",
+      "desc": "Putih pucat · pink muted · ungu lembut"
+    },
+    "nature": {
+      "name": "Nature Calm",
+      "desc": "Hijau embun · daun zaitun · kayu hangat"
+    },
+    "warm-paper": {
+      "name": "Warm Paper",
+      "desc": "Kertas linen · lumut teduh · oker kopi"
+    },
+    "soft-retro": {
+      "name": "Soft Retro",
+      "desc": "Krem pastel · teal teduh · karang lembut"
+    },
+    "night-calm": {
+      "name": "Night Calm",
+      "desc": "Biru gelap · teks krem · aksen mint"
+    },
+    "playful-clean": {
+      "name": "Playful Clean",
+      "desc": "Bentuk bulat · warna cerah · pop kecil"
+    }
+  },
+  "history": {
+    "title": "Riwayat Video",
+    "subtitle": "10 video terakhir tersimpan di browser",
+    "aria": "Riwayat video terakhir",
+    "closeAria": "Tutup riwayat video",
+    "listAria": "Daftar riwayat video",
+    "empty": "Belum ada riwayat video. Unduh MP4 untuk menyimpan otomatis 10 video terakhir di browser ini.",
+    "untitled": "Tanpa judul",
+    "today": "Hari ini",
+    "months": ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"],
+    "statusAria": "Status konten untuk {title}",
+    "metaLine": "Vibe: {vibe} · Sound: {sound} · {style}",
+    "statuses": {
+      "Draft": "Draft",
+      "Siap Posting": "Siap Posting",
+      "Sudah Diposting": "Sudah Diposting"
+    },
+    "redownloading": "Mengunduh ulang: {fileName}",
+    "fileUnavailable": "File sudah tidak tersedia. Klik \"Buka\" lalu \"Unduh MP4\" untuk membuat ulang."
+  },
+  "queue": {
+    "title": "Antrean 7 Hari",
+    "subtitle": "Senin – Minggu · Siapkan konten harian",
+    "aria": "Antrean konten 7 hari",
+    "closeAria": "Tutup antrean 7 hari",
+    "listAria": "Daftar antrean konten Senin sampai Minggu",
+    "days": ["Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu", "Minggu"],
+    "statuses": {
+      "Kosong": "Kosong",
+      "Draft dibuat": "Draft dibuat",
+      "Siap posting": "Siap posting",
+      "Sudah diposting": "Sudah diposting"
+    },
+    "summaryReady": "{count} dari 7 video siap posting",
+    "summaryPostedSuffix": " · {count} sudah diposting",
+    "summaryEmpty": "{count} slot masih kosong",
+    "summaryDraftSuffix": " · {count} draft dibuat",
+    "badgeReady": "{count}/7 siap",
+    "badgeFilled": "{count}/7 terisi",
+    "waitExportFill": "Tunggu proses unduh video selesai terlebih dahulu.",
+    "allSevenFilled": "Semua 7 hari sudah memiliki video. Ganti tema manual pada hari yang ingin diubah.",
+    "filledAllSeven": "7 tema berbeda sudah diisi untuk Senin–Minggu. Klik \"Buat Video\" pada hari yang siap dibuat.",
+    "filledSomeSlots": "{count} slot kosong diisi tema unik tanpa duplikat.",
+    "waitExportCreate": "Tunggu proses unduh MP4 selesai sebelum membuat video baru.",
+    "pickThemeFirst": "Pilih tema dulu untuk hari {day}.",
+    "videoCreatedDraft": "Video {day} dibuat (Draft). Tinjau di pratinjau, lalu klik Unduh MP4 di bawah video.",
+    "markedStatus": "{day} ditandai \"{status}\".",
+    "captionCopiedForDay": "Caption disalin untuk {day}.",
+    "selectThemeForDayAria": "Pilih tema untuk hari {day}",
+    "changeStatusForDayAria": "Ubah status konten {day}"
+  },
+  "sharia": {
+    "accordionTitle": "Laporan QC Syariat",
+    "badgeSafe": "QC Syariat: Aman",
+    "badgeAlert": "Perlu Perbaikan ({count})",
+    "labelThemesChecked": "Jumlah Tema Diperiksa",
+    "labelThemesReplaced": "Tema Dihapus / Diganti",
+    "labelIconsRemoved": "Ikon Dihapus",
+    "labelTermsBlocked": "Kata Terlarang Diblokir",
+    "labelAudioCaption": "Audio & Caption / Hashtag",
+    "valThemesChecked": "{count} tema siap pakai diperiksa (ID & EN · 0 tema terlarang tersisa)",
+    "valThemesReplaced": "{count} tema diganti: {details}",
+    "valThemesReplacedNone": "Tidak ada tema yang perlu diganti",
+    "valIconsRemoved": "{count} ikon dihapus: {details}",
+    "valIconsRemovedNone": "0 ikon dihapus ({count} ikon objek benda mati lulus audit ID & EN)",
+    "valTermsBlocked": "{count} istilah terlarang ID & EN aktif diblokir (ulang tahun, birthday, party, Valentine, Halloween, alkohol, rokok, club, musik, dll.)",
+    "valTermsBlockedAttempts": " · {count} input ditolak sesi ini",
+    "valAudioCaption": "Audio 100% foley non-musik & non-vokal · Caption positif (ID & EN) · 3–5 hashtag halal",
+    "replacedThemeDetail": "Ide Acara Ulang Tahun Sederhana → Menyiapkan Hadiah Sederhana untuk Keluarga",
+    "blockMsg": "Tema ini tidak tersedia. Pilih tema yang sesuai panduan aplikasi.",
+    "issueTheme": "Tema “{title}” ({lang}) mengandung istilah terlarang: {terms}",
+    "issueIcon": "Ikon “{label}” ({lang}) perlu ditinjau ({term})",
+    "issueActiveTitle": "Judul tema aktif mengandung kata terlarang: {terms}",
+    "issueScene": "{scene} mengandung kata terlarang: {terms}",
+    "issueSoundKit": "Sound Kit {kit} mengandung kata terlarang: {terms}"
+  },
+  "caption": {
+    "fallbackHook": "Langkah sederhana bikin rutinitas rumah lebih tenang",
+    "fallbackCta": "Simpan untuk dicoba di rumah",
+    "hashtags": {
+      "kitchen": ["#DapurBersih", "#TipsDapur", "#MenuRumahan"],
+      "kids": ["#ParentingHarian", "#RutinitasAnak", "#KeluargaTenang"],
+      "finance": ["#KeuanganRumah", "#BelanjaBijak", "#HematHarian"],
+      "home": ["#RumahRapi", "#BeresRumah", "#TipsRumahTangga"],
+      "time": ["#ManajemenWaktu", "#RutinitasHalal", "#KebiasaanBaik"],
+      "defaults": {
+        "kitchen": ["#DapurBersih", "#TipsDapur", "#MenuRumahan", "#RutinitasHalal", "#RumahRapi"],
+        "kids": ["#ParentingHarian", "#RutinitasAnak", "#KeluargaTenang", "#RutinitasHalal", "#RumahRapi"],
+        "finance": ["#KeuanganRumah", "#BelanjaBijak", "#HematHarian", "#RutinitasHalal", "#TipsRumahTangga"],
+        "time": ["#ManajemenWaktu", "#RutinitasHalal", "#KebiasaanBaik", "#RumahRapi", "#ParentingHarian"],
+        "home": ["#RumahRapi", "#BeresRumah", "#RutinitasHalal", "#TipsRumahTangga", "#DapurBersih"]
+      },
+      "coreTag": "#RutinitasHalal"
+    }
+  },
+  "pwa": {
+    "offlineNotice": "Mode offline aktif · Reel Studio tetap berjalan lokal di browser.",
+    "onlineRestored": "Koneksi internet tersambung kembali.",
+    "installPrompt": "Pasang Reel Studio di layar utama agar lebih cepat dibuka setiap hari.",
+    "iosInstallHint": "Di Safari iPhone/iPad: tekan Bagikan lalu pilih Tambahkan ke Layar Utama.",
+    "installBtn": "Pasang",
+    "dismissBtn": "Nanti",
+    "installedToast": "Reel Studio berhasil dipasang di perangkat Anda.",
+    "updateAvailable": "Pembaruan Reel Studio tersedia.",
+    "updateReloadBtn": "Perbarui"
+  },
+  "defaultHookPresets": [
+    {
+      "text": "Anak rewel? Waktu hanya 15 menit?",
+      "lines": [
+        { "text": "Anak rewel?", "accent": false },
+        { "text": "Waktu hanya", "accent": true },
+        { "text": "15 menit?", "accent": true }
+      ]
+    },
+    {
+      "text": "Rumah berantakan? Mulai dari satu area saja.",
+      "lines": [
+        { "text": "Rumah berantakan?", "accent": false },
+        { "text": "Mulai dari", "accent": true },
+        { "text": "satu area saja.", "accent": true }
+      ]
+    },
+    {
+      "text": "Hari ini tidak harus sempurna.",
+      "lines": [
+        { "text": "Hari ini", "accent": false },
+        { "text": "tidak harus", "accent": true },
+        { "text": "sempurna.", "accent": true }
+      ]
+    }
+  ],
+  "defaultScenes": [
+    "Anak rewel? Waktu hanya 15 menit?",
+    "Jangan berusaha menyelesaikan semua.",
+    "Beri 1 tugas kecil",
+    "Rapikan 1 area saja",
+    "Siapkan 1 makanan sederhana",
+    "Simpan untuk besok."
+  ],
+  "themes": {
+    "bank-06": {
+      "title": "Jadwal Beres Rumah 20 Menit",
+      "duration": "20 menit",
+      "formulaKey": "problem_solution",
+      "hook": "Rumah berantakan tapi tenaga habis?",
+      "mainMessage": "Bagi kerjaan jadi langkah kecil.",
+      "steps": ["Pilih 1 ruangan paling perlu rapi", "Pasang timer 20 menit saja", "Kerjakan satu sudut tanpa terburu"],
+      "cta": "Mulai dari satu sudut."
+    },
+    "bank-14": {
+      "title": "Atur Jadwal Cuci dan Setrika",
+      "duration": "15 menit",
+      "formulaKey": "three_steps",
+      "hook": "Cucian menumpuk sampai akhir pekan?",
+      "mainMessage": "Pecah jadwal cuci lebih ringan.",
+      "steps": ["Tentukan 3 hari cuci tetap", "Pisahkan baju harian dan sprei", "Lipat segera begitu baju kering"],
+      "cta": "Coba mulai pekan ini."
+    },
+    "bank-15": {
+      "title": "Persiapan Tamu Datang Mendadak",
+      "duration": "15 menit",
+      "formulaKey": "tips_15",
+      "hook": "Tamu datang dalam 15 menit?",
+      "mainMessage": "Fokus area depan rumah dulu.",
+      "steps": ["Kumpulkan barang ke satu keranjang", "Lap cepat meja ruang tamu", "Siapkan minuman hangat paling praktis"],
+      "cta": "Simpan buat momen mendadak."
+    },
+    "bank-21": {
+      "title": "Beres Dapur 10 Menit Sebelum Tidur",
+      "duration": "10 menit",
+      "formulaKey": "small_habit",
+      "hook": "Bangun pagi langsung lihat piring kotor?",
+      "mainMessage": "Cukup reset dapur 10 menit.",
+      "steps": ["Cuci piring terakhir selesai makan", "Lap meja kompor dan wastafel", "Susun botol dan gelas kering"],
+      "cta": "Pagi terasa jauh lebih lega."
+    },
+    "bank-19": {
+      "title": "Rutinitas Pagi Anak Tanpa Drama",
+      "duration": "15 menit",
+      "formulaKey": "problem_solution",
+      "hook": "Pagi hari selalu terburu-buru?",
+      "mainMessage": "Susun urutan pagi yang jelas.",
+      "steps": ["Siapkan seragam dan tas malamnya", "Buat 3 ceklis gambar untuk anak", "Beri jeda 10 menit sebelum berangkat"],
+      "cta": "Terapkan mulai besok pagi."
+    },
+    "bank-05": {
+      "title": "Rutinitas Tidur Anak Lebih Tenang",
+      "duration": "15 menit",
+      "formulaKey": "small_habit",
+      "hook": "Anak susah tidur malam ini?",
+      "mainMessage": "Mulai ritme tenang sebelum tidur.",
+      "steps": ["Matikan layar 30 menit sebelumnya", "Redupkan lampu kamar pelan-pelan", "Bacakan cerita singkat suara lembut"],
+      "cta": "Coba malam ini ya."
+    },
+    "bank-08": {
+      "title": "Ide Main Tanpa Layar di Rumah",
+      "duration": "15 menit",
+      "formulaKey": "problem_solution",
+      "hook": "Anak bosan dan minta gawai?",
+      "mainMessage": "Siapkan sudut main sederhana.",
+      "steps": ["Keluarkan 1 kotak mainan saja", "Ajak main peran 15 menit", "Simpan kembali bersama usai main"],
+      "cta": "Bagikan ke pasangan juga."
+    },
+    "bank-04": {
+      "title": "Temani PR Anak Tanpa Emosi",
+      "duration": "20 menit",
+      "formulaKey": "three_steps",
+      "hook": "Temani PR sering berakhir capek?",
+      "mainMessage": "Pecah belajar jadi sesi singkat.",
+      "steps": ["Mulai dari soal paling mudah", "Beri jeda minum setiap 15 menit", "Puji usahanya bukan cuma nilai"],
+      "cta": "Simpan buat temani belajar."
+    },
+    "bank-16": {
+      "title": "Latihan Soal Ulangan Anak di Rumah",
+      "duration": "20 menit",
+      "formulaKey": "three_steps",
+      "hook": "Besok anak ulangan di sekolah?",
+      "mainMessage": "Latihan ringan lebih cepat masuk.",
+      "steps": ["Pilih 1 bab utama malam ini", "Buat 5 tanya jawab singkat", "Akhiri dengan tidur cukup awal"],
+      "cta": "Coba sebelum waktu ujian."
+    },
+    "bank-01": {
+      "title": "Menu Masak Seminggu dari Isi Kulkas",
+      "duration": "15 menit",
+      "formulaKey": "problem_solution",
+      "hook": "Bingung masak apa minggu ini?",
+      "mainMessage": "Mulai dari bahan di kulkas.",
+      "steps": ["Catat sisa bahan di kulkas", "Susun 5 menu rumahan sederhana", "Dahulukan sayur yang cepat layu"],
+      "cta": "Simpan untuk belanja besok."
+    },
+    "bank-02": {
+      "title": "Ide Bekal Sekolah Anak Cepat",
+      "duration": "15 menit",
+      "formulaKey": "tips_15",
+      "hook": "Pagi ribet siapkan bekal anak?",
+      "mainMessage": "Siapkan sebagian sejak malam.",
+      "steps": ["Pilih 1 karbo dan 1 lauk", "Potong bahan dan simpan kulkas", "Masak cepat 15 menit di pagi hari"],
+      "cta": "Simpan biar pagi tenang."
+    },
+    "bank-10": {
+      "title": "Olah Sisa Lauk Kemarin",
+      "duration": "15 menit",
+      "formulaKey": "before_after",
+      "hook": "Banyak sisa lauk di kulkas?",
+      "mainMessage": "Ubah jadi menu baru hangat.",
+      "steps": ["Suwir atau potong kecil lauk sisa", "Tambahkan sayur segar dan telur", "Tumis cepat dengan bumbu rumahan"],
+      "cta": "Simpan biar tidak mubazir."
+    },
+    "bank-17": {
+      "title": "Food Prep Akhir Pekan 30 Menit",
+      "duration": "30 menit",
+      "formulaKey": "three_steps",
+      "hook": "Hari kerja tidak sempat masak?",
+      "mainMessage": "Siapkan bumbu dasar di akhir pekan.",
+      "steps": ["Buat 2 bumbu dasar favorit", "Cuci bersih sayur lalu tiriskan", "Simpan dalam kotak berlabel tanggal"],
+      "cta": "Simpan untuk akhir pekan."
+    },
+    "bank-03": {
+      "title": "Daftar Belanja Mingguan Hemat",
+      "duration": "15 menit",
+      "formulaKey": "daily_checklist",
+      "hook": "Belanja mingguan sering kelewat batas?",
+      "mainMessage": "Bawa daftar belanja sebelum pergi.",
+      "steps": ["Cek stok dapur sebelum belanja", "Tentukan batas anggaran minggu ini", "Coret barang yang belum mendesak"],
+      "cta": "Coba sebelum ke pasar."
+    },
+    "bank-09": {
+      "title": "Susun Anggaran Rumah Tangga Bulanan",
+      "duration": "20 menit",
+      "formulaKey": "problem_solution",
+      "hook": "Gaji habis tapi bingung kemana?",
+      "mainMessage": "Pisahkan pos sejak awal bulan.",
+      "steps": ["Tulis pengeluaran wajib bulan ini", "Bagi ke 4 amplop mingguan", "Sisihkan tabungan di hari pertama"],
+      "cta": "Coba di awal bulan."
+    },
+    "bank-22": {
+      "title": "Atur Uang Belanja Harian Anti Bocor",
+      "duration": "15 menit",
+      "formulaKey": "problem_solution",
+      "hook": "Jajan kecil diam-diam bikin boros?",
+      "mainMessage": "Catat pengeluaran cepat tiap malam.",
+      "steps": ["Siapkan jatah uang harian terpisah", "Tunggu 1 hari sebelum beli impulsif", "Evaluasi catatan tiap hari Minggu"],
+      "cta": "Simpan biar makin hemat."
+    },
+    "bank-18": {
+      "title": "Menyiapkan Hadiah Sederhana untuk Keluarga",
+      "duration": "20 menit",
+      "formulaKey": "three_steps",
+      "hook": "Ingin beri hadiah keluarga tanpa boros?",
+      "mainMessage": "Apresiasi tulus tak perlu kemewahan.",
+      "steps": ["Tentukan batas anggaran yang wajar", "Pilih benda bermanfaat sehari-hari", "Sertakan catatan doa dan terima kasih"],
+      "cta": "Simpan untuk momen apresiasi."
+    },
+    "bank-13": {
+      "title": "Bagi Tugas Rumah Bareng Pasangan",
+      "duration": "15 menit",
+      "formulaKey": "problem_solution",
+      "hook": "Kerjaan rumah terasa menumpuk sendiri?",
+      "mainMessage": "Sepakati pembagian tugas yang jelas.",
+      "steps": ["Tulis daftar pekerjaan rutin rumah", "Pilih tugas sesuai jam luang", "Evaluasi ringan tiap akhir pekan"],
+      "cta": "Bagikan ke pasangan malam ini."
+    },
+    "bank-07": {
+      "title": "Ringkas Pesan Grup Sekolah Anak",
+      "duration": "15 menit",
+      "formulaKey": "tips_15",
+      "hook": "Grup kelas penuh ratusan pesan?",
+      "mainMessage": "Cukup cek di jam khusus.",
+      "steps": ["Cek grup sekali di sore hari", "Catat tanggal tugas di kalender", "Tandai pesan penting pakai bintang"],
+      "cta": "Simpan agar tak terlewat."
+    },
+    "bank-23": {
+      "title": "Ritme Pagi Ibu Sebelum Anak Bangun",
+      "duration": "15 menit",
+      "formulaKey": "three_steps",
+      "hook": "Pagi langsung hektik begitu melek?",
+      "mainMessage": "Ambil 15 menit tenang duluan.",
+      "steps": ["Minum segelas air putih hangat", "Tulis 3 prioritas hari ini", "Buka jendela hirup udara pagi"],
+      "cta": "Rasakan bedanya besok pagi."
+    },
+    "bank-24": {
+      "title": "Tutup Hari Lebih Tenang dengan 3 Prioritas",
+      "duration": "15 menit",
+      "formulaKey": "daily_checklist",
+      "hook": "Merasa sibuk tapi belum selesai?",
+      "mainMessage": "Fokus 3 hal utama saja.",
+      "steps": ["Pilih 3 tugas paling berdampak", "Kerjakan 1 tugas tanpa disambi", "Syukuri progres kecil hari ini"],
+      "cta": "Simpan buat pengingat harian."
+    },
+    "bank-25": {
+      "title": "Jeda 10 Menit Saat Lelah Mengurus Rumah",
+      "duration": "10 menit",
+      "formulaKey": "problem_solution",
+      "hook": "Badan lelah tapi kerjaan belum habis?",
+      "mainMessage": "Ibu juga berhak ambil jeda.",
+      "steps": ["Letakkan ponsel selama 10 menit", "Duduk tenang sambil minum hangat", "Lanjutkan pelan setelah tenaga kembali"],
+      "cta": "Simpan buat hari yang berat."
+    },
+    "bank-26": {
+      "title": "Tarik Napas Sebelum Marah ke Anak",
+      "duration": "15 menit",
+      "formulaKey": "before_after",
+      "hook": "Emosi gampang naik saat rumah ramai?",
+      "mainMessage": "Beri jeda 5 detik sebelum bicara.",
+      "steps": ["Tarik napas dalam tiga hitungan", "Turunkan nada suara lebih pelan", "Ucapkan arahan dengan kalimat pendek"],
+      "cta": "Peluk diri sendiri hari ini."
+    },
+    "bank-27": {
+      "title": "Me-Time Singkat Ibu di Malam Hari",
+      "duration": "15 menit",
+      "formulaKey": "small_habit",
+      "hook": "Kapan terakhir punya waktu sendiri?",
+      "mainMessage": "Cukup 15 menit setelah anak tidur.",
+      "steps": ["Matikan notifikasi grup sebentar", "Baca buku atau skincare santai", "Tidur lebih awal tanpa beban"],
+      "cta": "Kamu pantas istirahat tenang."
+    },
+    "bank-11": {
+      "title": "Balas Pesan Guru dengan Sopan",
+      "duration": "15 menit",
+      "formulaKey": "tips_15",
+      "hook": "Bingung susun pesan izin sekolah?",
+      "mainMessage": "Gunakan format singkat dan sopan.",
+      "steps": ["Tulis salam dan nama anak", "Sebutkan alasan izin dengan jelas", "Akhiri ucapan terima kasih singkat"],
+      "cta": "Simpan untuk saat mendesak."
+    },
+    "bank-12": {
+      "title": "Daftar Barang Bawaan Liburan Keluarga",
+      "duration": "20 menit",
+      "formulaKey": "daily_checklist",
+      "hook": "Sering lupa barang saat mudik?",
+      "mainMessage": "Pakai checklist sebelum kemas tas.",
+      "steps": ["Kelompokkan baju per anggota keluarga", "Pisahkan obat dan dokumen penting", "Centang ulang sebelum kunci pintu"],
+      "cta": "Simpan sebelum kemas tas."
+    },
+    "bank-20": {
+      "title": "Rapikan Foto Kenangan Keluarga",
+      "duration": "20 menit",
+      "formulaKey": "three_steps",
+      "hook": "Galeri ponsel penuh foto keluarga?",
+      "mainMessage": "Sortir pelan per satu bulan.",
+      "steps": ["Hapus foto buram dan ganda", "Pilih 10 momen terbaik sebulan", "Simpan salinan di folder aman"],
+      "cta": "Mulai dari bulan ini."
+    },
+    "bank-28": {
+      "title": "Simpan Stok Bahan Dapur Lebih Awet",
+      "duration": "15 menit",
+      "formulaKey": "tips_15",
+      "hook": "Sayur di kulkas cepat layu?",
+      "mainMessage": "Kunci awet ada di wadah kering.",
+      "steps": ["Lap kering sayur sebelum disimpan", "Alasi kotak dengan tisu dapur", "Tutup rapat lalu beri tanggal"],
+      "cta": "Simpan biar belanja lebih awet."
+    }
+  }
+}

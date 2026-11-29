@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>Reel Studio — Offline</title>
+    <meta name="theme-color" content="#FAF6EE" />
+    <link rel="icon" type="image/svg+xml" href="./assets/icons/icon.svg" />
+    <style>
+      :root {
+        --bg: #ECE5D8;
+        --card: #FAF6EE;
+        --sage: #55674C;
+        --sage-hover: #47563F;
+        --ink: #2B231C;
+        --muted: #65594E;
+        --border: rgba(135, 101, 72, 0.2);
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 24px;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Helvetica, Arial, sans-serif;
+      }
+      .card {
+        width: 100%;
+        max-width: 420px;
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 22px;
+        padding: 28px 24px;
+        text-align: center;
+        box-shadow: 0 12px 30px rgba(43, 35, 28, 0.08);
+      }
+      .icon {
+        width: 64px;
+        height: 64px;
+        margin: 0 auto 16px;
+        border-radius: 16px;
+        display: block;
+      }
+      h1 {
+        margin: 0 0 10px;
+        font-size: 1.35rem;
+        line-height: 1.3;
+      }
+      p {
+        margin: 0 0 22px;
+        font-size: 0.95rem;
+        line-height: 1.55;
+        color: var(--muted);
+      }
+      .actions {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 100%;
+        padding: 12px 18px;
+        border-radius: 12px;
+        font-size: 0.95rem;
+        font-weight: 600;
+        text-decoration: none;
+        cursor: pointer;
+        border: 1px solid var(--border);
+        background: #FFFFFF;
+        color: var(--ink);
+      }
+      .btn-primary {
+        background: var(--sage);
+        border-color: var(--sage);
+        color: #FFFFFF;
+      }
+      .btn-primary:hover {
+        background: var(--sage-hover);
+      }
+    </style>
+  </head>
+  <body>
+    <main class="card" role="main">
+      <img class="icon" src="./assets/icons/icon-192.png" alt="Reel Studio" width="64" height="64" />
+      <h1 id="offlineTitle">Sedang tidak ada koneksi internet</h1>
+      <p id="offlineBody">
+        Reel Studio tetap berjalan di perangkat setelah halaman utama tersimpan. Periksa koneksi Anda lalu coba buka kembali.
+      </p>
+      <div class="actions">
+        <button type="button" class="btn btn-primary" id="retryBtn">Coba Lagi</button>
+        <a class="btn" id="homeLink" href="./">Buka Reel Studio</a>
+      </div>
+    </main>
+    <script>
+      (function () {
+        var lang = 'id';
+        try {
+          if (window.localStorage && window.localStorage.getItem('mg_studio_lang_v1') === 'en') {
+            lang = 'en';
+          }
+        } catch (_) {}
+        if (lang === 'en') {
+          document.documentElement.lang = 'en';
+          document.title = 'Reel Studio — Offline';
+          var tEl = document.getElementById('offlineTitle');
+          var bEl = document.getElementById('offlineBody');
+          var rEl = document.getElementById('retryBtn');
+          var hEl = document.getElementById('homeLink');
+          if (tEl) tEl.textContent = 'You are currently offline';
+          if (bEl) bEl.textContent = 'Reel Studio runs locally once cached on your device. Check your connection and try again.';
+          if (rEl) rEl.textContent = 'Try Again';
+          if (hEl) hEl.textContent = 'Open Reel Studio';
+        }
+        var btn = document.getElementById('retryBtn');
+        if (btn) {
+          btn.addEventListener('click', function () {
+            window.location.reload();
+          });
+        }
+      })();
+    </script>
+  </body>
+</html>

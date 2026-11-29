@@ -1,0 +1,921 @@
+{
+  "meta": {
+    "pageTitle": "Reel Studio — Daily 9:16 Motion Graphics",
+    "pageDescription": "Create daily 1080×1920 Reels for homemakers: home, kids, kitchen, budget, and calm routines.",
+    "ogTitle": "Reel Studio — Daily 9:16 Motion Graphics",
+    "ogDescription": "20-second vertical 1080×1920 motion graphics ready for Instagram Reels and YouTube Shorts."
+  },
+  "lang": {
+    "switcherAria": "Select app language",
+    "idLabel": "ID",
+    "enLabel": "EN",
+    "switchedToast": "Language switched to English."
+  },
+  "app": {
+    "name": "Reel Studio",
+    "subtitle": "20s · Reels Ready",
+    "tagline": "Create daily Reels for homemakers: home, kids, kitchen, budget, and routines.",
+    "stageAria": "Vertical 1080 by 1920 animation stage",
+    "inspectorAria": "Motion graphic studio control panel"
+  },
+  "buttons": {
+    "play": "Play",
+    "pause": "Pause",
+    "playAria": "Play animation",
+    "pauseAria": "Pause animation",
+    "downloadMp4": "Download MP4",
+    "downloadMp4Aria": "Download MP4 video",
+    "redownloadMp4": "Download MP4 Again",
+    "redownloadShort": "Download again",
+    "rendering": "Rendering...",
+    "renderingWebm": "Rendering WebM...",
+    "exportWebm": "Alternative .WebM",
+    "exportFrames": "Export Frames",
+    "exportingFrames": "Exporting {current}/{total}...",
+    "copyCaptionFull": "Copy Full Caption",
+    "copyCaptionShort": "Copy Caption",
+    "captionCopied": "Caption copied",
+    "copiedShort": "Copied",
+    "copyFailed": "Copy failed",
+    "failedShort": "Failed",
+    "newVideo": "Create New Video",
+    "surpriseMe": "Surprise Me!",
+    "makingVideo": "Creating video…",
+    "weeklyQueue": "7-Day Queue",
+    "history": "History",
+    "historyWithCount": "History ({count})",
+    "advancedSettings": "Advanced",
+    "close": "Close",
+    "cancel": "Cancel",
+    "proceedDownload": "Download Anyway",
+    "fix": "Fix",
+    "shuffleSound": "Shuffle Sound",
+    "shuffleTheme": "Shuffle Theme",
+    "saveTheme": "Save Theme",
+    "uploadNarration": "Upload Voiceover (Optional)",
+    "remove": "Remove",
+    "viewImage": "View image",
+    "apply": "Apply",
+    "changeHook": "Switch Hook",
+    "resetExample": "Reset to Default",
+    "surpriseVisual": "Surprise Visual!",
+    "shuffleVisual": "Shuffle Style",
+    "saveFavorite": "Save Favorite",
+    "returnFavoriteVisual": "Back to Favorite Style",
+    "shuffle": "Shuffle",
+    "start": "Start",
+    "exit": "Exit",
+    "replay": "Replay",
+    "open": "Open",
+    "createVariation": "Make Variation",
+    "redownload": "Download Again",
+    "createVideo": "Create Video",
+    "fillSevenRandom": "Fill 7 Random Themes",
+    "downloadPng": "Download PNG"
+  },
+  "chips": {
+    "groupAria": "Options randomized by Surprise Me!",
+    "sound": "Sound",
+    "vibe": "Vibe",
+    "theme": "Theme",
+    "pickAtLeastOne": "Select at least one option"
+  },
+  "daily": {
+    "selectThemeLabel": "Choose theme",
+    "selectThemeAria": "Choose a ready-to-use Reels theme",
+    "selectThemePlaceholder": "Choose theme",
+    "surpriseThemeOption": "✨ Surprise theme",
+    "activeThemeKicker": "Active Theme",
+    "defaultThemeTitle": "Tidy the house with a fussy toddler",
+    "defaultThemeMeta": "15 mins · Starter example",
+    "defaultThemeDuration": "15 mins",
+    "customThemeFallbackTitle": "Custom Theme",
+    "customThemeMeta": "15–30 mins · Custom Theme",
+    "favoriteThemeMeta": "{duration} · Favorite Theme",
+    "bankThemeMeta": "{duration} · Theme Bank #{index}/{total}",
+    "historyThemeMeta": "History · {date}",
+    "variationThemeMeta": "New variation · {title}",
+    "variationBanner": "Vibe: {vibe} • Sound: {sound} • Formula: {formula}",
+    "variationCreated": "New variation ready • Vibe: {vibe} • Sound: {sound}",
+    "historyOpened": "Loaded from history: {title}",
+    "themeApplied": "Theme “{title}” applied.",
+    "typeCustomThemeFirst": "Enter a custom theme title first.",
+    "favoriteLoaded": "Favorite theme loaded.",
+    "favoriteRemoved": "Theme removed from favorites.",
+    "favoriteSavedStorage": "“{title}” saved to favorites.",
+    "favoriteSavedSession": "“{title}” saved for this session.",
+    "themeGroupFallback": "Daily Theme",
+    "themeGroups": {
+      "rumah": "Home & Tidying",
+      "parenting": "Parenting & Kids Routines",
+      "dapur": "Kitchen & Meal Ideas",
+      "keuangan": "Budget & Shopping",
+      "produktivitas": "Productivity & Time",
+      "selfcare": "Self-Care & Calm",
+      "tips": "Practical Tips"
+    },
+    "formulas": {
+      "problem_solution": "Problem → Solution",
+      "three_steps": "3 Quick Steps",
+      "tips_15": "15-Min Tips",
+      "small_habit": "Small Habit",
+      "before_after": "Before → After",
+      "daily_checklist": "Daily Checklist"
+    }
+  },
+  "stage": {
+    "placeholderTitle": "Preview will appear here",
+    "placeholderHint": "Pick a theme or tap Surprise Me!",
+    "loadingVideo": "Preparing video…",
+    "videoGenerationFailed": "Could not create the video yet. Please try again.",
+    "iconFoleyActive": "Icon Foley active: {label}",
+    "focusToggleOn": "Active",
+    "focusToggleOff": "Focus",
+    "hookControlsAria": "Interactive focus controls",
+    "commentSend": "Start",
+    "readyToRecordAria": "Ready for screen recording",
+    "animationDoneAria": "Animation completed",
+    "previewModalTitle": "PNG Preview 1080 × 1920",
+    "previewModalNoteBefore": "On iPad Safari, press and hold the image below and tap ",
+    "previewModalNoteStrong": "Save to Photos",
+    "previewModalNoteAfter": " if the download does not start automatically.",
+    "previewModalImgAlt": "1080 by 1920 motion graphic scene preview",
+    "sceneLabelPrefix": "Scene {num}",
+    "viewFileAria": "View {file}",
+    "motionWidgets": {
+      "default": {
+        "chatBubble": "Start with 1 area?",
+        "commentPlaceholder": "Pick 1 corner first...",
+        "strikeWord": "Tidy everything at once",
+        "barCaption": "Steady home reset",
+        "stampText": "1 AREA ONLY",
+        "ctaLockText": "SAVE FOR LATER"
+      },
+      "kitchen": {
+        "chatBubble": "Check the fridge first?",
+        "commentPlaceholder": "Note 1 simple meal...",
+        "strikeWord": "Rushed morning cooking",
+        "barCaption": "Step-by-step kitchen prep",
+        "stampText": "READY IN 15M",
+        "ctaLockText": "SAVE IDEA"
+      },
+      "finance": {
+        "chatBubble": "Split your budget first?",
+        "commentPlaceholder": "Note 1 top priority...",
+        "strikeWord": "Shopping without a list",
+        "barCaption": "Clearer spending control",
+        "stampText": "SMART SAVING",
+        "ctaLockText": "SAVE PLAN"
+      },
+      "kids": {
+        "chatBubble": "Let kids pick 1 task?",
+        "commentPlaceholder": "Write 1 calm routine...",
+        "strikeWord": "Rush through everything",
+        "barCaption": "Calmer daily rhythm",
+        "stampText": "CALM & STEADY",
+        "ctaLockText": "TRY TODAY"
+      },
+      "time": {
+        "chatBubble": "Set a 15-minute timer?",
+        "commentPlaceholder": "Write 1 goal today...",
+        "strikeWord": "Pile up every task",
+        "barCaption": "Clearer daily flow",
+        "stampText": "FOCUSED STEP",
+        "ctaLockText": "LOCK SCHEDULE"
+      },
+      "counterUnits": {
+        "minutesFocus": "FOCUS MINS",
+        "mainBuckets": "KEY BUCKETS",
+        "routineDays": "ROUTINE DAYS",
+        "percentOrganized": "% ORGANIZED",
+        "quickMinutes": "QUICK MINS",
+        "percentSaved": "% MORE SAVED",
+        "minutesReady": "MINS TO READY",
+        "minutesCalm": "CALM MINS"
+      },
+      "terminalLines": [
+        "> focus: {tag}",
+        "> shift: mindset",
+        "> step 01/03 · start",
+        "> step 02/03 · build",
+        "> step 03/03 · lock",
+        "> done: quick save"
+      ],
+      "terminalFallbackTag": "15 mins"
+    }
+  },
+  "resultCard": {
+    "statusSaved": "{ext} saved ✅",
+    "subtitleCaptionReminder": "Don't forget your caption before posting.",
+    "specsLine": "{ext} • 1080 × 1920 • {seconds} secs • Stereo",
+    "savedFilePrefix": "Saved: {fileName}",
+    "dismissAria": "Close result card"
+  },
+  "exportCheck": {
+    "title": "Quick check before downloading:",
+    "durationOutOfRange": "Video duration is outside the ideal 15–22s range ({seconds}s).",
+    "missingRequired": "Required text is empty: {fields}.",
+    "tooLong": "Text is too long for vertical screen: {fields}.",
+    "shariaViolation": "Content contains a term that does not meet app guidelines ({term}).",
+    "noVideoStream": "Video stream capture is not supported in this browser.",
+    "noAudioStream": "Browser audio stream is unavailable.",
+    "soundMutedWarn": "Foley audio is muted (video will export without sound)."
+  },
+  "export": {
+    "preparingRender": "Preparing render...",
+    "checkingWebm": "Checking WebM support...",
+    "preparingVideoAudio": "Preparing video & audio export...",
+    "preparingAacMp4": "Preparing stereo AAC audio & MP4...",
+    "muxingAac": "Muxing stereo AAC audio...",
+    "renderingMp4": "Rendering MP4 video (1080×1920)...",
+    "verifyingMp4": "Verifying audio & MP4...",
+    "preparingStream": "Preparing stereo audio & {ext} stream...",
+    "recordingVideo": "Recording {ext} video + stereo audio...",
+    "finalizingVideo": "Finalizing video file...",
+    "downloadingVideo": "Downloading video...",
+    "cancelled": "Video render cancelled.",
+    "webmUnsupported": "WebM is not supported in this browser. Use Download MP4 or Record Mode in Safari.",
+    "videoUnsupported": "This browser does not support video export yet. Use Record Mode in Safari.",
+    "pngReadyDefault": "PNG ready to save.",
+    "pngUnsupported": "This browser does not support image export.",
+    "pngReadySingle": "{fileName} ready (1080×1920 PNG).",
+    "pngTapView": "Tap View image to save the PNG.",
+    "pngBatchReady": "{count} frames ready: scene-1.png – scene-{count}.png (1080×1920 PNG).",
+    "pngBatchFailed": "Could not export frames. Try downloading individual scenes below.",
+    "narrationUnsupported": "This browser cannot read voiceover audio files.",
+    "narrationLoading": "Loading voiceover...",
+    "narrationReadError": "Could not decode audio file. Please use MP3, M4A, or WAV.",
+    "secShort": "s",
+    "secLong": "secs"
+  },
+  "studio": {
+    "title": "Advanced",
+    "subtitle": "Sound · Text · Colors & Icons",
+    "aria": "Advanced studio settings",
+    "closeAria": "Close advanced settings",
+    "tabsAria": "Advanced settings navigation",
+    "tabSound": "Sound & Tools",
+    "tabText": "Edit Text",
+    "tabDesign": "Design & Icons",
+    "soundKitTitle": "Sound Motion Kit",
+    "soundKitActiveMood": "Active kit: {mood}",
+    "soundKitAria": "Non-musical Sound Motion Kit selector",
+    "soundKitAuto": "Auto",
+    "soundKitAutoPrefix": "Auto ({name})",
+    "soundKitVariation": "Variation #{seed}",
+    "iconFoleyOn": "Icon Foley: On",
+    "iconFoleyOff": "Icon Foley: Off",
+    "motionMoodTitle": "Motion Vibe",
+    "motionMoodSub": "Auto / Manual",
+    "motionMoodAria": "Motion vibe selector",
+    "motionMoodAuto": "Auto",
+    "motionMoodDescAuto": "Auto ({mood}) · Matches transition rhythm to the active theme.",
+    "motionMoodDescSnappy": "Snappy · Crisp whip-slide & color-flip transitions with energy.",
+    "motionMoodDescCalm": "Calm · Gentle iris transitions with soft scrapbook texture.",
+    "motionMoodDescFocus": "Focus · Clean curved lines and structured, low-distraction motion.",
+    "timelineAria": "20-second animation timeline",
+    "clockFormat": "{current} / 20.0s",
+    "soundOn": "Sound On",
+    "soundOff": "Sound Off",
+    "recordMode": "Record Mode",
+    "narrationInputAria": "Upload optional voiceover audio file",
+    "favoritesTitle": "Favorite Themes",
+    "favoritesCount": "{count} saved",
+    "favoritesEmpty": "No favorite themes yet. Tap Save Theme to store the current script.",
+    "favoritesLoadAria": "Load favorite theme {title}",
+    "favoritesRemoveAria": "Remove favorite theme {title}",
+    "customThemeLabel": "Custom Theme",
+    "customThemePlaceholder": "Example: Quick 15-minute school lunch prep",
+    "sceneInputLabels": [
+      "1. Hook",
+      "2. Core Message",
+      "3. Step 1",
+      "4. Step 2",
+      "5. Step 3",
+      "6. CTA"
+    ],
+    "sceneShortLabels": [
+      "Hook",
+      "Core message",
+      "Step 1",
+      "Step 2",
+      "Step 3",
+      "CTA"
+    ],
+    "scenePanelLabels": [
+      "Scene 1 · Hook",
+      "Scene 2 · Core message",
+      "Scene 3 · Step 1",
+      "Scene 4 · Step 2",
+      "Scene 5 · Step 3",
+      "Scene 6 · CTA"
+    ],
+    "sceneTimeRanges": [
+      "0–3s",
+      "3–7s",
+      "7–10.3s",
+      "10.3–13.7s",
+      "13.7–17s",
+      "17–20s"
+    ],
+    "scenePlaceholders": [
+      "Example: Fussy toddler? Only 15 minutes?",
+      "Example: Do not try to finish everything.",
+      "Example: Give 1 tiny task",
+      "Example: Tidy just 1 area",
+      "Example: Prep 1 simple snack",
+      "Example: Save this for tomorrow."
+    ],
+    "wordCount": "{count} / 6 words",
+    "emptyText": "(Empty text)",
+    "sceneAriaEmpty": "Empty",
+    "jumpToSceneAria": "Jump to {scene}",
+    "downloadPngAria": "Download 1080 by 1920 PNG for {scene}",
+    "qualityCheckTitle": "Script Quality Check",
+    "qualityCheckScore": "{passed} / {total} passed",
+    "sceneListTitle": "Scene List & Single PNG Export",
+    "sceneListCount": "6 scenes",
+    "activeStyleKicker": "Active Style",
+    "favoriteStyleTag": "Favorite Style",
+    "favoriteMark": "Favorite",
+    "colorPaletteTitle": "Color Palette & Style",
+    "colorPaletteCount": "10 styles",
+    "colorPaletteAria": "Choose from 10 visual styles",
+    "sceneIconsTitle": "Icons Per Scene",
+    "sceneIconsSub": "Auto-matched to theme",
+    "sceneIconLabels": [
+      "Scene 1 · Hook",
+      "Scene 2 · Core Message",
+      "Scene 3 · Step 1",
+      "Scene 4 · Step 2",
+      "Scene 5 · Step 3",
+      "Scene 6 · CTA"
+    ],
+    "sceneIconSelectAria": [
+      "Choose icon for Scene 1 Hook",
+      "Choose icon for Scene 2 Core Message",
+      "Choose icon for Scene 3 Step 1",
+      "Choose icon for Scene 4 Step 2",
+      "Choose icon for Scene 5 Step 3",
+      "Choose icon for Scene 6 CTA"
+    ],
+    "sceneIconShuffleAria": [
+      "Shuffle icon for Scene 1 Hook",
+      "Shuffle icon for Scene 2 Core Message",
+      "Shuffle icon for Scene 3 Step 1",
+      "Shuffle icon for Scene 4 Step 2",
+      "Shuffle icon for Scene 5 Step 3",
+      "Shuffle icon for Scene 6 CTA"
+    ],
+    "visualRandomFeedback": "Random style: {name}.",
+    "visualFavSaved": "Favorite style saved: {name}.",
+    "visualFavSession": "Favorite style set for this session: {name}.",
+    "visualFavReturned": "Restored favorite style: {name}."
+  },
+  "quality": {
+    "q1Title": "1. Clear hook within 3 seconds",
+    "q1Empty": "Hook is empty. Tip: write 1 relatable moment or question in 3–6 words.",
+    "q1Long": "Hook is too long ({count} words) for 3 seconds. Tip: trim to 6 words max.",
+    "q1Short": "Hook is too short to set context. Tip: name a real moment in 3–6 words.",
+    "q1Vague": "Opening feels too generic. Tip: jump straight into the viewer's real problem.",
+    "q1Pass": "Crisp ({count} words) and readable within 3 seconds.",
+    "q2Title": "2. Max 6 words per screen",
+    "q2Over": "Over 6 words in: {scenes}. Tip: cut filler words to stay scannable.",
+    "q2OverItem": "{label} ({count} words)",
+    "q2Empty": "Still empty in: {scenes}. Tip: add 2–6 words so each screen reads clearly.",
+    "q2Pass": "All 6 screens stay within 6 words.",
+    "q3Title": "3. Clear call to action",
+    "q3Empty": "CTA is empty. Tip: add a simple prompt like “Save this for tomorrow.”",
+    "q3NoVerb": "No clear action verb yet. Tip: start with “Save…”, “Try…”, or “Share…”.",
+    "q3Long": "Call to action is a bit long ({count} words). Tip: tighten to 2–5 words.",
+    "q3Pass": "Action prompt is clear and easy to follow.",
+    "q4Title": "4. Free of generic / AI clichés",
+    "q4Fail": "Cliché phrasing found in {items}. Tip: swap for concrete everyday language.",
+    "q4Pass": "Tone sounds natural, grounded, and human.",
+    "q5Title": "5. No unsupported claims",
+    "q5Fail": "Unsourced claim found in {items}. Tip: cite a source or reframe as a practical tip.",
+    "q5Pass": "No unverified stats, scientific claims, or absolute guarantees.",
+    "q6Title": "6. Meets Sharia content guidelines",
+    "q6Fail": "Restricted term found in {items}. Replace with guideline-friendly wording.",
+    "q6Pass": "All text is clean, constructive, and fully compliant."
+  },
+  "soundKits": {
+    "snappy": {
+      "fullName": "Snappy / Urgent",
+      "desc": "Crisp mechanical clicks, short air whoosh, quick ticks, double shutter"
+    },
+    "calm": {
+      "fullName": "Calm / Cozy",
+      "desc": "Soft wood taps, low bubble pops, gentle paper brush, subtle room tone"
+    },
+    "planner": {
+      "fullName": "Tactile / Planner",
+      "desc": "Toggle switch, pencil tick, stamp thud, counter tick"
+    },
+    "playful": {
+      "fullName": "Playful / Fun",
+      "desc": "Light pops, short bounce, soft plastic click, card swish"
+    },
+    "clean": {
+      "fullName": "Clean / Minimal",
+      "desc": "Subtle clicks, short swish, gentle taps, minimal ambience"
+    },
+    "dramatic": {
+      "fullName": "Dramatic / Impact",
+      "desc": "Heavy stamp, deep whoosh, short noise riser, final thud"
+    }
+  },
+  "iconFoley": {
+    "icon_bottle": "Bottle",
+    "icon_book": "Book",
+    "icon_glass": "Glass",
+    "icon_basket": "Basket",
+    "icon_key": "Key",
+    "icon_clock": "Clock",
+    "icon_coin": "Coins",
+    "icon_paper": "Paper/Checklist",
+    "icon_cloth": "Clothing",
+    "icon_plate": "Plate",
+    "icon_switch": "Switch",
+    "icon_box": "Box"
+  },
+  "icons": {
+    "categories": {
+      "kitchen": "Kitchen & Meals",
+      "home": "Home & Tidying",
+      "kids": "Kids & Routines",
+      "time": "Time & Planning",
+      "finance": "Budget & Shopping"
+    },
+    "items": {
+      "utensils": "Fork & Spoon",
+      "bowl": "Warm Bowl",
+      "apple": "Fresh Produce",
+      "lunchbox": "Lunchbox",
+      "bottle": "Water Bottle",
+      "timer": "Quick Timer",
+      "cup": "Warm Mug",
+      "glass": "Drinking Glass",
+      "plate": "Dinner Plate",
+      "sparkles": "Clean Shine",
+      "broom": "Home Broom",
+      "box": "Storage Box",
+      "hanger": "Hanger & Laundry",
+      "home": "Calm Home",
+      "basket": "Tidy Basket",
+      "key": "House Key",
+      "switch": "Light Switch",
+      "blocks": "Toy Blocks",
+      "book": "Book & Study",
+      "moon-star": "Bedtime & Stars",
+      "sun": "Morning Sun",
+      "backpack": "School Backpack",
+      "clock": "Analog Clock",
+      "calendar": "Schedule Calendar",
+      "list-checks": "Step Checklist",
+      "clipboard": "Notes Clipboard",
+      "check-circle": "Done Checkmark",
+      "bookmark": "Save & Bookmark",
+      "shopping-bag": "Shopping Bag",
+      "coins": "Savings Coins",
+      "calculator": "Budget Calculator",
+      "receipt": "Grocery Receipt"
+    }
+  },
+  "visualStyles": {
+    "warm": {
+      "name": "Calm & Warm",
+      "desc": "Cream paper · line icons · gentle motion"
+    },
+    "modern": {
+      "name": "Clean & Modern",
+      "desc": "Crisp white · geometric · smooth snap"
+    },
+    "storybook": {
+      "name": "Storybook",
+      "desc": "Soft pastels · friendly lines · organic"
+    },
+    "editorial": {
+      "name": "Minimal Editorial",
+      "desc": "Bold type · open space · clean wipe"
+    },
+    "feminine": {
+      "name": "Soft & Delicate",
+      "desc": "Pale blush · muted rose · soft lilac"
+    },
+    "nature": {
+      "name": "Nature Calm",
+      "desc": "Dew green · olive leaf · warm wood"
+    },
+    "warm-paper": {
+      "name": "Warm Paper",
+      "desc": "Linen paper · shaded moss · coffee ochre"
+    },
+    "soft-retro": {
+      "name": "Soft Retro",
+      "desc": "Pastel cream · muted teal · soft coral"
+    },
+    "night-calm": {
+      "name": "Night Calm",
+      "desc": "Deep navy · cream text · mint accents"
+    },
+    "playful-clean": {
+      "name": "Playful Clean",
+      "desc": "Rounded shapes · bright tones · crisp pop"
+    }
+  },
+  "history": {
+    "title": "Video History",
+    "subtitle": "Last 10 videos saved locally in your browser",
+    "aria": "Recent video history",
+    "closeAria": "Close video history",
+    "listAria": "Video history list",
+    "empty": "No video history yet. Download an MP4 to automatically save your last 10 videos in this browser.",
+    "untitled": "Untitled",
+    "today": "Today",
+    "months": ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"],
+    "statusAria": "Content status for {title}",
+    "metaLine": "Vibe: {vibe} · Sound: {sound} · {style}",
+    "statuses": {
+      "Draft": "Draft",
+      "Siap Posting": "Ready to Post",
+      "Sudah Diposting": "Posted"
+    },
+    "redownloading": "Downloading again: {fileName}",
+    "fileUnavailable": "File is no longer cached. Tap \"Open\" then \"Download MP4\" to export again."
+  },
+  "queue": {
+    "title": "7-Day Queue",
+    "subtitle": "Monday – Sunday · Plan daily Reels",
+    "aria": "7-day content queue",
+    "closeAria": "Close 7-day queue",
+    "listAria": "Monday to Sunday content queue",
+    "days": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"],
+    "statuses": {
+      "Kosong": "Empty",
+      "Draft dibuat": "Draft Created",
+      "Siap posting": "Ready to Post",
+      "Sudah diposting": "Posted"
+    },
+    "summaryReady": "{count} of 7 videos ready to post",
+    "summaryPostedSuffix": " · {count} posted",
+    "summaryEmpty": "{count} slots still empty",
+    "summaryDraftSuffix": " · {count} drafts created",
+    "badgeReady": "{count}/7 ready",
+    "badgeFilled": "{count}/7 planned",
+    "waitExportFill": "Please wait until the current video export finishes.",
+    "allSevenFilled": "All 7 days already have videos. Change any day manually if needed.",
+    "filledAllSeven": "7 unique themes filled for Monday–Sunday. Tap \"Create Video\" on any day to start.",
+    "filledSomeSlots": "{count} empty slots filled with unique themes.",
+    "waitExportCreate": "Please wait for the MP4 download to finish before creating a new video.",
+    "pickThemeFirst": "Choose a theme for {day} first.",
+    "videoCreatedDraft": "{day} video created (Draft). Preview it above, then tap Download MP4.",
+    "markedStatus": "{day} marked as \"{status}\".",
+    "captionCopiedForDay": "Caption copied for {day}.",
+    "selectThemeForDayAria": "Choose theme for {day}",
+    "changeStatusForDayAria": "Update content status for {day}"
+  },
+  "sharia": {
+    "accordionTitle": "Sharia Compliance QC",
+    "badgeSafe": "Sharia QC: Safe",
+    "badgeAlert": "Needs Review ({count})",
+    "labelThemesChecked": "Themes Audited",
+    "labelThemesReplaced": "Replaced / Removed Themes",
+    "labelIconsRemoved": "Icons Removed",
+    "labelTermsBlocked": "Blocked Restricted Terms",
+    "labelAudioCaption": "Audio & Caption / Hashtags",
+    "valThemesChecked": "{count} ready-to-use themes audited (ID & EN · 0 restricted themes remaining)",
+    "valThemesReplaced": "{count} theme replaced: {details}",
+    "valThemesReplacedNone": "No themes needed replacement",
+    "valIconsRemoved": "{count} icons removed: {details}",
+    "valIconsRemovedNone": "0 icons removed ({count} inanimate minimalist object icons passed ID & EN audit)",
+    "valTermsBlocked": "{count} ID & EN restricted terms actively blocked (birthday, party, Valentine, Halloween, alcohol, smoking, club, music, etc.)",
+    "valTermsBlockedAttempts": " · {count} inputs blocked this session",
+    "valAudioCaption": "100% non-musical & non-vocal foley audio · Positive captions (ID & EN) · 3–5 halal hashtags",
+    "replacedThemeDetail": "Simple Birthday Ideas → Preparing a Simple Gift for Family",
+    "blockMsg": "This theme is not available. Please choose a theme that follows the app guidelines.",
+    "issueTheme": "Theme “{title}” ({lang}) contains restricted term: {terms}",
+    "issueIcon": "Icon “{label}” ({lang}) needs review ({term})",
+    "issueActiveTitle": "Active theme title contains restricted term: {terms}",
+    "issueScene": "{scene} contains restricted term: {terms}",
+    "issueSoundKit": "Sound Kit {kit} contains restricted term: {terms}"
+  },
+  "caption": {
+    "fallbackHook": "Small daily steps bring real calm to a busy home",
+    "fallbackCta": "Save this to try at home tomorrow",
+    "hashtags": {
+      "kitchen": ["#CleanKitchen", "#KitchenTips", "#HomeCooking"],
+      "kids": ["#DailyParenting", "#KidsRoutine", "#CalmFamily"],
+      "finance": ["#FamilyBudget", "#SmartShopping", "#MindfulSpending"],
+      "home": ["#TidyHome", "#HomeReset", "#HomemakerTips"],
+      "time": ["#TimeManagement", "#MindfulRoutines", "#DailyHabits"],
+      "defaults": {
+        "kitchen": ["#CleanKitchen", "#KitchenTips", "#HomeCooking", "#MindfulRoutines", "#TidyHome"],
+        "kids": ["#DailyParenting", "#KidsRoutine", "#CalmFamily", "#MindfulRoutines", "#TidyHome"],
+        "finance": ["#FamilyBudget", "#SmartShopping", "#MindfulSpending", "#MindfulRoutines", "#HomemakerTips"],
+        "time": ["#TimeManagement", "#MindfulRoutines", "#DailyHabits", "#TidyHome", "#DailyParenting"],
+        "home": ["#TidyHome", "#HomeReset", "#MindfulRoutines", "#HomemakerTips", "#CleanKitchen"]
+      },
+      "coreTag": "#MindfulRoutines"
+    }
+  },
+  "pwa": {
+    "offlineNotice": "Offline mode active · Reel Studio continues working locally in your browser.",
+    "onlineRestored": "Internet connection restored.",
+    "installPrompt": "Install Reel Studio on your home screen for quick daily access.",
+    "iosInstallHint": "On iPhone/iPad Safari: tap Share, then choose Add to Home Screen.",
+    "installBtn": "Install",
+    "dismissBtn": "Later",
+    "installedToast": "Reel Studio has been installed on your device.",
+    "updateAvailable": "A new version of Reel Studio is available.",
+    "updateReloadBtn": "Update"
+  },
+  "defaultHookPresets": [
+    {
+      "text": "Fussy toddler? Only 15 minutes?",
+      "lines": [
+        { "text": "Fussy toddler?", "accent": false },
+        { "text": "Only", "accent": true },
+        { "text": "15 minutes?", "accent": true }
+      ]
+    },
+    {
+      "text": "Messy house? Start with one corner.",
+      "lines": [
+        { "text": "Messy house?", "accent": false },
+        { "text": "Start with", "accent": true },
+        { "text": "one corner.", "accent": true }
+      ]
+    },
+    {
+      "text": "Today does not need to be perfect.",
+      "lines": [
+        { "text": "Today does not", "accent": false },
+        { "text": "need to be", "accent": true },
+        { "text": "perfect.", "accent": true }
+      ]
+    }
+  ],
+  "defaultScenes": [
+    "Fussy toddler? Only 15 minutes?",
+    "Do not try to finish everything.",
+    "Give 1 tiny task",
+    "Tidy just 1 area",
+    "Prep 1 simple snack",
+    "Save this for tomorrow."
+  ],
+  "themes": {
+    "bank-06": {
+      "title": "20-Minute Home Reset Schedule",
+      "duration": "20 mins",
+      "formulaKey": "problem_solution",
+      "hook": "Messy home and zero energy left?",
+      "mainMessage": "Break chores into tiny steps.",
+      "steps": ["Pick the 1 room needing care most", "Set a quick 20-minute timer", "Clear one corner without rushing"],
+      "cta": "Start with one corner."
+    },
+    "bank-14": {
+      "title": "Stress-Free Laundry & Ironing Plan",
+      "duration": "15 mins",
+      "formulaKey": "three_steps",
+      "hook": "Laundry piling up every weekend?",
+      "mainMessage": "Split laundry into lighter days.",
+      "steps": ["Pick 3 fixed laundry days", "Separate daily wear and bedsheets", "Fold clothes as soon as they dry"],
+      "cta": "Try this plan this week."
+    },
+    "bank-15": {
+      "title": "15-Minute Reset for Unexpected Guests",
+      "duration": "15 mins",
+      "formulaKey": "tips_15",
+      "hook": "Guests arriving in 15 minutes?",
+      "mainMessage": "Focus on the front room first.",
+      "steps": ["Gather loose items into one basket", "Wipe down the living room table", "Brew a quick warm drink to serve"],
+      "cta": "Save for last-minute visits."
+    },
+    "bank-21": {
+      "title": "10-Minute Night Kitchen Reset",
+      "duration": "10 mins",
+      "formulaKey": "small_habit",
+      "hook": "Waking up to a sink full of dishes?",
+      "mainMessage": "A 10-minute night reset changes mornings.",
+      "steps": ["Wash the last dishes after dinner", "Wipe the stove and sink dry", "Line up clean cups and bottles"],
+      "cta": "Wake up to a calmer kitchen."
+    },
+    "bank-19": {
+      "title": "Drama-Free Kids Morning Routine",
+      "duration": "15 mins",
+      "formulaKey": "problem_solution",
+      "hook": "Mornings always feeling rushed?",
+      "mainMessage": "Build a simple morning order.",
+      "steps": ["Prep uniforms and bags at night", "Make a 3-step visual kids checklist", "Leave a 10-minute buffer before leaving"],
+      "cta": "Try this tomorrow morning."
+    },
+    "bank-05": {
+      "title": "Calmer Bedtime Routine for Kids",
+      "duration": "15 mins",
+      "formulaKey": "small_habit",
+      "hook": "Kids struggling to settle at bedtime?",
+      "mainMessage": "Start a calm wind-down rhythm.",
+      "steps": ["Turn off screens 30 minutes early", "Dim the bedroom lights slowly", "Read a short story in a soft voice"],
+      "cta": "Try this routine tonight."
+    },
+    "bank-08": {
+      "title": "Simple Screen-Free Play at Home",
+      "duration": "15 mins",
+      "formulaKey": "problem_solution",
+      "hook": "Kids bored and asking for screens?",
+      "mainMessage": "Set up one simple play corner.",
+      "steps": ["Bring out just 1 toy bin", "Join pretend play for 15 minutes", "Pack everything away together after"],
+      "cta": "Share this with your spouse."
+    },
+    "bank-04": {
+      "title": "Calm Homework Time Without Stress",
+      "duration": "20 mins",
+      "formulaKey": "three_steps",
+      "hook": "Homework sessions leaving everyone tired?",
+      "mainMessage": "Break study time into short blocks.",
+      "steps": ["Start with the easiest question first", "Take a water break every 15 minutes", "Praise their effort, not just scores"],
+      "cta": "Save for tonight's study time."
+    },
+    "bank-16": {
+      "title": "Light Test Review at Home",
+      "duration": "20 mins",
+      "formulaKey": "three_steps",
+      "hook": "School quiz coming up tomorrow?",
+      "mainMessage": "Light review sticks much faster.",
+      "steps": ["Pick 1 key chapter tonight", "Do 5 quick Q&A rounds together", "Wrap up early for good sleep"],
+      "cta": "Try this before test day."
+    },
+    "bank-01": {
+      "title": "Weekly Meal Plan from Your Fridge",
+      "duration": "15 mins",
+      "formulaKey": "problem_solution",
+      "hook": "Unsure what to cook this week?",
+      "mainMessage": "Start with what is in your fridge.",
+      "steps": ["List leftover ingredients on hand", "Sketch 5 simple home-cooked meals", "Use delicate greens first"],
+      "cta": "Save before your grocery run."
+    },
+    "bank-02": {
+      "title": "Fast School Lunchbox Prep",
+      "duration": "15 mins",
+      "formulaKey": "tips_15",
+      "hook": "Rushing to pack lunchboxes every morning?",
+      "mainMessage": "Prep the basics the night before.",
+      "steps": ["Pick 1 carb and 1 protein", "Chop and chill ingredients overnight", "Cook in 15 calm morning minutes"],
+      "cta": "Save for smoother mornings."
+    },
+    "bank-10": {
+      "title": "Turn Leftovers into a Warm Meal",
+      "duration": "15 mins",
+      "formulaKey": "before_after",
+      "hook": "Too many leftovers in the fridge?",
+      "mainMessage": "Transform them into a fresh dish.",
+      "steps": ["Shred or dice leftover proteins", "Toss in fresh veggies and eggs", "Quick stir-fry with pantry spices"],
+      "cta": "Save to cut food waste."
+    },
+    "bank-17": {
+      "title": "30-Minute Weekend Kitchen Prep",
+      "duration": "30 mins",
+      "formulaKey": "three_steps",
+      "hook": "Too busy to cook on weekdays?",
+      "mainMessage": "Prep base seasonings on weekends.",
+      "steps": ["Make 2 staple spice pastes", "Wash and thoroughly drain greens", "Store in dated airtight containers"],
+      "cta": "Save for this weekend."
+    },
+    "bank-03": {
+      "title": "Budget-Friendly Weekly Grocery List",
+      "duration": "15 mins",
+      "formulaKey": "daily_checklist",
+      "hook": "Weekly grocery bills creeping up?",
+      "mainMessage": "Bring a clear list before shopping.",
+      "steps": ["Check pantry staples before leaving", "Set a clear weekly spending cap", "Cross off non-essential extras"],
+      "cta": "Try before your next market trip."
+    },
+    "bank-09": {
+      "title": "Simple Monthly Household Budget",
+      "duration": "20 mins",
+      "formulaKey": "problem_solution",
+      "hook": "Wondering where the monthly budget went?",
+      "mainMessage": "Sort categories right at payday.",
+      "steps": ["List fixed monthly bills first", "Divide essentials into 4 weekly envelopes", "Set aside savings on day one"],
+      "cta": "Try this at the start of the month."
+    },
+    "bank-22": {
+      "title": "Stop Daily Small-Spend Leaks",
+      "duration": "15 mins",
+      "formulaKey": "problem_solution",
+      "hook": "Little daily treats draining your wallet?",
+      "mainMessage": "Log quick expenses every evening.",
+      "steps": ["Keep daily cash in a separate pouch", "Wait 1 full day before impulse buys", "Review your notes every Sunday"],
+      "cta": "Save to build mindful spending."
+    },
+    "bank-18": {
+      "title": "Preparing a Simple Gift for Family",
+      "duration": "20 mins",
+      "formulaKey": "three_steps",
+      "hook": "Want to gift family without overspending?",
+      "mainMessage": "Sincere care needs no luxury.",
+      "steps": ["Set a modest, comfortable budget", "Choose an item useful every day", "Add a heartfelt thank-you note and prayer"],
+      "cta": "Save for thoughtful family moments."
+    },
+    "bank-13": {
+      "title": "Share Home Chores with Your Spouse",
+      "duration": "15 mins",
+      "formulaKey": "problem_solution",
+      "hook": "Feeling like every chore falls on you?",
+      "mainMessage": "Agree on clear, fair responsibilities.",
+      "steps": ["Write down recurring home tasks", "Match tasks to each free window", "Check in gently every weekend"],
+      "cta": "Share this with your spouse tonight."
+    },
+    "bank-07": {
+      "title": "Tame Busy School Chat Groups",
+      "duration": "15 mins",
+      "formulaKey": "tips_15",
+      "hook": "Class group chats flooded with messages?",
+      "mainMessage": "Check once at a set time.",
+      "steps": ["Read the chat once each afternoon", "Add key dates straight to your calendar", "Star important notices for quick lookup"],
+      "cta": "Save so nothing slips by."
+    },
+    "bank-23": {
+      "title": "Calm Morning Rhythm Before Kids Wake",
+      "duration": "15 mins",
+      "formulaKey": "three_steps",
+      "hook": "Does your morning feel frantic right away?",
+      "mainMessage": "Claim 15 quiet minutes first.",
+      "steps": ["Drink a glass of warm water", "Write down 3 priorities for today", "Open a window for fresh morning air"],
+      "cta": "Feel the shift tomorrow morning."
+    },
+    "bank-24": {
+      "title": "End Your Day Calmer with 3 Priorities",
+      "duration": "15 mins",
+      "formulaKey": "daily_checklist",
+      "hook": "Busy all day yet feeling behind?",
+      "mainMessage": "Focus on 3 meaningful tasks only.",
+      "steps": ["Pick the 3 highest-impact tasks", "Finish 1 task without multitasking", "Give thanks for today's small wins"],
+      "cta": "Save as a daily reminder."
+    },
+    "bank-25": {
+      "title": "10-Minute Pause When Home Feels Heavy",
+      "duration": "10 mins",
+      "formulaKey": "problem_solution",
+      "hook": "Body exhausted while chores keep waiting?",
+      "mainMessage": "Moms deserve a real pause too.",
+      "steps": ["Set your phone aside for 10 minutes", "Sit quietly with a warm drink", "Resume gently once energy returns"],
+      "cta": "Save this for tiring days."
+    },
+    "bank-26": {
+      "title": "Breathe Before Reacting to Kids",
+      "duration": "15 mins",
+      "formulaKey": "before_after",
+      "hook": "Patience wearing thin when home gets loud?",
+      "mainMessage": "Pause 5 seconds before speaking.",
+      "steps": ["Take a slow breath for three counts", "Lower your voice a gentle notch", "Give clear guidance in short words"],
+      "cta": "Give yourself grace today."
+    },
+    "bank-27": {
+      "title": "Short Evening Recharge for Moms",
+      "duration": "15 mins",
+      "formulaKey": "small_habit",
+      "hook": "When did you last have quiet time?",
+      "mainMessage": "Take 15 calm minutes after bedtime.",
+      "steps": ["Mute chat alerts for a while", "Read a few pages or do simple skincare", "Head to sleep earlier with a clear mind"],
+      "cta": "You deserve peaceful rest."
+    },
+    "bank-11": {
+      "title": "Write a Polite Note to Teachers",
+      "duration": "15 mins",
+      "formulaKey": "tips_15",
+      "hook": "Unsure how to text a school absence?",
+      "mainMessage": "Keep it brief, clear, and polite.",
+      "steps": ["Start with a warm greeting and child's name", "State the reason clearly and concisely", "Close with a brief thank-you"],
+      "cta": "Save for when you need it."
+    },
+    "bank-12": {
+      "title": "Stress-Free Family Travel Packing List",
+      "duration": "20 mins",
+      "formulaKey": "daily_checklist",
+      "hook": "Always forgetting essentials on family trips?",
+      "mainMessage": "Use a checklist before zipping bags.",
+      "steps": ["Group clothes by family member", "Pack medicines and key documents separately", "Double-check before locking the door"],
+      "cta": "Save before your next trip."
+    },
+    "bank-20": {
+      "title": "Organize Family Photos Gently",
+      "duration": "20 mins",
+      "formulaKey": "three_steps",
+      "hook": "Phone gallery overflowing with family photos?",
+      "mainMessage": "Sort calmly one month at a time.",
+      "steps": ["Delete blurry and duplicate shots", "Favorite 10 special moments per month", "Back up copies in a safe folder"],
+      "cta": "Start with this month."
+    },
+    "bank-28": {
+      "title": "Keep Kitchen Produce Fresh Longer",
+      "duration": "15 mins",
+      "formulaKey": "tips_15",
+      "hook": "Fresh veggies wilting too quickly?",
+      "mainMessage": "Dry storage is the secret to freshness.",
+      "steps": ["Pat produce completely dry before storing", "Line containers with a clean paper towel", "Seal tightly and label the date"],
+      "cta": "Save to make groceries last."
+    }
+  }
+}
