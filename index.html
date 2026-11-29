@@ -4241,6 +4241,292 @@
         line-height: 1.38;
       }
 
+      /* Optional Voice Over Studio Card (Mode Studio -> Suara & Alat) */
+      .vo-card {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        min-width: 0;
+        max-width: 100%;
+        padding: 12px;
+        border-radius: 14px;
+        border: 1px solid var(--border);
+        background-color: var(--ui-card-bg);
+      }
+
+      .vo-header-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+
+      .vo-toggle-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        min-height: 36px;
+        padding: 6px 12px;
+        border-radius: 10px;
+        border: 1px solid var(--border);
+        background-color: var(--input-bg);
+        color: var(--ink-muted);
+        font-family: var(--font-sans);
+        font-size: 12.2px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+      }
+
+      .vo-toggle-btn.is-active {
+        background-color: var(--sage-action);
+        border-color: var(--sage-action);
+        color: var(--btn-primary-ink);
+      }
+
+      .vo-toggle-dot {
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background-color: currentColor;
+        opacity: 0.55;
+      }
+
+      .vo-toggle-btn.is-active .vo-toggle-dot {
+        opacity: 1;
+      }
+
+      .vo-body {
+        display: none;
+        flex-direction: column;
+        gap: 10px;
+        min-width: 0;
+      }
+
+      .vo-body.is-open {
+        display: flex;
+      }
+
+      .vo-mode-tabs {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 6px;
+      }
+
+      .vo-mode-btn {
+        min-height: 36px;
+        padding: 6px 8px;
+        border-radius: 10px;
+        border: 1px solid var(--border);
+        background-color: var(--input-bg);
+        color: var(--ink-muted);
+        font-family: var(--font-sans);
+        font-size: 11.8px;
+        font-weight: 600;
+        cursor: pointer;
+        text-align: center;
+        transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+      }
+
+      .vo-mode-btn.is-active {
+        background-color: var(--sage-soft);
+        border-color: var(--sage-action);
+        color: var(--ink);
+      }
+
+      .vo-panel {
+        display: none;
+        flex-direction: column;
+        gap: 8px;
+        min-width: 0;
+      }
+
+      .vo-panel.is-active {
+        display: flex;
+      }
+
+      .vo-hint {
+        margin: 0;
+        font-size: 11.6px;
+        line-height: 1.42;
+        color: var(--ink-muted);
+      }
+
+      .vo-btn-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 7px;
+      }
+
+      .vo-btn-grid .btn {
+        min-height: 38px;
+        padding: 7px 10px;
+        font-size: 12.2px;
+        border-radius: 10px;
+      }
+
+      .vo-btn-record.is-recording {
+        background-color: #9A3E36;
+        border-color: #9A3E36;
+        color: #FFFFFF;
+      }
+
+      .vo-status-box {
+        margin: 0;
+        padding: 8px 10px;
+        border-radius: 10px;
+        border: 1px solid var(--border-subtle);
+        background-color: var(--panel-bg);
+        font-size: 11.8px;
+        line-height: 1.42;
+        color: var(--ink-muted);
+        word-break: break-word;
+      }
+
+      .vo-status-box.is-recording {
+        border-color: rgba(154, 62, 54, 0.45);
+        background-color: rgba(154, 62, 54, 0.08);
+        color: #7D2E27;
+        font-weight: 600;
+      }
+
+      .vo-status-box.is-ready {
+        border-color: rgba(85, 103, 76, 0.38);
+        background-color: rgba(103, 122, 93, 0.1);
+        color: var(--ink);
+      }
+
+      .vo-status-box.is-error {
+        border-color: rgba(154, 62, 54, 0.45);
+        background-color: rgba(154, 62, 54, 0.09);
+        color: #7D2E27;
+      }
+
+      .vo-vol-grid {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        padding-top: 4px;
+        border-top: 1px solid var(--border-subtle);
+      }
+
+      .vo-vol-row {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+      }
+
+      .vo-vol-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        font-size: 11.6px;
+        color: var(--ink-muted);
+        font-weight: 600;
+      }
+
+      .vo-vol-slider {
+        width: 100%;
+        accent-color: var(--sage-action);
+        cursor: pointer;
+      }
+
+      .vo-tts-notice {
+        margin: 0;
+        padding: 8px 10px;
+        border-radius: 10px;
+        border: 1px solid rgba(135, 101, 72, 0.32);
+        background-color: rgba(135, 101, 72, 0.09);
+        font-size: 11.6px;
+        line-height: 1.42;
+        color: var(--ink);
+        font-weight: 500;
+      }
+
+      .vo-tts-label-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+
+      .vo-tts-label {
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--ink);
+      }
+
+      .vo-tts-fill-btn {
+        min-height: 30px;
+        padding: 4px 9px;
+        border-radius: 8px;
+        border: 1px solid var(--border);
+        background-color: var(--input-bg);
+        color: var(--ink);
+        font-family: var(--font-sans);
+        font-size: 11.2px;
+        font-weight: 600;
+        cursor: pointer;
+      }
+
+      .vo-tts-textarea {
+        width: 100%;
+        min-height: 76px;
+        padding: 9px 10px;
+        border-radius: 10px;
+        border: 1px solid var(--border);
+        background-color: var(--input-bg);
+        color: var(--ink);
+        font-family: var(--font-sans);
+        font-size: 12.6px;
+        line-height: 1.45;
+        resize: vertical;
+      }
+
+      .vo-tts-textarea:focus {
+        outline: none;
+        border-color: var(--sage-action);
+        box-shadow: 0 0 0 2px var(--sage-soft);
+      }
+
+      .app-privacy-footer {
+        margin: 4px 0 0;
+        padding-top: 10px;
+        border-top: 1px solid var(--border-subtle);
+        font-size: 11.4px;
+        line-height: 1.45;
+        color: var(--ink-muted);
+        text-align: center;
+      }
+
+      .about-privacy-block {
+        padding: 10px 12px;
+        border-radius: 12px;
+        border: 1px solid var(--border-subtle);
+        background-color: var(--panel-bg);
+        font-size: 11.5px;
+        line-height: 1.48;
+        color: var(--ink-muted);
+      }
+
+      .about-privacy-block strong {
+        display: block;
+        margin-bottom: 3px;
+        color: var(--ink);
+        font-size: 12px;
+      }
+
+      .about-privacy-block p {
+        margin: 0;
+      }
+
+      .about-privacy-copy {
+        margin-top: 4px !important;
+        opacity: 0.85;
+      }
+
       /* Compact Quick Tools Row (Jeda / Suara / Mode Rekam) */
       .quick-tools-grid {
         display: grid;
@@ -6660,6 +6946,9 @@
                 <span data-i18n="buttons.advancedSettings">Atur Lanjutan</span>
               </button>
             </div>
+            <p class="app-privacy-footer" id="dailyPrivacyFooter" data-i18n="footer.privacyNote">
+              Kami hanya menghitung jumlah kunjungan, tanpa cookie dan tanpa data pribadi.
+            </p>
           </div>
 
           <!-- MODE STUDIO (PANEL LANJUTAN — TERSEMBUNYI SECARA DEFAULT) -->
@@ -6766,6 +7055,145 @@
                     </button>
                   </div>
                   <p class="sound-kit-desc" id="soundKitDescText">Otomatis (Clean) · Klik halus, swish pendek, tap lembut · Variasi #1</p>
+                </div>
+
+                <!-- VOICE OVER OPSIONAL (DEFAULT MATI) -->
+                <div class="inspector-block">
+                  <div class="vo-card" id="voiceOverCard">
+                    <div class="vo-header-row">
+                      <h2 class="section-heading" data-i18n="voiceOver.sectionTitle">Voice Over (Opsional)</h2>
+                      <button
+                        type="button"
+                        class="vo-toggle-btn"
+                        id="voToggleBtn"
+                        aria-pressed="false"
+                        aria-controls="voBody"
+                        data-i18n-aria="voiceOver.toggleAria"
+                        aria-label="Aktifkan atau matikan Voice Over opsional"
+                      >
+                        <span class="vo-toggle-dot" aria-hidden="true"></span>
+                        <span id="voToggleLabel" data-i18n="voiceOver.statusOff">Mati</span>
+                      </button>
+                    </div>
+
+                    <div class="vo-body" id="voBody">
+                      <div class="vo-mode-tabs" role="tablist" data-i18n-aria="voiceOver.modeAria" aria-label="Pilih mode Voice Over">
+                        <button
+                          type="button"
+                          class="vo-mode-btn is-active"
+                          id="voModeRecordBtn"
+                          data-vo-mode="record"
+                          role="tab"
+                          aria-selected="true"
+                          data-i18n="voiceOver.modeRecord"
+                        >
+                          Mode A · Rekam Suara
+                        </button>
+                        <button
+                          type="button"
+                          class="vo-mode-btn"
+                          id="voModeTtsBtn"
+                          data-vo-mode="tts"
+                          role="tab"
+                          aria-selected="false"
+                          data-i18n="voiceOver.modeTts"
+                        >
+                          Mode B · Teks ke Suara
+                        </button>
+                      </div>
+
+                      <!-- MODE A: REKAM SUARA MIKROFON (MASUK KE MP4) -->
+                      <div class="vo-panel is-active" id="voPanelRecord" role="tabpanel" aria-labelledby="voModeRecordBtn">
+                        <p class="vo-hint" data-i18n="voiceOver.recordHint">
+                          Rekam narasi langsung lewat mikrofon (maks. 20 detik). Rekaman akan digabung ke file MP4 bersama Sound Kit.
+                        </p>
+                        <div class="vo-btn-grid">
+                          <button type="button" class="btn btn-primary vo-btn-record" id="voRecordBtn">
+                            <span id="voRecordBtnLabel" data-i18n="voiceOver.btnRecord">Rekam</span>
+                          </button>
+                          <button type="button" class="btn btn-secondary" id="voStopBtn" disabled>
+                            <span data-i18n="voiceOver.btnStop">Henti</span>
+                          </button>
+                          <button type="button" class="btn btn-secondary" id="voReplayBtn" disabled>
+                            <span id="voReplayBtnLabel" data-i18n="voiceOver.btnReplay">Putar Ulang</span>
+                          </button>
+                          <button type="button" class="btn btn-secondary" id="voDeleteBtn" disabled>
+                            <span data-i18n="voiceOver.btnDelete">Hapus</span>
+                          </button>
+                        </div>
+                        <p class="vo-status-box" id="voRecordStatus" role="status" aria-live="polite" data-i18n="voiceOver.recordingEmpty">
+                          Belum ada rekaman. Tekan Rekam untuk mulai (izin mikrofon hanya diminta saat merekam).
+                        </p>
+                      </div>
+
+                      <!-- MODE B: TEKS KE SUARA (KHUSUS PRATINJAU, TIDAK MASUK MP4) -->
+                      <div class="vo-panel" id="voPanelTts" role="tabpanel" aria-labelledby="voModeTtsBtn">
+                        <p class="vo-tts-notice" data-i18n="voiceOver.ttsNotice">
+                          Catatan: Suara teks-ke-suara hanya untuk pratinjau dan tidak masuk ke file MP4.
+                        </p>
+                        <div class="vo-tts-label-row">
+                          <label class="vo-tts-label" for="voTtsTextarea" data-i18n="voiceOver.ttsLabel">Teks Narasi (Pratinjau)</label>
+                          <button type="button" class="vo-tts-fill-btn" id="voTtsFillBtn" data-i18n="voiceOver.ttsFillFromScenes">
+                            Isi dari Teks Adegan
+                          </button>
+                        </div>
+                        <textarea
+                          class="vo-tts-textarea"
+                          id="voTtsTextarea"
+                          rows="3"
+                          data-i18n-placeholder="voiceOver.ttsPlaceholder"
+                          placeholder="Tulis atau isi teks narasi untuk pratinjau suara…"
+                        ></textarea>
+                        <div class="vo-btn-grid">
+                          <button type="button" class="btn btn-primary" id="voTtsPlayBtn">
+                            <span data-i18n="voiceOver.ttsPlay">Putar Pratinjau</span>
+                          </button>
+                          <button type="button" class="btn btn-secondary" id="voTtsStopBtn">
+                            <span data-i18n="voiceOver.ttsStop">Henti</span>
+                          </button>
+                        </div>
+                        <p class="vo-status-box" id="voTtsStatus" role="status" aria-live="polite"></p>
+                      </div>
+
+                      <!-- KONTROL VOLUME TERPISAH (VOICE OVER & SOUND KIT) -->
+                      <div class="vo-vol-grid">
+                        <div class="vo-vol-row">
+                          <div class="vo-vol-head">
+                            <label for="voVolumeSlider" data-i18n="voiceOver.volVoiceLabel">Volume Voice Over</label>
+                            <span id="voVolumeVal">100%</span>
+                          </div>
+                          <input
+                            type="range"
+                            class="vo-vol-slider"
+                            id="voVolumeSlider"
+                            min="0"
+                            max="100"
+                            step="5"
+                            value="100"
+                            data-i18n-aria="voiceOver.volVoiceAria"
+                            aria-label="Atur volume Voice Over"
+                          />
+                        </div>
+                        <div class="vo-vol-row">
+                          <div class="vo-vol-head">
+                            <label for="voSoundKitVolumeSlider" data-i18n="voiceOver.volSoundKitLabel">Volume Sound Kit</label>
+                            <span id="voSoundKitVolumeVal">75%</span>
+                          </div>
+                          <input
+                            type="range"
+                            class="vo-vol-slider"
+                            id="voSoundKitVolumeSlider"
+                            min="0"
+                            max="100"
+                            step="5"
+                            value="75"
+                            data-i18n-aria="voiceOver.volSoundKitAria"
+                            aria-label="Atur volume Sound Kit"
+                          />
+                        </div>
+                      </div>
+                    </div>
+                  </div>
                 </div>
 
                 <div class="inspector-block">
@@ -6959,6 +7387,12 @@
                     <ul class="favorite-list" id="favoriteList"></ul>
                   </div>
                 </details>
+
+                <div class="about-privacy-block" id="aboutPrivacyBlock">
+                  <strong data-i18n="footer.aboutTitle">Tentang &amp; Privasi</strong>
+                  <p data-i18n="footer.privacyNote">Kami hanya menghitung jumlah kunjungan, tanpa cookie dan tanpa data pribadi.</p>
+                  <p class="about-privacy-copy" data-i18n="footer.copyright">Hak cipta © 2026 421zona.</p>
+                </div>
               </div>
 
             <!-- TAB 2: EDIT TEKS & TEMA KUSTOM -->
@@ -8976,6 +9410,29 @@
         var narrationStatus = null;
         var narrationStatusName = null;
         var narrationClearBtn = null;
+        var voToggleBtn = null;
+        var voToggleLabel = null;
+        var voBody = null;
+        var voModeRecordBtn = null;
+        var voModeTtsBtn = null;
+        var voPanelRecord = null;
+        var voPanelTts = null;
+        var voRecordBtn = null;
+        var voRecordBtnLabel = null;
+        var voStopBtn = null;
+        var voReplayBtn = null;
+        var voReplayBtnLabel = null;
+        var voDeleteBtn = null;
+        var voRecordStatus = null;
+        var voTtsTextarea = null;
+        var voTtsFillBtn = null;
+        var voTtsPlayBtn = null;
+        var voTtsStopBtn = null;
+        var voTtsStatus = null;
+        var voVolumeSlider = null;
+        var voVolumeVal = null;
+        var voSoundKitVolumeSlider = null;
+        var voSoundKitVolumeVal = null;
         var videoProgressBox = null;
         var videoProgressText = null;
         var videoProgressPct = null;
@@ -9232,6 +9689,29 @@
           narrationStatus = document.getElementById('narrationStatus');
           narrationStatusName = document.getElementById('narrationStatusName');
           narrationClearBtn = document.getElementById('narrationClearBtn');
+          voToggleBtn = document.getElementById('voToggleBtn');
+          voToggleLabel = document.getElementById('voToggleLabel');
+          voBody = document.getElementById('voBody');
+          voModeRecordBtn = document.getElementById('voModeRecordBtn');
+          voModeTtsBtn = document.getElementById('voModeTtsBtn');
+          voPanelRecord = document.getElementById('voPanelRecord');
+          voPanelTts = document.getElementById('voPanelTts');
+          voRecordBtn = document.getElementById('voRecordBtn');
+          voRecordBtnLabel = document.getElementById('voRecordBtnLabel');
+          voStopBtn = document.getElementById('voStopBtn');
+          voReplayBtn = document.getElementById('voReplayBtn');
+          voReplayBtnLabel = document.getElementById('voReplayBtnLabel');
+          voDeleteBtn = document.getElementById('voDeleteBtn');
+          voRecordStatus = document.getElementById('voRecordStatus');
+          voTtsTextarea = document.getElementById('voTtsTextarea');
+          voTtsFillBtn = document.getElementById('voTtsFillBtn');
+          voTtsPlayBtn = document.getElementById('voTtsPlayBtn');
+          voTtsStopBtn = document.getElementById('voTtsStopBtn');
+          voTtsStatus = document.getElementById('voTtsStatus');
+          voVolumeSlider = document.getElementById('voVolumeSlider');
+          voVolumeVal = document.getElementById('voVolumeVal');
+          voSoundKitVolumeSlider = document.getElementById('voSoundKitVolumeSlider');
+          voSoundKitVolumeVal = document.getElementById('voSoundKitVolumeVal');
           videoProgressBox = document.getElementById('videoProgressBox');
           videoProgressText = document.getElementById('videoProgressText');
           videoProgressPct = document.getElementById('videoProgressPct');
@@ -11528,6 +12008,8 @@
         var SoundEngine = (function () {
           var ctx = null;
           var masterBus = null;
+          var kitBus = null;
+          var kitBusGainValue = 1;
           var speakerGain = null;
           var streamDest = null;
           var whiteBuf = null;
@@ -11601,6 +12083,10 @@
               } catch (_) {}
               masterBus.gain.value = 1;
 
+              kitBus = ctx.createGain();
+              kitBus.gain.value = kitBusGainValue;
+              kitBus.connect(masterBus);
+
               speakerGain = ctx.createGain();
               speakerGain.gain.value = 1;
               masterBus.connect(speakerGain);
@@ -11619,6 +12105,7 @@
             } catch (_) {
               ctx = null;
               masterBus = null;
+              kitBus = null;
               speakerGain = null;
               streamDest = null;
             }
@@ -11853,7 +12340,7 @@
                 src.connect(hp);
                 hp.connect(lp);
                 lp.connect(g);
-                g.connect(masterBus);
+                g.connect(kitBus || masterBus);
                 src.start(0);
                 ambSrc = src;
                 ambHp = hp;
@@ -11990,8 +12477,8 @@
             } catch (_) {}
           }
 
-          // Route ALL synthesized foley (ambience + clicks + keystrokes + ticks + whoosh/swish + thud + pop + shutter) + user narration through masterBus -> audioDest (createMediaStreamDestination)
-          function startRecordingMix(durationSec, includeFoley, narrationBuf, narrationUrl, warmupDelaySec) {
+          // Route ALL synthesized foley (ambience + clicks + keystrokes + ticks + whoosh/swish + thud + pop + shutter) + user narration + optional recorded Voice Over through masterBus -> audioDest (createMediaStreamDestination)
+          function startRecordingMix(durationSec, includeFoley, narrationBuf, narrationUrl, warmupDelaySec, mixOpts) {
             stopRecordingMix();
             var c = unlock();
             var audioDest = ensureAudioDest();
@@ -11999,6 +12486,10 @@
 
             isRecordingMixActive = true;
             var warmup = typeof warmupDelaySec === 'number' && warmupDelaySec >= 0 ? warmupDelaySec : 0.06;
+            var opts = mixOpts || {};
+            var recSoundKitGainVal = typeof opts.soundKitGain === 'number' ? Math.max(0, Math.min(1, opts.soundKitGain)) : 1;
+            var recVoiceOverBuf = opts.voiceOverBuf || null;
+            var recVoiceOverGainVal = typeof opts.voiceOverGain === 'number' ? Math.max(0, Math.min(1, opts.voiceOverGain)) : 1;
 
             try {
               if (speakerGain) {
@@ -12023,8 +12514,13 @@
                 activeRecordingNodes.push(keepSrc);
               }
 
-              // 2. Complete synthesized Sound Motion Kit foley + kit-tailored ~-28 dB room-air ambience routed directly to masterBus -> audioDest
-              if (includeFoley && pinkBuf && whiteBuf) {
+              // 2. Complete synthesized Sound Motion Kit foley + kit-tailored ~-28 dB room-air ambience routed through recKitBus -> masterBus -> audioDest
+              if (includeFoley && pinkBuf && whiteBuf && recSoundKitGainVal > 0.001) {
+                var recKitBus = c.createGain();
+                recKitBus.gain.setValueAtTime(recSoundKitGainVal, now);
+                recKitBus.connect(masterBus);
+                activeRecordingNodes.push(recKitBus);
+
                 var recAmbCfg = getActiveSoundKitConfig().ambience || { hp: 85, lp: 640, gain: 0.036 };
                 var recAmbSrc = c.createBufferSource();
                 recAmbSrc.buffer = pinkBuf;
@@ -12043,7 +12539,7 @@
                 recAmbSrc.connect(hp);
                 hp.connect(lp);
                 lp.connect(recAmbGain);
-                recAmbGain.connect(masterBus);
+                recAmbGain.connect(recKitBus);
                 recAmbSrc.start(t0);
                 recAmbSrc.stop(t0 + durationSec + 0.05);
                 activeRecordingNodes.push(recAmbSrc);
@@ -12052,7 +12548,7 @@
                 for (var ci = 0; ci < cues.length; ci++) {
                   var cueSec = cues[ci].ms / 1000;
                   if (cueSec >= durationSec - 0.05) continue;
-                  scheduleFoleyOnContext(c, masterBus, whiteBuf, pinkBuf, cues[ci].sfx, t0 + cueSec, activeRecordingNodes, cues[ci]);
+                  scheduleFoleyOnContext(c, recKitBus, whiteBuf, pinkBuf, cues[ci].sfx, t0 + cueSec, activeRecordingNodes, cues[ci]);
                 }
               }
 
@@ -12100,10 +12596,42 @@
                 scheduleBufferNarrationFallback(c, narrationBuf, t0, durationSec);
               }
 
+              // 4. Optional Mode A microphone Voice Over recording mixed cleanly with independent volume
+              if (recVoiceOverBuf && recVoiceOverGainVal > 0.001) {
+                try {
+                  var voSrc = c.createBufferSource();
+                  voSrc.buffer = recVoiceOverBuf;
+                  var voGainNode = c.createGain();
+                  voGainNode.gain.setValueAtTime(recVoiceOverGainVal, t0);
+                  if (recVoiceOverBuf.duration > durationSec - 0.2) {
+                    voGainNode.gain.setValueAtTime(recVoiceOverGainVal, t0 + Math.max(0.1, durationSec - 0.25));
+                    voGainNode.gain.linearRampToValueAtTime(0.0001, t0 + durationSec);
+                  }
+                  voSrc.connect(voGainNode);
+                  voGainNode.connect(masterBus);
+                  voSrc.start(t0, 0, durationSec);
+                  activeRecordingNodes.push(voSrc);
+                } catch (_) {}
+              }
+
               return audioDest.stream;
             } catch (_) {
               stopRecordingMix();
               return null;
+            }
+          }
+
+          function setSoundKitGain(gainValue) {
+            var clamped = typeof gainValue === 'number' && isFinite(gainValue)
+              ? Math.max(0, Math.min(1, gainValue))
+              : 1;
+            kitBusGainValue = clamped;
+            if (kitBus && ctx) {
+              try {
+                kitBus.gain.setTargetAtTime(clamped, ctx.currentTime, 0.03);
+              } catch (_) {
+                kitBus.gain.value = clamped;
+              }
             }
           }
 
@@ -12140,16 +12668,17 @@
             var fireNow = function (activeCtx) {
               if (!soundEnabled || !activeCtx || activeCtx.state !== 'running' || !masterBus || !whiteBuf) return;
               if (isTimelineCue && !isPlaying) return;
+              var targetBus = kitBus || masterBus;
               try {
                 if (isIconSound) {
                   // Guarantee strictly max 1 Icon Foley texture plays at any moment
                   stopLiveIconFoley();
-                  scheduleFoleyOnContext(activeCtx, masterBus, whiteBuf, pinkBuf, type, activeCtx.currentTime + 0.004, activeIconFoleyNodes, cueOpts);
+                  scheduleFoleyOnContext(activeCtx, targetBus, whiteBuf, pinkBuf, type, activeCtx.currentTime + 0.004, activeIconFoleyNodes, cueOpts);
                 } else {
                   if (activeLiveFoleyNodes.length > 96) {
                     activeLiveFoleyNodes = activeLiveFoleyNodes.slice(-48);
                   }
-                  scheduleFoleyOnContext(activeCtx, masterBus, whiteBuf, pinkBuf, type, activeCtx.currentTime + 0.004, activeLiveFoleyNodes, cueOpts);
+                  scheduleFoleyOnContext(activeCtx, targetBus, whiteBuf, pinkBuf, type, activeCtx.currentTime + 0.004, activeLiveFoleyNodes, cueOpts);
                 }
               } catch (_) {}
             };
@@ -12168,6 +12697,7 @@
             decodeAudioData: decodeAudioData,
             setNarrationSourceUrl: setNarrationSourceUrl,
             primeNarrationElement: primeNarrationElement,
+            setSoundKitGain: setSoundKitGain,
             startAmbience: startAmbience,
             updateAmbienceForKit: updateAmbienceForKit,
             stopAmbience: stopAmbience,
@@ -14477,6 +15007,7 @@
               if (elapsedMs >= TOTAL_DURATION_MS) {
                 elapsedMs = TOTAL_DURATION_MS;
                 isPlaying = false;
+                stopVoiceOverPlayback();
                 syncPlayButtonUI();
                 if (isRecordMode) {
                   if (recordDoneTimer) clearTimeout(recordDoneTimer);
@@ -14523,6 +15054,7 @@
           stageToggleManualOverride = false;
           stageToggleAutoFired = false;
           setStageToggleVisual(false);
+          stopVoiceOverPlayback();
           triggerSceneChange(0, true);
           renderProgressUI();
           syncPlayButtonUI();
@@ -14544,6 +15076,7 @@
           renderProgressUI();
           updateStageScale();
           startLoop();
+          syncRecordedVoiceOverWithPreview(0);
         }
 
         function togglePlay() {
@@ -14557,6 +15090,7 @@
             lastFrameTime = null;
             SoundEngine.stopLiveFoley();
             SoundEngine.stopAmbience(true);
+            stopVoiceOverPlayback();
             syncPlayButtonUI();
           } else {
             markPreviewVideoReady();
@@ -14572,6 +15106,7 @@
             isPlaying = true;
             syncPlayButtonUI();
             startLoop();
+            syncRecordedVoiceOverWithPreview(elapsedMs / 1000);
           }
         }
 
@@ -16831,7 +17366,12 @@
               var offline = new OfflineCtx(2, frameCount, sr);
 
               // Build true 2-channel stereo noise buffers for non-musical ambience, ripple & 1-per-transition whoosh
-              if (soundEnabled) {
+              var effectiveKitGain = getEffectiveSoundKitGain();
+              if (soundEnabled && effectiveKitGain > 0.001) {
+                var offKitGain = offline.createGain();
+                offKitGain.gain.setValueAtTime(effectiveKitGain, 0);
+                offKitGain.connect(offline.destination);
+
                 var noiseLen = Math.floor(sr * 2);
                 var whiteBuf = offline.createBuffer(2, noiseLen, sr);
                 var pinkBuf = offline.createBuffer(2, noiseLen, sr);
@@ -16875,7 +17415,7 @@
                 ambSrc.connect(hp);
                 hp.connect(lp);
                 lp.connect(ambGain);
-                ambGain.connect(offline.destination);
+                ambGain.connect(offKitGain);
                 ambSrc.start(0);
                 ambSrc.stop(durationSec);
 
@@ -16884,7 +17424,7 @@
                 for (var c = 0; c < offlineCues.length; c++) {
                   var cueSec = offlineCues[c].ms / 1000;
                   if (cueSec >= durationSec - 0.05) continue;
-                  scheduleFoleyOnContext(offline, offline.destination, whiteBuf, pinkBuf, offlineCues[c].sfx, cueSec, null, offlineCues[c]);
+                  scheduleFoleyOnContext(offline, offKitGain, whiteBuf, pinkBuf, offlineCues[c].sfx, cueSec, null, offlineCues[c]);
                 }
               }
 
@@ -16901,6 +17441,21 @@
                 nSrc.connect(nGain);
                 nGain.connect(offline.destination);
                 nSrc.start(0, 0, durationSec);
+              }
+
+              // Mix optional Mode A recorded Voice Over from t = 0 with independent volume control
+              if (hasActiveRecordedVoiceOver() && recordedVoiceOverBuffer && voiceOverVolume > 0.001) {
+                var voSrc = offline.createBufferSource();
+                voSrc.buffer = recordedVoiceOverBuffer;
+                var voGain = offline.createGain();
+                voGain.gain.setValueAtTime(voiceOverVolume, 0);
+                if (recordedVoiceOverBuffer.duration > durationSec - 0.2) {
+                  voGain.gain.setValueAtTime(voiceOverVolume, Math.max(0.1, durationSec - 0.25));
+                  voGain.gain.linearRampToValueAtTime(0.0001, durationSec);
+                }
+                voSrc.connect(voGain);
+                voGain.connect(offline.destination);
+                voSrc.start(0, 0, durationSec);
               }
 
               var resolved = false;
@@ -17076,7 +17631,7 @@
             }
 
             var backdropCanvas = buildVideoBackdropCanvas(theme);
-            var hasAudio = !!(support.audioConfig && (soundEnabled || uploadedNarrationBuffer));
+            var hasAudio = !!(support.audioConfig && (soundEnabled || uploadedNarrationBuffer || (hasActiveRecordedVoiceOver() && recordedVoiceOverBuffer)));
             var targetSampleRate = support.audioConfig && support.audioConfig.sampleRate === 44100 ? 44100 : 48000;
             var fps = 30;
             var totalFrames = Math.round((TOTAL_DURATION_MS / 1000) * fps);
@@ -17318,7 +17873,12 @@
                 soundEnabled,
                 uploadedNarrationBuffer,
                 uploadedNarrationUrl,
-                warmupMs / 1000
+                warmupMs / 1000,
+                {
+                  soundKitGain: getEffectiveSoundKitGain(),
+                  voiceOverBuf: hasActiveRecordedVoiceOver() ? recordedVoiceOverBuffer : null,
+                  voiceOverGain: voiceOverVolume
+                }
               );
 
               var videoTracks = videoStream && typeof videoStream.getVideoTracks === 'function'
@@ -17525,6 +18085,8 @@
             syncPlayButtonUI();
           }
           SoundEngine.stopAmbience(true);
+          if (voIsRecording) stopVoiceOverRecording();
+          stopVoiceOverPlayback();
 
           if (replayBtn) replayBtn.disabled = true;
           if (togglePlayBtn) togglePlayBtn.disabled = true;
@@ -17613,7 +18175,7 @@
           // Check WebCodecs MP4 (H.264 + verified stereo AAC 48000/44100 Hz) first on desktop browsers, falling back to live MediaRecorder + audioDest
           detectWebCodecsMp4Support().then(function (wcSupport) {
             var mrFormat = detectMediaRecorderFormat('auto');
-            var needsAudio = !!(soundEnabled || uploadedNarrationBuffer || uploadedNarrationUrl);
+            var needsAudio = !!(soundEnabled || uploadedNarrationBuffer || uploadedNarrationUrl || (hasActiveRecordedVoiceOver() && recordedVoiceOverBuffer));
 
             var renderPromise;
             if (wcSupport && (wcSupport.audioConfig || !needsAudio || !mrFormat)) {
@@ -18369,6 +18931,12 @@
               issues.push(t('sharia.issueScene', { scene: scLbl, terms: sHits.join(', ') }) || (scLbl + ' mengandung kata terlarang: ' + sHits.join(', ')));
             }
           }
+          if (voiceOverEnabled && voTtsText) {
+            var voHits = findShariaForbiddenTerms(voTtsText);
+            if (voHits.length) {
+              issues.push(t('voiceOver.shariaIssueVoiceOver', { terms: voHits.join(', ') }) || ('Teks narasi Voice Over mengandung istilah terlarang: ' + voHits.join(', ')));
+            }
+          }
 
           // 4. Audit deskripsi Sound Motion Kit (non-musik & tanpa ambience hiburan haram, ID & EN)
           var kitKeys = Object.keys(SOUND_MOTION_KITS);
@@ -18690,6 +19258,13 @@
           if (shariaExportHits.length) {
             issues.push(t('exportCheck.shariaViolation', { term: shariaExportHits[0] }) || ('Konten mengandung kata yang tidak sesuai panduan aplikasi (' + shariaExportHits[0] + ').'));
           }
+          if (voiceOverEnabled && voTtsText) {
+            var voExportHits = findShariaForbiddenTerms(voTtsText);
+            if (voExportHits.length) {
+              issues.push(t('voiceOver.ttsBlockedSharia', { terms: voExportHits.join(', ') }) || ('Narasi diblokir QC Syariat: mengandung istilah terlarang (' + voExportHits.join(', ') + ').'));
+              fixTab = 'suara';
+            }
+          }
 
           // (d) Audio dan video stream tersedia
           var hasCanvasCapture = typeof HTMLCanvasElement !== 'undefined' && typeof HTMLCanvasElement.prototype.captureStream === 'function';
@@ -18702,7 +19277,7 @@
           if (!hasAudioCtx) {
             issues.push(t('exportCheck.noAudioStream') || 'Stream audio browser tidak tersedia.');
             fixTab = 'suara';
-          } else if (!soundEnabled && !uploadedNarrationBuffer && !uploadedNarrationUrl) {
+          } else if (!soundEnabled && !uploadedNarrationBuffer && !uploadedNarrationUrl && !(hasActiveRecordedVoiceOver() && recordedVoiceOverBuffer)) {
             issues.push(t('exportCheck.soundMutedWarn') || 'Suara foley sedang mati (video akan diekspor tanpa audio).');
             if (!missingNames.length && !tooLongNames.length) {
               fixTab = 'suara';
@@ -19248,6 +19823,596 @@
         }
 
         // =========================================================================
+        // OPTIONAL VOICE OVER ENGINE (MODE A: MEDIARECORDER + MP4 MIX | MODE B: TTS PREVIEW + SHARIA QC)
+        // =========================================================================
+        var voiceOverEnabled = false; // Default OFF
+        var voiceOverMode = 'record'; // 'record' | 'tts'
+        var voiceOverVolume = 1.0;
+        var voiceOverSoundKitVolume = 0.75;
+        var recordedVoiceOverBuffer = null;
+        var recordedVoiceOverUrl = '';
+        var recordedVoiceOverDuration = 0;
+        var voMediaRecorder = null;
+        var voMediaStream = null;
+        var voRecordedChunks = [];
+        var voIsRecording = false;
+        var voRecordTimer = null;
+        var voRecordStartedAt = 0;
+        var voRecordStatusKey = 'empty'; // 'empty' | 'recording' | 'processing' | 'ready' | 'deleted' | 'error'
+        var voRecordStatusCustomText = '';
+        var voReplayAudioEl = null;
+        var voIsReplaying = false;
+        var voTtsText = '';
+        var voTtsIsSpeaking = false;
+        var voTtsStatusMode = 'none'; // 'none' | 'info' | 'error'
+        var voTtsStatusText = '';
+
+        function hasActiveRecordedVoiceOver() {
+          return !!(voiceOverEnabled && voiceOverMode === 'record' && (recordedVoiceOverBuffer || recordedVoiceOverUrl));
+        }
+
+        function getEffectiveSoundKitGain() {
+          return voiceOverEnabled ? voiceOverSoundKitVolume : 1.0;
+        }
+
+        function formatVoTime(secVal) {
+          var clamped = Math.max(0, Math.min(20, Math.floor(secVal || 0)));
+          return '00:' + (clamped < 10 ? '0' + clamped : String(clamped));
+        }
+
+        function stopVoMicStream() {
+          if (voMediaStream && typeof voMediaStream.getTracks === 'function') {
+            var tracks = voMediaStream.getTracks();
+            for (var i = 0; i < tracks.length; i++) {
+              try { tracks[i].stop(); } catch (_) {}
+            }
+          }
+          voMediaStream = null;
+        }
+
+        function stopVoTtsPreview() {
+          voTtsIsSpeaking = false;
+          try {
+            if (typeof window !== 'undefined' && window.speechSynthesis && typeof window.speechSynthesis.cancel === 'function') {
+              window.speechSynthesis.cancel();
+            }
+          } catch (_) {}
+        }
+
+        function stopVoiceOverPlayback() {
+          voIsReplaying = false;
+          if (voReplayAudioEl) {
+            try {
+              if (typeof voReplayAudioEl.pause === 'function') voReplayAudioEl.pause();
+              voReplayAudioEl.currentTime = 0;
+            } catch (_) {}
+          }
+          stopVoTtsPreview();
+          syncVoiceOverUI();
+        }
+
+        function syncRecordedVoiceOverWithPreview(startOffsetSec) {
+          if (!hasActiveRecordedVoiceOver() || !recordedVoiceOverUrl) return;
+          try {
+            if (!voReplayAudioEl) {
+              voReplayAudioEl = typeof window.Audio === 'function' ? new window.Audio() : document.createElement('audio');
+              voReplayAudioEl.playsInline = true;
+              safeOn(voReplayAudioEl, 'ended', function () {
+                voIsReplaying = false;
+                syncVoiceOverUI();
+              });
+            }
+            if (voReplayAudioEl.src !== recordedVoiceOverUrl) {
+              voReplayAudioEl.src = recordedVoiceOverUrl;
+            }
+            voReplayAudioEl.volume = Math.max(0, Math.min(1, voiceOverVolume));
+            var offset = typeof startOffsetSec === 'number' && isFinite(startOffsetSec) ? Math.max(0, startOffsetSec) : 0;
+            if (recordedVoiceOverDuration > 0 && offset >= recordedVoiceOverDuration) {
+              voReplayAudioEl.pause();
+              return;
+            }
+            try {
+              voReplayAudioEl.currentTime = offset;
+            } catch (_) {}
+            var p = voReplayAudioEl.play();
+            if (p && typeof p.then === 'function') {
+              p.then(function () {}, function () {});
+            }
+          } catch (_) {}
+        }
+
+        function setVoRecordStatus(key, customText) {
+          voRecordStatusKey = key || 'empty';
+          voRecordStatusCustomText = customText || '';
+          syncVoiceOverUI();
+        }
+
+        function setVoTtsStatus(mode, text) {
+          voTtsStatusMode = mode || 'none';
+          voTtsStatusText = text || '';
+          syncVoiceOverUI();
+        }
+
+        function syncVoiceOverUI() {
+          SoundEngine.setSoundKitGain(getEffectiveSoundKitGain());
+
+          if (voToggleBtn) {
+            setClassState(voToggleBtn, 'is-active', voiceOverEnabled);
+            voToggleBtn.setAttribute('aria-pressed', voiceOverEnabled ? 'true' : 'false');
+          }
+          if (voToggleLabel) {
+            voToggleLabel.textContent = voiceOverEnabled
+              ? (t('voiceOver.statusOn') || 'Aktif')
+              : (t('voiceOver.statusOff') || 'Mati');
+          }
+          if (voBody) {
+            setClassState(voBody, 'is-open', voiceOverEnabled);
+          }
+
+          var isRecMode = voiceOverMode === 'record';
+          if (voModeRecordBtn) {
+            setClassState(voModeRecordBtn, 'is-active', isRecMode);
+            voModeRecordBtn.setAttribute('aria-selected', isRecMode ? 'true' : 'false');
+          }
+          if (voModeTtsBtn) {
+            setClassState(voModeTtsBtn, 'is-active', !isRecMode);
+            voModeTtsBtn.setAttribute('aria-selected', !isRecMode ? 'true' : 'false');
+          }
+          if (voPanelRecord) setClassState(voPanelRecord, 'is-active', isRecMode);
+          if (voPanelTts) setClassState(voPanelTts, 'is-active', !isRecMode);
+
+          var hasRec = !!(recordedVoiceOverUrl || recordedVoiceOverBuffer);
+          if (voRecordBtn) {
+            voRecordBtn.disabled = voIsRecording;
+            setClassState(voRecordBtn, 'is-recording', voIsRecording);
+          }
+          if (voRecordBtnLabel) {
+            voRecordBtnLabel.textContent = t('voiceOver.btnRecord') || 'Rekam';
+          }
+          if (voStopBtn) {
+            voStopBtn.disabled = !voIsRecording;
+          }
+          if (voReplayBtn) {
+            voReplayBtn.disabled = voIsRecording || !hasRec;
+          }
+          if (voReplayBtnLabel) {
+            voReplayBtnLabel.textContent = voIsReplaying
+              ? (t('voiceOver.btnStopReplay') || 'Henti Putar')
+              : (t('voiceOver.btnReplay') || 'Putar Ulang');
+          }
+          if (voDeleteBtn) {
+            voDeleteBtn.disabled = voIsRecording || !hasRec;
+          }
+
+          if (voRecordStatus) {
+            var statusMsg = '';
+            setClassState(voRecordStatus, 'is-recording', voRecordStatusKey === 'recording');
+            setClassState(voRecordStatus, 'is-ready', voRecordStatusKey === 'ready');
+            setClassState(voRecordStatus, 'is-error', voRecordStatusKey === 'error');
+            if (voRecordStatusKey === 'recording') {
+              var elapsedSec = voRecordStartedAt ? (Date.now() - voRecordStartedAt) / 1000 : 0;
+              statusMsg = t('voiceOver.recordingInProgress', { time: formatVoTime(elapsedSec) }) || ('Sedang merekam… ' + formatVoTime(elapsedSec) + ' / 00:20');
+            } else if (voRecordStatusKey === 'processing') {
+              statusMsg = t('voiceOver.recordingProcessing') || 'Memproses rekaman suara…';
+            } else if (voRecordStatusKey === 'ready') {
+              var durLabel = recordedVoiceOverDuration ? recordedVoiceOverDuration.toFixed(1) : '0.0';
+              statusMsg = t('voiceOver.recordingReady', { duration: durLabel }) || ('Rekaman siap (' + durLabel + ' dtk) · Akan masuk ke ekspor MP4.');
+            } else if (voRecordStatusKey === 'deleted') {
+              statusMsg = t('voiceOver.recordingDeleted') || 'Rekaman suara dihapus.';
+            } else if (voRecordStatusKey === 'error') {
+              statusMsg = voRecordStatusCustomText || (t('voiceOver.recordingFailed') || 'Rekaman suara tidak dapat dimulai pada perangkat ini.');
+            } else {
+              statusMsg = t('voiceOver.recordingEmpty') || 'Belum ada rekaman. Tekan Rekam untuk mulai (izin mikrofon hanya diminta saat merekam).';
+            }
+            voRecordStatus.textContent = statusMsg;
+          }
+
+          if (voTtsStatus) {
+            setClassState(voTtsStatus, 'is-error', voTtsStatusMode === 'error');
+            setClassState(voTtsStatus, 'is-ready', voTtsStatusMode === 'info' && !!voTtsStatusText);
+            voTtsStatus.style.display = voTtsStatusText ? '' : 'none';
+            voTtsStatus.textContent = voTtsStatusText;
+          }
+
+          if (voVolumeVal) voVolumeVal.textContent = Math.round(voiceOverVolume * 100) + '%';
+          if (voSoundKitVolumeVal) voSoundKitVolumeVal.textContent = Math.round(voiceOverSoundKitVolume * 100) + '%';
+        }
+
+        function pickVoiceOverMimeType() {
+          if (typeof window === 'undefined' || typeof window.MediaRecorder !== 'function') return '';
+          if (typeof window.MediaRecorder.isTypeSupported !== 'function') return '';
+          var candidates = [
+            'audio/mp4',
+            'audio/webm;codecs=opus',
+            'audio/webm',
+            'audio/ogg;codecs=opus'
+          ];
+          for (var i = 0; i < candidates.length; i++) {
+            try {
+              if (window.MediaRecorder.isTypeSupported(candidates[i])) {
+                return candidates[i];
+              }
+            } catch (_) {}
+          }
+          return '';
+        }
+
+        function clearRecordedVoiceOver(showDeletedNotice) {
+          stopVoiceOverPlayback();
+          recordedVoiceOverBuffer = null;
+          recordedVoiceOverDuration = 0;
+          if (recordedVoiceOverUrl && typeof URL !== 'undefined' && typeof URL.revokeObjectURL === 'function') {
+            try { URL.revokeObjectURL(recordedVoiceOverUrl); } catch (_) {}
+          }
+          recordedVoiceOverUrl = '';
+          setVoRecordStatus(showDeletedNotice ? 'deleted' : 'empty', '');
+        }
+
+        function stopVoiceOverRecording() {
+          if (voRecordTimer) {
+            clearInterval(voRecordTimer);
+            voRecordTimer = null;
+          }
+          if (voMediaRecorder && voMediaRecorder.state && voMediaRecorder.state !== 'inactive') {
+            try {
+              voMediaRecorder.stop();
+            } catch (_) {
+              voIsRecording = false;
+              stopVoMicStream();
+              syncVoiceOverUI();
+            }
+          } else {
+            voIsRecording = false;
+            stopVoMicStream();
+            syncVoiceOverUI();
+          }
+        }
+
+        function startVoiceOverRecording() {
+          if (voIsRecording) return;
+          stopVoiceOverPlayback();
+
+          // Feature support check first — clear message, never an uncaught error
+          var hasMediaDevices = typeof navigator !== 'undefined' && navigator.mediaDevices && typeof navigator.mediaDevices.getUserMedia === 'function';
+          var hasRecorder = typeof window !== 'undefined' && typeof window.MediaRecorder === 'function';
+          if (!hasMediaDevices || !hasRecorder) {
+            setVoRecordStatus('error', t('voiceOver.recordingUnsupported') || 'Perangkat atau browser ini belum mendukung rekaman mikrofon.');
+            return;
+          }
+
+          // Request microphone permission strictly on user clicking Record
+          try {
+            navigator.mediaDevices.getUserMedia({ audio: true }).then(function (stream) {
+              voMediaStream = stream;
+              voRecordedChunks = [];
+              var mime = pickVoiceOverMimeType();
+              var recorder = null;
+              try {
+                recorder = mime ? new window.MediaRecorder(stream, { mimeType: mime }) : new window.MediaRecorder(stream);
+              } catch (_) {
+                try {
+                  recorder = new window.MediaRecorder(stream);
+                } catch (recErr) {
+                  stopVoMicStream();
+                  setVoRecordStatus('error', t('voiceOver.recordingUnsupported') || 'Perangkat atau browser ini belum mendukung rekaman mikrofon.');
+                  return;
+                }
+              }
+
+              voMediaRecorder = recorder;
+              voIsRecording = true;
+              voRecordStartedAt = Date.now();
+              setVoRecordStatus('recording', '');
+
+              recorder.ondataavailable = function (ev) {
+                if (ev && ev.data && ev.data.size > 0) {
+                  voRecordedChunks.push(ev.data);
+                }
+              };
+
+              recorder.onerror = function () {
+                voIsRecording = false;
+                if (voRecordTimer) {
+                  clearInterval(voRecordTimer);
+                  voRecordTimer = null;
+                }
+                stopVoMicStream();
+                setVoRecordStatus('error', t('voiceOver.recordingFailed') || 'Rekaman suara tidak dapat dimulai pada perangkat ini.');
+              };
+
+              recorder.onstop = function () {
+                voIsRecording = false;
+                if (voRecordTimer) {
+                  clearInterval(voRecordTimer);
+                  voRecordTimer = null;
+                }
+                var elapsedSec = Math.max(0.2, Math.min(TOTAL_DURATION_MS / 1000, (Date.now() - voRecordStartedAt) / 1000));
+                stopVoMicStream();
+
+                if (!voRecordedChunks.length) {
+                  setVoRecordStatus('empty', '');
+                  return;
+                }
+
+                setVoRecordStatus('processing', '');
+                var blobType = (recorder && recorder.mimeType) || mime || 'audio/webm';
+                var recBlob = new Blob(voRecordedChunks, { type: blobType });
+                voRecordedChunks = [];
+
+                var nextUrl = '';
+                if (typeof URL !== 'undefined' && typeof URL.createObjectURL === 'function') {
+                  try { nextUrl = URL.createObjectURL(recBlob); } catch (_) { nextUrl = ''; }
+                }
+
+                if (recordedVoiceOverUrl && typeof URL !== 'undefined' && typeof URL.revokeObjectURL === 'function') {
+                  try { URL.revokeObjectURL(recordedVoiceOverUrl); } catch (_) {}
+                }
+                recordedVoiceOverUrl = nextUrl;
+                recordedVoiceOverDuration = elapsedSec;
+
+                // Decode recorded blob into AudioBuffer for WebCodecs & MediaRecorder MP4 mixing
+                var finishDecode = function (arrBuf) {
+                  SoundEngine.decodeAudioData(
+                    arrBuf,
+                    function (decodedBuf) {
+                      recordedVoiceOverBuffer = decodedBuf;
+                      if (decodedBuf && decodedBuf.duration && isFinite(decodedBuf.duration)) {
+                        recordedVoiceOverDuration = Math.min(TOTAL_DURATION_MS / 1000, decodedBuf.duration);
+                      }
+                      setVoRecordStatus('ready', '');
+                      hideExportCheckBanner();
+                    },
+                    function () {
+                      recordedVoiceOverBuffer = null;
+                      setVoRecordStatus('error', t('voiceOver.recordingDecodeWarn') || 'Rekaman tersimpan untuk pratinjau, namun browser gagal mendekode audio untuk ekspor MP4.');
+                    }
+                  );
+                };
+
+                if (typeof recBlob.arrayBuffer === 'function') {
+                  recBlob.arrayBuffer().then(finishDecode, function () {
+                    recordedVoiceOverBuffer = null;
+                    setVoRecordStatus('error', t('voiceOver.recordingDecodeWarn') || 'Rekaman tersimpan untuk pratinjau, namun browser gagal mendekode audio untuk ekspor MP4.');
+                  });
+                } else if (typeof FileReader === 'function') {
+                  var fr = new FileReader();
+                  fr.onload = function () { finishDecode(fr.result); };
+                  fr.onerror = function () {
+                    recordedVoiceOverBuffer = null;
+                    setVoRecordStatus('error', t('voiceOver.recordingDecodeWarn') || 'Rekaman tersimpan untuk pratinjau, namun browser gagal mendekode audio untuk ekspor MP4.');
+                  };
+                  fr.readAsArrayBuffer(recBlob);
+                } else {
+                  recordedVoiceOverBuffer = null;
+                  setVoRecordStatus('error', t('voiceOver.recordingDecodeWarn') || 'Rekaman tersimpan untuk pratinjau, namun browser gagal mendekode audio untuk ekspor MP4.');
+                }
+              };
+
+              try {
+                recorder.start(250);
+              } catch (_) {
+                recorder.start();
+              }
+
+              voRecordTimer = setInterval(function () {
+                if (!voIsRecording) return;
+                var sec = (Date.now() - voRecordStartedAt) / 1000;
+                if (sec >= TOTAL_DURATION_MS / 1000) {
+                  stopVoiceOverRecording();
+                  return;
+                }
+                syncVoiceOverUI();
+              }, 250);
+            }, function (err) {
+              stopVoMicStream();
+              var errName = err && err.name ? String(err.name) : '';
+              if (errName === 'NotAllowedError' || errName === 'PermissionDeniedError' || errName === 'SecurityError') {
+                setVoRecordStatus('error', t('voiceOver.recordingPermissionDenied') || 'Izin mikrofon ditolak. Aktifkan izin mikrofon di pengaturan browser lalu coba lagi.');
+              } else if (errName === 'NotFoundError' || errName === 'DevicesNotFoundError') {
+                setVoRecordStatus('error', t('voiceOver.recordingDeviceMissing') || 'Mikrofon tidak ditemukan di perangkat ini.');
+              } else {
+                setVoRecordStatus('error', t('voiceOver.recordingFailed') || 'Rekaman suara tidak dapat dimulai pada perangkat ini.');
+              }
+            });
+          } catch (_) {
+            stopVoMicStream();
+            setVoRecordStatus('error', t('voiceOver.recordingUnsupported') || 'Perangkat atau browser ini belum mendukung rekaman mikrofon.');
+          }
+        }
+
+        function toggleVoiceOverReplay() {
+          if (voIsReplaying) {
+            stopVoiceOverPlayback();
+            return;
+          }
+          if (!recordedVoiceOverUrl) return;
+          voIsReplaying = true;
+          syncVoiceOverUI();
+          syncRecordedVoiceOverWithPreview(0);
+        }
+
+        function validateVoiceOverNarrationText(rawText, recordAttempt) {
+          var hits = findShariaForbiddenTerms(rawText);
+          if (hits.length > 0) {
+            if (recordAttempt) {
+              shariaBlockedAttemptCount += 1;
+            }
+            var msg = t('voiceOver.ttsBlockedSharia', { terms: hits.join(', ') }) || ('Narasi diblokir QC Syariat: mengandung istilah terlarang (“' + hits.join(', ') + '”). Hapus atau ganti kata tersebut.');
+            setVoTtsStatus('error', msg);
+            renderShariaQcReport();
+            return { ok: false, hits: hits };
+          }
+          renderShariaQcReport();
+          return { ok: true, hits: [] };
+        }
+
+        function fillVoiceOverTtsFromScenes() {
+          var parts = [];
+          for (var i = 0; i < SCENES.length; i++) {
+            var line = String(SCENES[i].text || '').trim();
+            if (line) parts.push(line);
+          }
+          voTtsText = parts.join('. ');
+          if (voTtsTextarea) voTtsTextarea.value = voTtsText;
+          var check = validateVoiceOverNarrationText(voTtsText, false);
+          if (check.ok) {
+            setVoTtsStatus('none', '');
+          }
+        }
+
+        function playVoiceOverTtsPreview() {
+          stopVoTtsPreview();
+          var textVal = voTtsTextarea ? String(voTtsTextarea.value || '').trim() : String(voTtsText || '').trim();
+          voTtsText = textVal;
+
+          if (!textVal) {
+            setVoTtsStatus('error', t('voiceOver.ttsEmpty') || 'Tulis teks narasi terlebih dahulu atau tekan Isi dari Teks Adegan.');
+            return;
+          }
+
+          // Mandatory Sharia QC validation (59 forbidden terms) — block immediately if violated
+          var check = validateVoiceOverNarrationText(textVal, true);
+          if (!check.ok) {
+            return;
+          }
+
+          if (typeof window === 'undefined' || !window.speechSynthesis || typeof window.SpeechSynthesisUtterance !== 'function') {
+            setVoTtsStatus('error', t('voiceOver.ttsUnsupported') || 'Browser ini belum mendukung pratinjau teks-ke-suara (speechSynthesis).');
+            return;
+          }
+
+          try {
+            var utter = new window.SpeechSynthesisUtterance(textVal);
+            utter.lang = currentLang === 'en' ? 'en-US' : 'id-ID';
+            utter.volume = Math.max(0, Math.min(1, voiceOverVolume));
+            utter.rate = 0.96;
+
+            try {
+              var voices = window.speechSynthesis.getVoices ? window.speechSynthesis.getVoices() : [];
+              var langPrefix = currentLang === 'en' ? 'en' : 'id';
+              for (var v = 0; v < voices.length; v++) {
+                if (voices[v] && voices[v].lang && String(voices[v].lang).toLowerCase().indexOf(langPrefix) === 0) {
+                  utter.voice = voices[v];
+                  break;
+                }
+              }
+            } catch (_) {}
+
+            voTtsIsSpeaking = true;
+            setVoTtsStatus('info', t('voiceOver.ttsPlaying') || 'Memutar pratinjau teks-ke-suara (tidak masuk MP4)…');
+
+            utter.onend = function () {
+              voTtsIsSpeaking = false;
+              setVoTtsStatus('none', '');
+            };
+            utter.onerror = function () {
+              voTtsIsSpeaking = false;
+              setVoTtsStatus('none', '');
+            };
+
+            window.speechSynthesis.speak(utter);
+          } catch (_) {
+            voTtsIsSpeaking = false;
+            setVoTtsStatus('error', t('voiceOver.ttsUnsupported') || 'Browser ini belum mendukung pratinjau teks-ke-suara (speechSynthesis).');
+          }
+        }
+
+        function bindVoiceOverControls() {
+          safeOn(voToggleBtn, 'click', function () {
+            voiceOverEnabled = !voiceOverEnabled;
+            if (!voiceOverEnabled) {
+              if (voIsRecording) stopVoiceOverRecording();
+              stopVoiceOverPlayback();
+            }
+            SoundEngine.unlock();
+            SoundEngine.play('click', false);
+            syncVoiceOverUI();
+            renderShariaQcReport();
+            hideExportCheckBanner();
+          });
+
+          safeOn(voModeRecordBtn, 'click', function () {
+            if (voiceOverMode === 'record') return;
+            stopVoTtsPreview();
+            voiceOverMode = 'record';
+            SoundEngine.unlock();
+            SoundEngine.play('click', false);
+            syncVoiceOverUI();
+            hideExportCheckBanner();
+          });
+
+          safeOn(voModeTtsBtn, 'click', function () {
+            if (voiceOverMode === 'tts') return;
+            if (voIsRecording) stopVoiceOverRecording();
+            stopVoiceOverPlayback();
+            voiceOverMode = 'tts';
+            SoundEngine.unlock();
+            SoundEngine.play('click', false);
+            syncVoiceOverUI();
+            hideExportCheckBanner();
+          });
+
+          safeOn(voRecordBtn, 'click', function () {
+            SoundEngine.unlock();
+            startVoiceOverRecording();
+          });
+
+          safeOn(voStopBtn, 'click', function () {
+            stopVoiceOverRecording();
+          });
+
+          safeOn(voReplayBtn, 'click', function () {
+            toggleVoiceOverReplay();
+          });
+
+          safeOn(voDeleteBtn, 'click', function () {
+            clearRecordedVoiceOver(true);
+            hideExportCheckBanner();
+          });
+
+          safeOn(voTtsFillBtn, 'click', function () {
+            SoundEngine.unlock();
+            SoundEngine.play('click', false);
+            fillVoiceOverTtsFromScenes();
+          });
+
+          safeOn(voTtsTextarea, 'input', function () {
+            voTtsText = voTtsTextarea ? String(voTtsTextarea.value || '') : '';
+            var check = validateVoiceOverNarrationText(voTtsText, false);
+            if (check.ok && voTtsStatusMode === 'error') {
+              setVoTtsStatus('none', '');
+            }
+            hideExportCheckBanner();
+          });
+
+          safeOn(voTtsPlayBtn, 'click', function () {
+            playVoiceOverTtsPreview();
+          });
+
+          safeOn(voTtsStopBtn, 'click', function () {
+            stopVoTtsPreview();
+            setVoTtsStatus('info', t('voiceOver.ttsStopped') || 'Pratinjau teks-ke-suara dihentikan.');
+          });
+
+          safeOn(voVolumeSlider, 'input', function () {
+            var raw = parseInt(voVolumeSlider.value, 10);
+            voiceOverVolume = isNaN(raw) ? 1 : Math.max(0, Math.min(1, raw / 100));
+            if (voReplayAudioEl) {
+              try { voReplayAudioEl.volume = voiceOverVolume; } catch (_) {}
+            }
+            syncVoiceOverUI();
+          });
+
+          safeOn(voSoundKitVolumeSlider, 'input', function () {
+            var raw = parseInt(voSoundKitVolumeSlider.value, 10);
+            voiceOverSoundKitVolume = isNaN(raw) ? 0.75 : Math.max(0, Math.min(1, raw / 100));
+            syncVoiceOverUI();
+          });
+
+          syncVoiceOverUI();
+        }
+
+        // =========================================================================
         // BILINGUAL UI SWITCHER & PWA / OFFLINE STATUS BANNER + SERVICE WORKER
         // =========================================================================
         var PWA_IOS_DISMISSED_KEY = 'mg_studio_pwa_ios_dismissed_v1';
@@ -19694,6 +20859,7 @@
           syncPlayButtonUI();
           syncSoundButtonUI();
           syncIconFoleyUI();
+          syncVoiceOverUI();
           renderProgressUI(elapsedMs);
           renderFavoriteThemes();
           evaluateQualityChecklist();
@@ -19816,6 +20982,7 @@
             bindInspectorTabs();
             bindMoodPicker();
             bindSoundKitControls();
+            bindVoiceOverControls();
             populateIconSelects();
             bindVisualStylePicker();
             buildSceneList();
@@ -19847,5 +21014,7 @@
     </script>
     <script type="module" src="./src/i18n-bridge.ts"></script>
     <script type="module" src="./src/video-muxer-bridge.ts"></script>
+    <script data-goatcounter="https://reelstudio.goatcounter.com/count"
+            async src="//gc.zgo.at/count.js"></script>
   </body>
 </html>

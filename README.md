@@ -8,6 +8,9 @@ Aplikasi studio motion graphic vertikal **9:16 (1080×1920)** untuk membuat Reel
 
 - **Mode Harian & Mode Studio**: Pilihan tema siap pakai, *Surprise Me!*, kustomisasi teks/ikon/gaya visual, dan *Antrean 7 Hari*.
 - **Audio Non-Musik (Web Audio API)**: Sound Motion Kit & 3-layer Icon Foley sintetis lokal di browser tanpa file eksternal.
+- **Voice Over Opsional (Mode Studio → Suara & Alat)**:
+  - *Mode A (Rekam Suara)*: Rekam suara langsung dari mikrofon (`MediaRecorder`), izin mikrofon hanya diminta saat tombol Rekam ditekan, dan dapat digabung ke ekspor MP4 bersama Sound Kit dengan kontrol volume terpisah.
+  - *Mode B (Teks-ke-Suara)*: Narasi pratinjau lewat `speechSynthesis` (khusus pratinjau, tidak masuk ke file MP4) dengan validasi QC Syariat (59 istilah terlarang).
 - **Ekspor MP4 Stereo 1080×1920**: Dirender langsung di browser (WebCodecs / MediaRecorder + `mp4-muxer`) beserta generator caption & hashtag.
 - **QC Syariat & Riwayat Lokal**: Pemeriksaan konten otomatis dan penyimpanan riwayat & antrean secara lokal di `localStorage`.
 - **Dwibahasa (ID | EN)**: Pergantian bahasa instan dan tersimpan otomatis.
@@ -15,11 +18,19 @@ Aplikasi studio motion graphic vertikal **9:16 (1080×1920)** untuk membuat Reel
 
 ---
 
-## Keamanan & Privasi
+## Keamanan, Analitik & Privasi
 
+- **Analitik Ringan (GoatCounter)**: Kami hanya menghitung jumlah kunjungan, tanpa cookie dan tanpa data pribadi.
 - **100% Client-Side**: Reel Studio berjalan sepenuhnya di browser pengguna tanpa backend API dan tanpa panggilan LLM/server eksternal.
 - **Tanpa API Key di Frontend**: Tidak ada API key, token, secret, atau kredensial apa pun yang tertanam di kode sumber maupun hasil build `dist/`.
-- **Service Worker Aman**: `sw.js` hanya menyimpan cache *app shell* dan aset statis same-origin, tidak pernah menyimpan endpoint `/api/`, `/auth/`, header `Authorization`, atau permintaan sensitif.
+- **Service Worker Aman**: `sw.js` hanya menyimpan cache *app shell* dan aset statis same-origin, serta secara eksplisit tidak menyimpan cache skrip analitik GoatCounter, endpoint `/api/`, `/auth/`, header `Authorization`, maupun permintaan sensitif.
+
+---
+
+## Proteksi Kode
+
+- Build produksi menggunakan **minifikasi penuh** (JS & CSS tanpa source map) dan **obfuscation JavaScript ringan** melalui plugin Vite agar performa animasi, audio, ekspor MP4, dan Service Worker tetap optimal.
+- **Catatan jujur:** Obfuscation hanya menyulitkan penyalinan atau pembacaan kode secara langsung, **bukan enkripsi penuh**. Karena aplikasi web dijalankan di sisi browser, kode tetap dapat dianalisis oleh pihak yang memiliki alat *reverse-engineering*.
 
 ---
 
@@ -28,7 +39,8 @@ Aplikasi studio motion graphic vertikal **9:16 (1080×1920)** untuk membuat Reel
 ```text
 .
 ├── index.html                  # Aplikasi utama (entry point)
-├── vite.config.ts              # Konfigurasi build Vite (base: './' untuk GitHub Pages)
+├── vite.config.ts              # Konfigurasi build Vite (base: './', minify & obfuscation ringan)
+├── LICENSE                     # Hak cipta (421zona)
 ├── package.json
 ├── public/                     # Aset statis PWA (disalin otomatis ke dist/ saat build)
 │   ├── manifest.json           # Web App Manifest (path relatif ./)
@@ -57,7 +69,7 @@ dist/
 ├── offline.html
 ├── .nojekyll
 └── assets/
-    ├── index-*.js              # Bundle JS hasil build (dirujuk dengan path relatif ./)
+    ├── index-*.js              # Bundle JS hasil build (minified & obfuscated ringan, path relatif ./)
     └── icons/
         ├── icon-192.png
         ├── icon-512.png
@@ -71,7 +83,7 @@ dist/
 ## Menjalankan & Build Lokal
 
 ```bash
-npm install
+npm install --legacy-peer-deps
 npm run dev      # Jalankan mode pengembangan di http://localhost:3000
 npm run build    # Bangun folder dist/ siap deploy ke GitHub Pages
 npm run preview  # Uji hasil build produksi secara lokal
@@ -87,7 +99,7 @@ Semua path pada hasil build sudah menggunakan path relatif (`./`), sehingga lang
 
 1. Jalankan perintah build di komputer Anda:
    ```bash
-   npm install
+   npm install --legacy-peer-deps
    npm run build
    ```
 2. Buat repositori publik baru di GitHub (misalnya `reel-studio`).
@@ -96,12 +108,12 @@ Semua path pada hasil build sudah menggunakan path relatif (`./`), sehingga lang
 5. Pada bagian **Build and deployment**:
    - **Source**: pilih **Deploy from a branch**.
    - **Branch**: pilih `main` (atau `gh-pages`) dengan folder `/ (root)`, lalu klik **Save**.
-6. Tunggu 1–2 menit hingga tautan `https://<username>.github.io/<nama-repo>/` aktif (HTTPS aktif otomatis untuk fitur PWA & Service Worker).
+6. Tunggu 1–2 menit hingga tautan `https://<username>.github.io/<nama-repo>/` aktif (HTTPS aktif otomatis untuk fitur PWA, mikrofon, & Service Worker).
 
 ### Opsi B — Deploy Otomatis dengan GitHub Actions
 
 1. Push seluruh kode sumber proyek ini ke repositori GitHub Anda.
-2. Buat file `.github/workflows/deploy.yml` dengan isi berikut:
+2. Pastikan file `.github/workflows/deploy.yml` menggunakan langkah instalasi `npm install --legacy-peer-deps` sebelum `npm run build`:
 
 ```yaml
 name: Deploy Reel Studio to GitHub Pages
@@ -129,7 +141,7 @@ jobs:
         with:
           node-version: 20
           cache: npm
-      - run: npm ci
+      - run: npm install --legacy-peer-deps
       - run: npm run build
       - uses: actions/upload-pages-artifact@v3
         with:
@@ -156,3 +168,10 @@ jobs:
 - **Android (Chrome / Edge)**: Buka URL GitHub Pages, lalu tekan tombol **Pasang / Install** di banner atas atau menu browser → *Install app*.
 - **iPhone / iPad (Safari)**: Buka URL GitHub Pages, tekan tombol **Bagikan (Share)** → **Tambahkan ke Layar Utama (Add to Home Screen)**.
 - **Desktop (Chrome / Edge)**: Klik ikon instalasi di bilah alamat browser.
+
+---
+
+## Lisensi & Hak Cipta
+
+Copyright (c) 2026 421zona. All rights reserved.  
+Lihat berkas [`LICENSE`](./LICENSE) untuk rincian hak cipta.

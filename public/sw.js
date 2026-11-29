@@ -1,5 +1,5 @@
 /* Reel Studio Service Worker — safe app-shell caching with relative paths for GitHub Pages */
-var CACHE_VERSION = 'reel-studio-v1';
+var CACHE_VERSION = 'reel-studio-v2';
 var SHELL_CACHE = CACHE_VERSION + '-shell';
 var STATIC_CACHE = CACHE_VERSION + '-static';
 
@@ -29,6 +29,17 @@ function isSensitiveOrUncacheable(request) {
   }
 
   if (url.protocol !== 'http:' && url.protocol !== 'https:') return true;
+
+  var host = (url.hostname || '').toLowerCase();
+  // Never cache GoatCounter analytics scripts or count pings
+  if (
+    host === 'gc.zgo.at' ||
+    host.indexOf('goatcounter.com') !== -1 ||
+    host.indexOf('zgo.at') !== -1
+  ) {
+    return true;
+  }
+
   if (url.origin !== self.location.origin) return true;
 
   var pathname = url.pathname.toLowerCase();

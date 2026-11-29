@@ -1,6 +1,6 @@
 {
   "name": "Motion Graphic 15 Menit Merapikan Rumah",
   "description": "Halaman web HTML, CSS, dan JavaScript murni untuk animasi motion graphic vertikal 1080x1920 bertema 3 langkah merapikan rumah saat anak rewel dalam 15 menit.",
-  "requestFramePermissions": [],
+  "requestFramePermissions": ["microphone"],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }
