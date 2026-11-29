@@ -24,6 +24,7 @@ Aplikasi studio motion graphic vertikal **9:16 (1080×1920)** untuk membuat Reel
 - **100% Client-Side**: Reel Studio berjalan sepenuhnya di browser pengguna tanpa backend API dan tanpa panggilan LLM/server eksternal.
 - **Tanpa API Key di Frontend**: Tidak ada API key, token, secret, atau kredensial apa pun yang tertanam di kode sumber maupun hasil build `dist/`.
 - **Service Worker Aman**: `sw.js` hanya menyimpan cache *app shell* dan aset statis same-origin, serta secara eksplisit tidak menyimpan cache skrip analitik GoatCounter, endpoint `/api/`, `/auth/`, header `Authorization`, maupun permintaan sensitif.
+- **CSP & SRI GoatCounter**: `index.html` memasang meta Content-Security-Policy yang mengizinkan `self`, `gc.zgo.at`, dan `goatcounter.com` untuk skrip/koneksi analitik, dengan `unsafe-inline` untuk skrip inline aplikasi yang sudah ada. Skrip analitik memakai versi stabil `count.v5.js` + `crossorigin="anonymous"` + hash SRI resmi `sha384-atnOLvQb9t+jTSipvd75X2yginT4PjVbqDdlJAmxMm+wYElFmeR6EmLP5bYeoRVQ`. SRI tidak bisa dipakai pada URL `count.js` yang terus berubah; versi terpin juga tidak menerima pembaruan otomatis, jadi hash/URL perlu diperbarui manual jika upgrading.
 
 ---
 
