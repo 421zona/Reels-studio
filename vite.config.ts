@@ -1,6 +1,3 @@
-import tailwindcss from '@tailwindcss/vite';
-import react from '@vitejs/plugin-react';
-import {transformSync} from 'esbuild';
 import fs from 'fs';
 import JavaScriptObfuscator from 'javascript-obfuscator';
 import path from 'path';
@@ -45,27 +42,6 @@ function lightProductionObfuscatorPlugin(): Plugin {
         }
       }
     },
-    transformIndexHtml: {
-      order: 'post',
-      handler(html) {
-        return html.replace(/<script([^>]*)>([\s\S]*?)<\/script>/gi, (full, attrs: string, code: string) => {
-          // Never touch external scripts (e.g. GoatCounter), module scripts, or tiny head bootstrap scripts
-          if (/\bsrc\s*=/i.test(attrs) || /\bdata-goatcounter\s*=/i.test(attrs) || /\btype\s*=\s*["']module["']/i.test(attrs)) {
-            return full;
-          }
-          if (!code || code.trim().length < 2000) {
-            return full;
-          }
-          const minified = transformSync(code, {
-            minify: true,
-            target: 'es2015',
-            loader: 'js',
-          }).code;
-          const obfuscated = JavaScriptObfuscator.obfuscate(minified, LIGHT_OBFUSCATION_OPTIONS).getObfuscatedCode();
-          return `<script${attrs}>${obfuscated}</script>`;
-        });
-      },
-    },
   };
 }
 
@@ -78,8 +54,6 @@ export default defineConfig(() => {
       sourcemap: false,
     },
     plugins: [
-      react(),
-      tailwindcss(),
       lightProductionObfuscatorPlugin(),
       // Copies src/assets into dist/ so root-relative URLs like
       // "/src/assets/images/..." (e.g. generate_image output) still resolve
@@ -91,8 +65,8 @@ export default defineConfig(() => {
           if (error) {
             return;
           }
-          const distDir = path.resolve(__dirname, 'dist');
-          const srcAssets = path.resolve(__dirname, 'src/assets');
+          const distDir = path.resolve(import.meta.dirname, 'dist');
+          const srcAssets = path.resolve(import.meta.dirname, 'src/assets');
           const distAssets = path.resolve(distDir, 'src/assets');
           if (fs.existsSync(distDir) && fs.existsSync(srcAssets)) {
             fs.cpSync(srcAssets, distAssets, {recursive: true, force: true});
@@ -102,7 +76,7 @@ export default defineConfig(() => {
     ],
     resolve: {
       alias: {
-        '@': path.resolve(__dirname, '.'),
+        '@': path.resolve(import.meta.dirname, '.'),
       },
     },
     server: {
