@@ -2028,6 +2028,25 @@
         transition: transform 240ms var(--spring-ease), opacity 200ms ease, background-color 200ms ease;
       }
 
+      /* Kata naik bergantian di pratinjau, sama seperti hasil ekspor.
+         fill-mode backwards: sebelum jeda, kata sudah di posisi awal (turun + pudar),
+         setelah selesai gaya dilepas supaya sorotan karaoke tetap bekerja. */
+      @keyframes wordRiseIn {
+        from { opacity: 0; transform: translate3d(0, 16px, 0); }
+        to { opacity: 1; transform: translate3d(0, 0, 0); }
+      }
+
+      .scene-layer.is-active:not([data-scene-index="0"]) .kw-word {
+        animation: wordRiseIn 260ms cubic-bezier(0.22, 0.9, 0.28, 1) backwards;
+        animation-delay: var(--word-in-delay, 0ms);
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .scene-layer.is-active .kw-word {
+          animation: none;
+        }
+      }
+
       .kw-word.is-karaoke-lit {
         transform: translate3d(0, -3px, 0);
         background-color: var(--sage-soft);

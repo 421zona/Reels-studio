@@ -5412,6 +5412,7 @@
             headlineEl.removeChild(headlineEl.firstChild);
           }
 
+          var wordCounter = 0;
           segments.forEach(function (seg, idx) {
             if (idx > 0) {
               headlineEl.appendChild(document.createElement('br'));
@@ -5431,6 +5432,9 @@
               var wSpan = document.createElement('span');
               wSpan.className = 'kw-word';
               wSpan.textContent = word;
+              // Jeda masuk 60 ms per kata, sama dengan tempo render ekspor.
+              wSpan.style.setProperty('--word-in-delay', (wordCounter * 60) + 'ms');
+              wordCounter += 1;
               container.appendChild(wSpan);
             });
           });
