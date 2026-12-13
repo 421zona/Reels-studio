@@ -70,7 +70,7 @@ function runChrome(profileDir) {
       '--disable-gpu',
       '--disable-dev-shm-usage',
       `--user-data-dir=${profileDir}`,
-      '--virtual-time-budget=6000',
+      '--virtual-time-budget=12000',
       '--dump-dom',
       url,
     ];
