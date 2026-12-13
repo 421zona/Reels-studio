@@ -3700,6 +3700,62 @@
             return Math.max(36, Math.min(12000, hz * pitchMul));
           }
 
+          // Keempat karakter klik dasar (A-D) dipakai sebagai kosakata bersama.
+          // Tujuannya supaya cue berjajar tidak terdengar persis sama berulang.
+          function clickVoice(variant, base) {
+            var b = base || 0;
+            if (variant === 1) {
+              burst(b, 0.014, 'bandpass', 1850, 1150, 2.4, 0.40, false);
+              percussiveBody(b, 0.02, 380, 170, 0.16);
+            } else if (variant === 2) {
+              burst(b, 0.01, 'highpass', 2900, 2100, 1.3, 0.46, false);
+              burst(b + 0.016, 0.009, 'bandpass', 2200, 1500, 2.6, 0.30, false);
+            } else if (variant === 3) {
+              burst(b, 0.016, 'bandpass', 2750, 1750, 1.5, 0.42, false);
+              percussiveBody(b + 0.004, 0.024, 240, 118, 0.2);
+            } else {
+              burst(b, 0.012, 'bandpass', 2350, 1420, 1.7, 0.44, false);
+              percussiveBody(b, 0.014, 330, 148, 0.17);
+            }
+          }
+
+          function tapVoice(variant, base) {
+            var b = base || 0;
+            if (variant === 1) {
+              percussiveBody(b, 0.036, 215, 104, 0.27);
+              burst(b, 0.03, 'lowpass', 740, 280, 1.15, 0.34, true);
+            } else if (variant === 2) {
+              burst(b, 0.018, 'bandpass', 1650, 900, 2.1, 0.38, false);
+              percussiveBody(b, 0.03, 255, 108, 0.24);
+            } else if (variant === 3) {
+              percussiveBody(b, 0.026, 175, 82, 0.3);
+              burst(b + 0.014, 0.02, 'lowpass', 560, 210, 1.1, 0.3, true);
+            } else {
+              percussiveBody(b, 0.028, 195, 92, 0.26);
+              burst(b, 0.024, 'lowpass', 680, 250, 1.1, 0.36, true);
+            }
+          }
+
+          function tickVoice(variant, base) {
+            var b = base || 0;
+            if (variant === 1) {
+              burst(b, 0.011, 'bandpass', 3050, 1900, 2.5, 0.42, false);
+            } else if (variant === 2) {
+              burst(b, 0.013, 'bandpass', 2400, 1450, 1.9, 0.4, false);
+              percussiveBody(b + 0.002, 0.016, 360, 165, 0.16);
+            } else if (variant === 3) {
+              burst(b, 0.009, 'highpass', 3300, 2400, 1.2, 0.44, false);
+            } else {
+              burst(b, 0.012, 'bandpass', 2700, 1600, 2.1, 0.42, false);
+              percussiveBody(b, 0.015, 420, 190, 0.15);
+            }
+          }
+
+          // Varian per cue diturunkan dari waktu cue lewat hash 32-bit (Math.imul),
+          // jadi deterministik: ekspor selalu identik, tapi tidak berpola berulang.
+          var cueMs = Math.round((typeof startTime === 'number' ? startTime : 0) * 1000);
+          var cueVariant = (Math.imul(cueMs ^ (cueMs >>> 3), 2654435761) >>> 0) % 4;
+
           function burst(at, dur, fType, fStart, fEnd, qVal, peak, usePink, riseRamp) {
             var d = Math.max(0.008, dur * durMul);
             var p = Math.max(0.002, Math.min(0.88, peak * volMul));
@@ -3800,9 +3856,6 @@
             percussiveBody(t, 0.082, 134, 46, 0.52);
             burst(t, 0.072, 'lowpass', 390, 125, 1.1, 0.56, true);
             burst(t, 0.018, 'bandpass', 1520, 740, 1.4, 0.34, false);
-          } else if (type === 'counter_tick') {
-            burst(t, 0.014, 'bandpass', 2550, 1380, 2.0, 0.48, false);
-            percussiveBody(t + 0.002, 0.018, 320, 140, 0.22);
 
           // --- 4. PLAYFUL / FUN ---
           } else if (type === 'light_pop') {
@@ -3821,14 +3874,15 @@
             burst(t + 0.018, 0.026, 'highpass', 2550, 1520, 1.2, 0.28, false);
 
           // --- 5. CLEAN / MINIMAL ---
-          } else if (type === 'soft_click') {
-            burst(t, 0.012, 'bandpass', 2350, 1420, 1.7, 0.44, false);
-            percussiveBody(t, 0.016, 310, 135, 0.18);
           } else if (type === 'short_swish') {
             burst(t, 0.115, 'bandpass', 640, 1720, 1.0, 0.46, true);
+          } else if (type === 'soft_click') {
+            // Empat karakter klik berotasi per cue supaya tidak monoton.
+            clickVoice(cueVariant, t);
           } else if (type === 'gentle_tap') {
-            percussiveBody(t, 0.028, 195, 92, 0.26);
-            burst(t, 0.024, 'lowpass', 680, 250, 1.1, 0.36, true);
+            tapVoice(cueVariant, t);
+          } else if (type === 'counter_tick') {
+            tickVoice(cueVariant, t);
           } else if (type === 'clean_lock') {
             burst(t, 0.012, 'bandpass', 2380, 1380, 1.7, 0.42, false);
             percussiveBody(t, 0.016, 280, 130, 0.18);
@@ -13464,6 +13518,51 @@
         // Debug lokal: buka ?debug=frame untuk merender satu frame ekspor ke PNG.
         // Dipakai untuk memeriksa hasil render tanpa menjalankan ekspor penuh.
         if (typeof location !== 'undefined' && location.search.indexOf('debug=frame') !== -1) {
+          // Debug audio: merender campuran audio ekspor lalu mengembalikan statistik
+          // per cue, supaya variasi suara bisa diukur tanpa mengunduh video.
+          window.__debugAudioMix = async function () {
+            var buf = await renderMixedVideoAudioBuffer(48000);
+            if (!buf) return { error: 'OfflineAudioContext tidak tersedia' };
+            var sr = buf.sampleRate;
+            var L = buf.getChannelData(0);
+            var R = buf.numberOfChannels > 1 ? buf.getChannelData(1) : L;
+            var cues = (typeof buildDynamicSfxTimeline === 'function' ? buildDynamicSfxTimeline() : []).map(function (c) {
+              return { id: c.id, ms: c.ms, sfx: c.sfx, variant: undefined };
+            });
+            // Jendela pendek 45 ms tepat setelah cue, supaya ambience pelan tidak
+            // mendominasi ukuran. Ambang 0.012 membuang sisa noise dasar.
+            function statsAt(ms) {
+              var from = Math.max(0, Math.floor((ms + 4) / 1000 * sr));
+              var to = Math.min(L.length, Math.floor((ms + 49) / 1000 * sr));
+              var sum = 0, peak = 0, zeroCross = 0, prev = 0;
+              for (var i = from; i < to; i++) {
+                var v = (L[i] + R[i]) / 2;
+                sum += v * v;
+                if (Math.abs(v) > peak) peak = Math.abs(v);
+                if (Math.abs(v) > 0.012 && Math.abs(prev) > 0.012 && (v >= 0) !== (prev >= 0)) zeroCross += 1;
+                prev = v;
+              }
+              var n = Math.max(1, to - from);
+              var durSec = n / sr;
+              return {
+                rms: Math.round(Math.sqrt(sum / n) * 10000) / 10000,
+                peak: Math.round(peak * 1000) / 1000,
+                centroidHz: Math.round((zeroCross / 2) / durSec)
+              };
+            }
+            var out = cues.map(function (c) {
+              var s = statsAt(c.ms);
+              // Cuplikan 1024 sampel (~21 ms) untuk analisis spektrum di luar browser.
+              var from = Math.max(0, Math.floor((c.ms + 2) / 1000 * sr));
+              var slice = [];
+              for (var k = 0; k < 1024 && from + k < L.length; k++) {
+                slice.push(Math.round(((L[from + k] + R[from + k]) / 2) * 1000) / 1000);
+              }
+              return { id: c.id, ms: c.ms, sfx: c.sfx, rms: s.rms, peak: s.peak, centroidHz: s.centroidHz, samples: slice };
+            });
+            return { sampleRate: sr, durationSec: Math.round(buf.duration * 100) / 100, cues: out };
+          };
+
           window.__renderDebugFrame = function (ms) {
             var theme = VISUAL_STYLES[currentVisualStyle] || VISUAL_STYLES.warm;
             var backdrop = buildVideoBackdropCanvas(theme);
