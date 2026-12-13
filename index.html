@@ -1933,6 +1933,31 @@
         border-color: var(--halo-warm-border);
       }
 
+      @keyframes haloBreathe {
+        0%, 100% { transform: scale(1); }
+        50% { transform: scale(1.025); }
+      }
+
+      @keyframes iconBob {
+        0%, 100% { transform: translateY(0); }
+        50% { transform: translateY(-6px); }
+      }
+
+      .scene-layer.is-active .scene-icon-halo {
+        animation: haloBreathe 4s ease-in-out infinite;
+      }
+
+      .scene-layer.is-active .scene-icon-svg {
+        animation: iconBob 4.6s ease-in-out infinite;
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .scene-layer.is-active .scene-icon-halo,
+        .scene-layer.is-active .scene-icon-svg {
+          animation: none !important;
+        }
+      }
+
       .scene-icon-svg {
         position: relative;
         width: var(--icon-svg-size, 156px);

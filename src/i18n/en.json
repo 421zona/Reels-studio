@@ -833,7 +833,7 @@
       "title": "20-Minute Home Reset Schedule",
       "duration": "20 mins",
       "formulaKey": "problem_solution",
-      "hook": "Messy home and zero energy left?",
+      "hook": "Messy house? 20 minutes is enough.",
       "mainMessage": "Break chores into tiny steps.",
       "steps": [
         "Pick the 1 room needing care most",
@@ -846,7 +846,7 @@
       "title": "Stress-Free Laundry & Ironing Plan",
       "duration": "15 mins",
       "formulaKey": "three_steps",
-      "hook": "Laundry piling up every weekend?",
+      "hook": "Laundry piling up? Not this weekend.",
       "mainMessage": "Split laundry into lighter days.",
       "steps": [
         "Pick 3 fixed laundry days",
@@ -859,7 +859,7 @@
       "title": "15-Minute Reset for Unexpected Guests",
       "duration": "15 mins",
       "formulaKey": "tips_15",
-      "hook": "Guests arriving in 15 minutes?",
+      "hook": "Guests in 15 minutes? Breathe.",
       "mainMessage": "Focus on the front room first.",
       "steps": [
         "Gather loose items into one basket",
@@ -872,7 +872,7 @@
       "title": "10-Minute Night Kitchen Reset",
       "duration": "10 mins",
       "formulaKey": "small_habit",
-      "hook": "Waking up to a sink full of dishes?",
+      "hook": "Kitchen reset tonight, calm morning.",
       "mainMessage": "A 10-minute night reset changes mornings.",
       "steps": [
         "Wash the last dishes after dinner",
@@ -885,7 +885,7 @@
       "title": "Drama-Free Kids Morning Routine",
       "duration": "15 mins",
       "formulaKey": "problem_solution",
-      "hook": "Mornings always feeling rushed?",
+      "hook": "Mornings a mess? Start tonight.",
       "mainMessage": "Build a simple morning order.",
       "steps": [
         "Prep uniforms and bags at night",
@@ -898,7 +898,7 @@
       "title": "Calmer Bedtime Routine for Kids",
       "duration": "15 mins",
       "formulaKey": "small_habit",
-      "hook": "Kids struggling to settle at bedtime?",
+      "hook": "Kid won't sleep? Try 30 calm minutes.",
       "mainMessage": "Start a calm wind-down rhythm.",
       "steps": [
         "Turn off screens 30 minutes early",
@@ -911,7 +911,7 @@
       "title": "Simple Screen-Free Play at Home",
       "duration": "15 mins",
       "formulaKey": "problem_solution",
-      "hook": "Kids bored and asking for screens?",
+      "hook": "Phone again? Try one toy box.",
       "mainMessage": "Set up one simple play corner.",
       "steps": [
         "Bring out just 1 toy bin",
@@ -924,7 +924,7 @@
       "title": "Calm Homework Time Without Stress",
       "duration": "20 mins",
       "formulaKey": "three_steps",
-      "hook": "Homework sessions leaving everyone tired?",
+      "hook": "Homework without the snapping? Yes.",
       "mainMessage": "Break study time into short blocks.",
       "steps": [
         "Start with the easiest question first",
@@ -937,7 +937,7 @@
       "title": "Light Test Review at Home",
       "duration": "20 mins",
       "formulaKey": "three_steps",
-      "hook": "School quiz coming up tomorrow?",
+      "hook": "Test tomorrow? Five questions is enough.",
       "mainMessage": "Light review sticks much faster.",
       "steps": [
         "Pick 1 key chapter tonight",
@@ -950,7 +950,7 @@
       "title": "Weekly Meal Plan from Your Fridge",
       "duration": "15 mins",
       "formulaKey": "problem_solution",
-      "hook": "Unsure what to cook this week?",
+      "hook": "No idea what to cook? Ask your fridge.",
       "mainMessage": "Start with what is in your fridge.",
       "steps": [
         "List leftover ingredients on hand",
@@ -963,7 +963,7 @@
       "title": "Fast School Lunchbox Prep",
       "duration": "15 mins",
       "formulaKey": "tips_15",
-      "hook": "Rushing to pack lunchboxes every morning?",
+      "hook": "Lunchbox rush? Prep it tonight.",
       "mainMessage": "Prep the basics the night before.",
       "steps": [
         "Pick 1 carb and 1 protein",
@@ -976,7 +976,7 @@
       "title": "Turn Leftovers into a Warm Meal",
       "duration": "15 mins",
       "formulaKey": "before_after",
-      "hook": "Too many leftovers in the fridge?",
+      "hook": "Leftovers again? Make them new.",
       "mainMessage": "Transform them into a fresh dish.",
       "steps": [
         "Shred or dice leftover proteins",
@@ -989,7 +989,7 @@
       "title": "30-Minute Weekend Kitchen Prep",
       "duration": "30 mins",
       "formulaKey": "three_steps",
-      "hook": "Too busy to cook on weekdays?",
+      "hook": "Busy weekdays? Prep 30 minutes Sunday.",
       "mainMessage": "Prep base seasonings on weekends.",
       "steps": [
         "Make 2 staple spice pastes",
@@ -1002,7 +1002,7 @@
       "title": "Budget-Friendly Weekly Grocery List",
       "duration": "15 mins",
       "formulaKey": "daily_checklist",
-      "hook": "Weekly grocery bills creeping up?",
+      "hook": "Weekly shop over budget? Here is why.",
       "mainMessage": "Bring a clear list before shopping.",
       "steps": [
         "Check pantry staples before leaving",
@@ -1015,7 +1015,7 @@
       "title": "Simple Monthly Household Budget",
       "duration": "20 mins",
       "formulaKey": "problem_solution",
-      "hook": "Wondering where the monthly budget went?",
+      "hook": "Salary gone but where?",
       "mainMessage": "Sort categories right at payday.",
       "steps": [
         "List fixed monthly bills first",
@@ -1028,7 +1028,7 @@
       "title": "Stop Daily Small-Spend Leaks",
       "duration": "15 mins",
       "formulaKey": "problem_solution",
-      "hook": "Little daily treats draining your wallet?",
+      "hook": "Small treats quietly draining your wallet.",
       "mainMessage": "Log quick expenses every evening.",
       "steps": [
         "Keep daily cash in a separate pouch",
@@ -1041,7 +1041,7 @@
       "title": "Preparing a Simple Gift for Family",
       "duration": "20 mins",
       "formulaKey": "three_steps",
-      "hook": "Want to gift family without overspending?",
+      "hook": "A gift that matters, not expensive.",
       "mainMessage": "Sincere care needs no luxury.",
       "steps": [
         "Set a modest, comfortable budget",
@@ -1054,7 +1054,7 @@
       "title": "Share Home Chores with Your Spouse",
       "duration": "15 mins",
       "formulaKey": "problem_solution",
-      "hook": "Feeling like every chore falls on you?",
+      "hook": "Doing every chore alone? Redivide.",
       "mainMessage": "Agree on clear, fair responsibilities.",
       "steps": [
         "Write down recurring home tasks",
@@ -1067,7 +1067,7 @@
       "title": "Tame Busy School Chat Groups",
       "duration": "15 mins",
       "formulaKey": "tips_15",
-      "hook": "Class group chats flooded with messages?",
+      "hook": "Class group chaos? Check once a day.",
       "mainMessage": "Check once at a set time.",
       "steps": [
         "Read the chat once each afternoon",
@@ -1080,7 +1080,7 @@
       "title": "Calm Morning Rhythm Before Kids Wake",
       "duration": "15 mins",
       "formulaKey": "three_steps",
-      "hook": "Does your morning feel frantic right away?",
+      "hook": "Waking up in chaos? Take 15 minutes.",
       "mainMessage": "Claim 15 quiet minutes first.",
       "steps": [
         "Drink a glass of warm water",
@@ -1093,7 +1093,7 @@
       "title": "End Your Day Calmer with 3 Priorities",
       "duration": "15 mins",
       "formulaKey": "daily_checklist",
-      "hook": "Busy all day yet feeling behind?",
+      "hook": "Busy but unfinished? Pick 3 tasks.",
       "mainMessage": "Focus on 3 meaningful tasks only.",
       "steps": [
         "Pick the 3 highest-impact tasks",
@@ -1106,7 +1106,7 @@
       "title": "10-Minute Pause When Home Feels Heavy",
       "duration": "10 mins",
       "formulaKey": "problem_solution",
-      "hook": "Body exhausted while chores keep waiting?",
+      "hook": "Tired but not done? Take 10 minutes.",
       "mainMessage": "Moms deserve a real pause too.",
       "steps": [
         "Set your phone aside for 10 minutes",
@@ -1119,7 +1119,7 @@
       "title": "Breathe Before Reacting to Kids",
       "duration": "15 mins",
       "formulaKey": "before_after",
-      "hook": "Patience wearing thin when home gets loud?",
+      "hook": "About to snap? Breathe first.",
       "mainMessage": "Pause 5 seconds before speaking.",
       "steps": [
         "Take a slow breath for three counts",
@@ -1132,7 +1132,7 @@
       "title": "Short Evening Recharge for Moms",
       "duration": "15 mins",
       "formulaKey": "small_habit",
-      "hook": "When did you last have quiet time?",
+      "hook": "When did you last have time for you?",
       "mainMessage": "Take 15 calm minutes after bedtime.",
       "steps": [
         "Mute chat alerts for a while",
@@ -1145,7 +1145,7 @@
       "title": "Write a Polite Note to Teachers",
       "duration": "15 mins",
       "formulaKey": "tips_15",
-      "hook": "Unsure how to text a school absence?",
+      "hook": "Awkward sick note? Use these 3 lines.",
       "mainMessage": "Keep it brief, clear, and polite.",
       "steps": [
         "Start with a warm greeting and child's name",
@@ -1158,7 +1158,7 @@
       "title": "Stress-Free Family Travel Packing List",
       "duration": "20 mins",
       "formulaKey": "daily_checklist",
-      "hook": "Always forgetting essentials on family trips?",
+      "hook": "Always forgetting on trips? Checklist.",
       "mainMessage": "Use a checklist before zipping bags.",
       "steps": [
         "Group clothes by family member",
@@ -1171,7 +1171,7 @@
       "title": "Organize Family Photos Gently",
       "duration": "20 mins",
       "formulaKey": "three_steps",
-      "hook": "Phone gallery overflowing with family photos?",
+      "hook": "Camera roll full? Sort one month.",
       "mainMessage": "Sort calmly one month at a time.",
       "steps": [
         "Delete blurry and duplicate shots",
@@ -1184,7 +1184,7 @@
       "title": "Keep Kitchen Produce Fresh Longer",
       "duration": "15 mins",
       "formulaKey": "tips_15",
-      "hook": "Fresh veggies wilting too quickly?",
+      "hook": "Veggies wilting? Keep them dry.",
       "mainMessage": "Dry storage is the secret to freshness.",
       "steps": [
         "Pat produce completely dry before storing",

@@ -1131,7 +1131,7 @@
             formula: 'Problem → Solusi',
             title: 'Jadwal Beres Rumah 20 Menit',
             duration: '20 menit',
-            hook: 'Rumah berantakan tapi tenaga habis?',
+            hook: 'Rumah berantakan? Cukup 20 menit.',
             mainMessage: 'Bagi kerjaan jadi langkah kecil.',
             steps: ['Pilih 1 ruangan paling perlu rapi', 'Pasang timer 20 menit saja', 'Kerjakan satu sudut tanpa terburu'],
             cta: 'Mulai dari satu sudut.'
@@ -1142,7 +1142,7 @@
             formula: '3 Langkah Cepat',
             title: 'Atur Jadwal Cuci dan Setrika',
             duration: '15 menit',
-            hook: 'Cucian menumpuk sampai akhir pekan?',
+            hook: 'Cucian numpuk? Jangan tunggu akhir pekan.',
             mainMessage: 'Pecah jadwal cuci lebih ringan.',
             steps: ['Tentukan 3 hari cuci tetap', 'Pisahkan baju harian dan sprei', 'Lipat segera begitu baju kering'],
             cta: 'Coba mulai pekan ini.'
@@ -1153,7 +1153,7 @@
             formula: 'Tips 15 Menit',
             title: 'Persiapan Tamu Datang Mendadak',
             duration: '15 menit',
-            hook: 'Tamu datang dalam 15 menit?',
+            hook: 'Tamu datang 15 menit lagi? Tenang.',
             mainMessage: 'Fokus area depan rumah dulu.',
             steps: ['Kumpulkan barang ke satu keranjang', 'Lap cepat meja ruang tamu', 'Siapkan minuman hangat paling praktis'],
             cta: 'Simpan buat momen mendadak.'
@@ -1164,7 +1164,7 @@
             formula: 'Kebiasaan Kecil',
             title: 'Beres Dapur 10 Menit Sebelum Tidur',
             duration: '10 menit',
-            hook: 'Bangun pagi langsung lihat piring kotor?',
+            hook: 'Dapur beres semalam, pagi tidak panik.',
             mainMessage: 'Cukup reset dapur 10 menit.',
             steps: ['Cuci piring terakhir selesai makan', 'Lap meja kompor dan wastafel', 'Susun botol dan gelas kering'],
             cta: 'Pagi terasa jauh lebih lega.'
@@ -1177,7 +1177,7 @@
             formula: 'Problem → Solusi',
             title: 'Rutinitas Pagi Anak Tanpa Drama',
             duration: '15 menit',
-            hook: 'Pagi hari selalu terburu-buru?',
+            hook: 'Pagi tanpa drama? Mulai malam ini.',
             mainMessage: 'Susun urutan pagi yang jelas.',
             steps: ['Siapkan seragam dan tas malamnya', 'Buat 3 ceklis gambar untuk anak', 'Beri jeda 10 menit sebelum berangkat'],
             cta: 'Terapkan mulai besok pagi.'
@@ -1188,7 +1188,7 @@
             formula: 'Kebiasaan Kecil',
             title: 'Rutinitas Tidur Anak Lebih Tenang',
             duration: '15 menit',
-            hook: 'Anak susah tidur malam ini?',
+            hook: 'Anak susah tidur? Coba ritme 30 menit.',
             mainMessage: 'Mulai ritme tenang sebelum tidur.',
             steps: ['Matikan layar 30 menit sebelumnya', 'Redupkan lampu kamar pelan-pelan', 'Bacakan cerita singkat suara lembut'],
             cta: 'Coba malam ini ya.'
@@ -1199,7 +1199,7 @@
             formula: 'Problem → Solusi',
             title: 'Ide Main Tanpa Layar di Rumah',
             duration: '15 menit',
-            hook: 'Anak bosan dan minta gawai?',
+            hook: 'Anak minta gawai lagi? Coba kotak mainan.',
             mainMessage: 'Siapkan sudut main sederhana.',
             steps: ['Keluarkan 1 kotak mainan saja', 'Ajak main peran 15 menit', 'Simpan kembali bersama usai main'],
             cta: 'Bagikan ke pasangan juga.'
@@ -1210,7 +1210,7 @@
             formula: '3 Langkah Cepat',
             title: 'Temani PR Anak Tanpa Emosi',
             duration: '20 menit',
-            hook: 'Temani PR sering berakhir capek?',
+            hook: 'Temani PR tanpa naik emosi? Bisa.',
             mainMessage: 'Pecah belajar jadi sesi singkat.',
             steps: ['Mulai dari soal paling mudah', 'Beri jeda minum setiap 15 menit', 'Puji usahanya bukan cuma nilai'],
             cta: 'Simpan buat temani belajar.'
@@ -1221,7 +1221,7 @@
             formula: '3 Langkah Cepat',
             title: 'Latihan Soal Ulangan Anak di Rumah',
             duration: '20 menit',
-            hook: 'Besok anak ulangan di sekolah?',
+            hook: 'Ulangan besok? Latihan 5 soal cukup.',
             mainMessage: 'Latihan ringan lebih cepat masuk.',
             steps: ['Pilih 1 bab utama malam ini', 'Buat 5 tanya jawab singkat', 'Akhiri dengan tidur cukup awal'],
             cta: 'Coba sebelum waktu ujian.'
@@ -1234,7 +1234,7 @@
             formula: 'Problem → Solusi',
             title: 'Menu Masak Seminggu dari Isi Kulkas',
             duration: '15 menit',
-            hook: 'Bingung masak apa minggu ini?',
+            hook: 'Bingung masak? Kulkas punya jawabannya.',
             mainMessage: 'Mulai dari bahan di kulkas.',
             steps: ['Catat sisa bahan di kulkas', 'Susun 5 menu rumahan sederhana', 'Dahulukan sayur yang cepat layu'],
             cta: 'Simpan untuk belanja besok.'
@@ -1245,7 +1245,7 @@
             formula: 'Tips 15 Menit',
             title: 'Ide Bekal Sekolah Anak Cepat',
             duration: '15 menit',
-            hook: 'Pagi ribet siapkan bekal anak?',
+            hook: 'Bekal pagi ribet? Siapkan malam ini.',
             mainMessage: 'Siapkan sebagian sejak malam.',
             steps: ['Pilih 1 karbo dan 1 lauk', 'Potong bahan dan simpan kulkas', 'Masak cepat 15 menit di pagi hari'],
             cta: 'Simpan biar pagi tenang.'
@@ -1256,7 +1256,7 @@
             formula: 'Sebelum → Sesudah',
             title: 'Olah Sisa Lauk Kemarin',
             duration: '15 menit',
-            hook: 'Banyak sisa lauk di kulkas?',
+            hook: 'Sisa lauk kemarin? Jadi menu baru.',
             mainMessage: 'Ubah jadi menu baru hangat.',
             steps: ['Suwir atau potong kecil lauk sisa', 'Tambahkan sayur segar dan telur', 'Tumis cepat dengan bumbu rumahan'],
             cta: 'Simpan biar tidak mubazir.'
@@ -1267,7 +1267,7 @@
             formula: '3 Langkah Cepat',
             title: 'Food Prep Akhir Pekan 30 Menit',
             duration: '30 menit',
-            hook: 'Hari kerja tidak sempat masak?',
+            hook: 'Hari kerja padat? Prep 30 menit akhir pekan.',
             mainMessage: 'Siapkan bumbu dasar di akhir pekan.',
             steps: ['Buat 2 bumbu dasar favorit', 'Cuci bersih sayur lalu tiriskan', 'Simpan dalam kotak berlabel tanggal'],
             cta: 'Simpan untuk akhir pekan.'
@@ -1280,7 +1280,7 @@
             formula: 'Checklist Harian',
             title: 'Daftar Belanja Mingguan Hemat',
             duration: '15 menit',
-            hook: 'Belanja mingguan sering kelewat batas?',
+            hook: 'Belanja mingguan lewat batas? Ini sebabnya.',
             mainMessage: 'Bawa daftar belanja sebelum pergi.',
             steps: ['Cek stok dapur sebelum belanja', 'Tentukan batas anggaran minggu ini', 'Coret barang yang belum mendesak'],
             cta: 'Coba sebelum ke pasar.'
@@ -1291,7 +1291,7 @@
             formula: 'Problem → Solusi',
             title: 'Susun Anggaran Rumah Tangga Bulanan',
             duration: '20 menit',
-            hook: 'Gaji habis tapi bingung kemana?',
+            hook: 'Gaji habis tapi bingung ke mana?',
             mainMessage: 'Pisahkan pos sejak awal bulan.',
             steps: ['Tulis pengeluaran wajib bulan ini', 'Bagi ke 4 amplop mingguan', 'Sisihkan tabungan di hari pertama'],
             cta: 'Coba di awal bulan.'
@@ -1302,7 +1302,7 @@
             formula: 'Problem → Solusi',
             title: 'Atur Uang Belanja Harian Anti Bocor',
             duration: '15 menit',
-            hook: 'Jajan kecil diam-diam bikin boros?',
+            hook: 'Jajan kecil diam-diam menguras uang.',
             mainMessage: 'Catat pengeluaran cepat tiap malam.',
             steps: ['Siapkan jatah uang harian terpisah', 'Tunggu 1 hari sebelum beli impulsif', 'Evaluasi catatan tiap hari Minggu'],
             cta: 'Simpan biar makin hemat.'
@@ -1313,7 +1313,7 @@
             formula: '3 Langkah Cepat',
             title: 'Menyiapkan Hadiah Sederhana untuk Keluarga',
             duration: '20 menit',
-            hook: 'Ingin beri hadiah keluarga tanpa boros?',
+            hook: 'Hadiah berkesan tanpa boros? Bisa kok.',
             mainMessage: 'Apresiasi tulus tak perlu kemewahan.',
             steps: ['Tentukan batas anggaran yang wajar', 'Pilih benda bermanfaat sehari-hari', 'Sertakan catatan doa dan terima kasih'],
             cta: 'Simpan untuk momen apresiasi.'
@@ -1326,7 +1326,7 @@
             formula: 'Problem → Solusi',
             title: 'Bagi Tugas Rumah Bareng Pasangan',
             duration: '15 menit',
-            hook: 'Kerjaan rumah terasa menumpuk sendiri?',
+            hook: 'Kerjaan rumah cuma kamu? Bagi ulang.',
             mainMessage: 'Sepakati pembagian tugas yang jelas.',
             steps: ['Tulis daftar pekerjaan rutin rumah', 'Pilih tugas sesuai jam luang', 'Evaluasi ringan tiap akhir pekan'],
             cta: 'Bagikan ke pasangan malam ini.'
@@ -1337,7 +1337,7 @@
             formula: 'Tips 15 Menit',
             title: 'Ringkas Pesan Grup Sekolah Anak',
             duration: '15 menit',
-            hook: 'Grup kelas penuh ratusan pesan?',
+            hook: 'Grup kelas ratusan pesan? Cek sekali sehari.',
             mainMessage: 'Cukup cek di jam khusus.',
             steps: ['Cek grup sekali di sore hari', 'Catat tanggal tugas di kalender', 'Tandai pesan penting pakai bintang'],
             cta: 'Simpan agar tak terlewat.'
@@ -1348,7 +1348,7 @@
             formula: '3 Langkah Cepat',
             title: 'Ritme Pagi Ibu Sebelum Anak Bangun',
             duration: '15 menit',
-            hook: 'Pagi langsung hektik begitu melek?',
+            hook: 'Bangun langsung hektik? Ambil 15 menit dulu.',
             mainMessage: 'Ambil 15 menit tenang duluan.',
             steps: ['Minum segelas air putih hangat', 'Tulis 3 prioritas hari ini', 'Buka jendela hirup udara pagi'],
             cta: 'Rasakan bedanya besok pagi.'
@@ -1359,7 +1359,7 @@
             formula: 'Checklist Harian',
             title: 'Tutup Hari Lebih Tenang dengan 3 Prioritas',
             duration: '15 menit',
-            hook: 'Merasa sibuk tapi belum selesai?',
+            hook: 'Sibuk tapi belum selesai? Pilih 3 tugas.',
             mainMessage: 'Fokus 3 hal utama saja.',
             steps: ['Pilih 3 tugas paling berdampak', 'Kerjakan 1 tugas tanpa disambi', 'Syukuri progres kecil hari ini'],
             cta: 'Simpan buat pengingat harian.'
@@ -1372,7 +1372,7 @@
             formula: 'Problem → Solusi',
             title: 'Jeda 10 Menit Saat Lelah Mengurus Rumah',
             duration: '10 menit',
-            hook: 'Badan lelah tapi kerjaan belum habis?',
+            hook: 'Lelah tapi belum selesai? Jeda 10 menit.',
             mainMessage: 'Ibu juga berhak ambil jeda.',
             steps: ['Letakkan ponsel selama 10 menit', 'Duduk tenang sambil minum hangat', 'Lanjutkan pelan setelah tenaga kembali'],
             cta: 'Simpan buat hari yang berat.'
@@ -1383,7 +1383,7 @@
             formula: 'Sebelum → Sesudah',
             title: 'Tarik Napas Sebelum Marah ke Anak',
             duration: '15 menit',
-            hook: 'Emosi gampang naik saat rumah ramai?',
+            hook: 'Mau marah ke anak? Tarik napas dulu.',
             mainMessage: 'Beri jeda 5 detik sebelum bicara.',
             steps: ['Tarik napas dalam tiga hitungan', 'Turunkan nada suara lebih pelan', 'Ucapkan arahan dengan kalimat pendek'],
             cta: 'Peluk diri sendiri hari ini.'
@@ -1407,7 +1407,7 @@
             formula: 'Tips 15 Menit',
             title: 'Balas Pesan Guru dengan Sopan',
             duration: '15 menit',
-            hook: 'Bingung susun pesan izin sekolah?',
+            hook: 'Pesan izin ke guru? Pakai 3 kalimat ini.',
             mainMessage: 'Gunakan format singkat dan sopan.',
             steps: ['Tulis salam dan nama anak', 'Sebutkan alasan izin dengan jelas', 'Akhiri ucapan terima kasih singkat'],
             cta: 'Simpan untuk saat mendesak.'
@@ -1418,7 +1418,7 @@
             formula: 'Checklist Harian',
             title: 'Daftar Barang Bawaan Liburan Keluarga',
             duration: '20 menit',
-            hook: 'Sering lupa barang saat mudik?',
+            hook: 'Sering lupa bawaan mudik? Pakai checklist.',
             mainMessage: 'Pakai checklist sebelum kemas tas.',
             steps: ['Kelompokkan baju per anggota keluarga', 'Pisahkan obat dan dokumen penting', 'Centang ulang sebelum kunci pintu'],
             cta: 'Simpan sebelum kemas tas.'
@@ -1429,7 +1429,7 @@
             formula: '3 Langkah Cepat',
             title: 'Rapikan Foto Kenangan Keluarga',
             duration: '20 menit',
-            hook: 'Galeri ponsel penuh foto keluarga?',
+            hook: 'Galeri penuh foto keluarga? Sortir 1 bulan.',
             mainMessage: 'Sortir pelan per satu bulan.',
             steps: ['Hapus foto buram dan ganda', 'Pilih 10 momen terbaik sebulan', 'Simpan salinan di folder aman'],
             cta: 'Mulai dari bulan ini.'
@@ -1440,7 +1440,7 @@
             formula: 'Tips 15 Menit',
             title: 'Simpan Stok Bahan Dapur Lebih Awet',
             duration: '15 menit',
-            hook: 'Sayur di kulkas cepat layu?',
+            hook: 'Sayur cepat layu? Kuncinya wadah kering.',
             mainMessage: 'Kunci awet ada di wadah kering.',
             steps: ['Lap kering sayur sebelum disimpan', 'Alasi kotak dengan tisu dapur', 'Tutup rapat lalu beri tanggal'],
             cta: 'Simpan biar belanja lebih awet.'
@@ -8870,6 +8870,11 @@
             if (typeof ctx.setLineDash === 'function') ctx.setLineDash([]);
           }
 
+          var haloPulseScale = 1 + 0.022 * Math.sin(localMs / 1200);
+          ctx.save();
+          ctx.translate(iconCenterX, iconCenterY);
+          ctx.scale(haloPulseScale, haloPulseScale);
+          ctx.translate(-iconCenterX, -iconCenterY);
           if (theme.haloShape !== 'none') {
             ctx.fillStyle = scene.haloWarm ? theme.haloWarmBg : theme.haloPrimaryBg;
             ctx.strokeStyle = scene.haloWarm ? theme.haloWarmBorder : theme.haloPrimaryBorder;
@@ -8887,7 +8892,10 @@
             }
           }
 
+          ctx.restore();
+          var iconBobY = Math.sin(localMs / 900) * 5;
           ctx.save();
+          ctx.translate(0, iconBobY);
           ctx.translate(iconCenterX, iconCenterY);
           ctx.scale(iconSvgSize / 190, iconSvgSize / 190);
           ctx.translate(-iconCenterX, -iconCenterY);
@@ -9379,7 +9387,14 @@
           var safeMs = Math.max(0, Math.min(TOTAL_DURATION_MS, timeMs));
           ctx.clearRect(0, 0, 1080, 1920);
           if (backdropCanvas) {
-            ctx.drawImage(backdropCanvas, 0, 0);
+            // Parallax halus: latar bergerak beberapa piksel, cukup untuk
+            // membuat frame terasa hidup tanpa mengganggu keterbacaan teks.
+            var bgZoom = 1.014 + 0.006 * Math.sin(safeMs / 2400);
+            var bgDx = Math.sin(safeMs / 3100) * 6;
+            var bgDy = Math.cos(safeMs / 3600) * 5;
+            var bgW = 1080 * bgZoom;
+            var bgH = 1920 * bgZoom;
+            ctx.drawImage(backdropCanvas, (1080 - bgW) / 2 + bgDx, (1920 - bgH) / 2 + bgDy, bgW, bgH);
           } else {
             ctx.fillStyle = theme.canvasBg;
             ctx.fillRect(0, 0, 1080, 1920);
