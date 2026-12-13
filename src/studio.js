@@ -4559,9 +4559,21 @@
                 lp.frequency.value = ambCfg.lp;
 
                 var g = c.createGain();
-                // Subtle room-air ambience strictly around -28 dBFS floor, never masking accents
-                g.gain.setValueAtTime(0.0001, c.currentTime);
-                g.gain.linearRampToValueAtTime(ambCfg.gain, c.currentTime + 0.35);
+                // Ambience bernapas, sama seperti hasil ekspor: masuk pelan,
+                // menguat 16% di tengah, lalu menutup di akhir 20 detik.
+                var t0 = c.currentTime;
+                var ambBaseLive = ambCfg.gain;
+                var totalSec = TOTAL_DURATION_MS / 1000;
+                g.gain.setValueAtTime(0.0001, t0);
+                g.gain.linearRampToValueAtTime(ambBaseLive * 0.55, t0 + 0.55);
+                g.gain.linearRampToValueAtTime(ambBaseLive, t0 + 1.4);
+                g.gain.linearRampToValueAtTime(ambBaseLive * 1.16, t0 + totalSec * 0.52);
+                g.gain.linearRampToValueAtTime(ambBaseLive, t0 + Math.min(totalSec - 1.1, totalSec * 0.52 + 3.4));
+                g.gain.linearRampToValueAtTime(0.0001, t0 + totalSec);
+                lp.frequency.setValueAtTime(ambCfg.lp * 0.62, t0);
+                lp.frequency.linearRampToValueAtTime(ambCfg.lp, t0 + 3.2);
+                lp.frequency.linearRampToValueAtTime(ambCfg.lp * 1.18, t0 + totalSec * 0.55);
+                lp.frequency.linearRampToValueAtTime(ambCfg.lp, t0 + totalSec * 0.8);
 
                 src.connect(hp);
                 hp.connect(lp);
@@ -9860,11 +9872,21 @@
                 hp.frequency.value = offAmbCfg.hp;
                 var lp = offline.createBiquadFilter();
                 lp.type = 'lowpass';
-                lp.frequency.value = offAmbCfg.lp;
+                lp.frequency.setValueAtTime(offAmbCfg.lp * 0.62, 0);
+                lp.frequency.linearRampToValueAtTime(offAmbCfg.lp, 3.2);
+                lp.frequency.linearRampToValueAtTime(offAmbCfg.lp * 1.18, durationSec * 0.55);
+                lp.frequency.linearRampToValueAtTime(offAmbCfg.lp, durationSec * 0.8);
                 var ambGain = offline.createGain();
+                // Ambience bernapas: masuk pelan 1,4 dtk, menguat 16% di tengah,
+                // lalu menutup 1,1 dtk terakhir — tidak lagi datar sepanjang video.
+                var ambBase = offAmbCfg.gain;
+                var ambMid = durationSec * 0.52;
                 ambGain.gain.setValueAtTime(0.0001, 0);
-                ambGain.gain.linearRampToValueAtTime(offAmbCfg.gain, 0.3);
-                ambGain.gain.setValueAtTime(offAmbCfg.gain, Math.max(0.4, durationSec - 0.3));
+                ambGain.gain.linearRampToValueAtTime(ambBase * 0.55, 0.55);
+                ambGain.gain.linearRampToValueAtTime(ambBase, 1.4);
+                ambGain.gain.linearRampToValueAtTime(ambBase * 1.16, ambMid);
+                ambGain.gain.linearRampToValueAtTime(ambBase, Math.min(durationSec - 1.1, ambMid + 3.4));
+                ambGain.gain.setValueAtTime(ambBase, Math.max(0.5, durationSec - 1.1));
                 ambGain.gain.linearRampToValueAtTime(0.0001, durationSec);
                 ambSrc.connect(hp);
                 hp.connect(lp);
@@ -13604,7 +13626,20 @@
               }
               return { id: c.id, ms: c.ms, sfx: c.sfx, rms: s.rms, peak: s.peak, centroidHz: s.centroidHz, samples: slice };
             });
-            return { sampleRate: sr, durationSec: Math.round(buf.duration * 100) / 100, cues: out };
+            // Sampel di jendela sepi (tanpa cue) untuk membuktikan ambience bernapas.
+            var ambPoints = [0.15, 0.7, 1.6, 5.2, 9.0, 11.2, 12.4, 16.2, 19.7];
+            var ambience = ambPoints.map(function (sec) {
+              var from = Math.floor(sec * sr);
+              var to = Math.min(L.length, from + Math.floor(sr * 0.25));
+              var sum = 0, n = 0;
+              for (var k = from; k < to; k++) {
+                var v = (L[k] + R[k]) / 2;
+                sum += v * v;
+                n += 1;
+              }
+              return { t: sec, rms: Math.round(Math.sqrt(sum / Math.max(1, n)) * 10000) / 10000 };
+            });
+            return { sampleRate: sr, durationSec: Math.round(buf.duration * 100) / 100, cues: out, ambience: ambience };
           };
 
           window.__renderDebugFrame = function (ms) {
