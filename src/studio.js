@@ -5006,11 +5006,11 @@
               setClassState(hookPointerCursor, 'is-gone', isGone);
             }
             if (!stageToggleManualOverride) {
-              if (safeMs >= 250 && !stageToggleAutoFired) {
+              if (safeMs >= 620 && !stageToggleAutoFired) {
                 stageToggleAutoFired = true;
                 setStageToggleVisual(true);
                 triggerStageToggleRipple();
-              } else if (safeMs < 250 && stageToggleAutoFired) {
+              } else if (safeMs < 620 && stageToggleAutoFired) {
                 stageToggleAutoFired = false;
                 setStageToggleVisual(false);
               }
@@ -8805,10 +8805,12 @@
 
           // 0. Kinetic Typewriter Terminal Kicker
           var termFull = (prof.terminalLines && prof.terminalLines[sceneIdx]) ? prof.terminalLines[sceneIdx] : '> fokus';
-          var termStart = sceneIdx === 0 ? 80 : 120;
-          var termChars = Math.min(termFull.length, Math.max(2, Math.floor(Math.max(0, localMs - termStart) / 34) + 2));
+          var termStart = sceneIdx === 0 ? 300 : 120;
+          var termCharMs = sceneIdx === 0 ? 10 : 34;
+          var termChars = Math.min(termFull.length, Math.max(2, Math.floor(Math.max(0, localMs - termStart) / termCharMs) + 2));
           var termShown = termFull.slice(0, termChars);
           var termP = Math.min(1, Math.max(0, localMs / 280));
+          if (sceneIdx === 0 && localMs < termStart + 48) termP = 0;
           ctx.save();
           ctx.globalAlpha = ctx.globalAlpha * easeOutCubic(termP);
           ctx.font = '600 23px ' + monoStack;
@@ -8903,6 +8905,9 @@
           // 3. Kinetic Typography Headline (Light Gravity Drop + Scale-Punch + Word-by-Word Highlight)
           cursorY += 4 + ruleGap + lineHeight / 2;
           var textP = Math.min(1, Math.max(0, (localMs - 110) / 420));
+          // Frame pertama video = thumbnail autoplay. Untuk scene hook, teks harus
+          // sudah terbaca sejak frame 0, bukan hasil fade-in dari kosong.
+          if (sceneIdx === 0) textP = 1;
           var textDropY = (1 - easeOutBack(textP)) * -20;
           var textAlpha = easeOutCubic(textP);
           var sceneDur = Math.max(600, scene.endMs - scene.startMs);
@@ -8977,7 +8982,7 @@
 
           // 4. Context-Aware Motion Design Widgets for All 6 Scenes
           var widgetTopY = cursorY - lineHeight / 2 + textBlockH + 46;
-          var widgetP = Math.min(1, Math.max(0, (localMs - 140) / 380));
+          var widgetP = Math.min(1, Math.max(0, (localMs - (sceneIdx === 0 ? 520 : 140)) / 380));
 
           if (sceneIdx === 0) {
             // Scene 1: Interactive UI Hook — Toggle Switch + Animated Cursor + Ripple Tap + Mockup Chat Bubble + Comment Box
@@ -9055,9 +9060,9 @@
               ctx.restore();
             }
 
-            // Mockup Chat Bubble (appears at 0.74s)
-            if (localMs >= 740) {
-              var chatP = Math.min(1, (localMs - 740) / 340);
+            // Mockup Chat Bubble (muncul setelah hook terbaca)
+            if (localMs >= 1100) {
+              var chatP = Math.min(1, (localMs - 1100) / 340);
               var chatTxt = prof.chatBubbleText || t('stage.motionWidgets.default.chatBubble') || 'Mulai dari 1 area?';
               ctx.font = '600 25px ' + sansStack;
               var chatW = Math.min(safeWidth, Math.max(300, ctx.measureText(chatTxt).width + 78));
@@ -9083,11 +9088,11 @@
               ctx.restore();
             }
 
-            // Simple Comment Box (appears at 1.18s)
-            if (localMs >= 1180) {
-              var cmtP = Math.min(1, (localMs - 1180) / 320);
+            // Simple Comment Box (muncul terakhir)
+            if (localMs >= 1750) {
+              var cmtP = Math.min(1, (localMs - 1750) / 320);
               var cmtFull = prof.commentPlaceholder || t('stage.motionWidgets.default.commentPlaceholder') || 'Pilih 1 sudut dulu...';
-              var cmtShown = cmtFull.slice(0, Math.min(cmtFull.length, Math.max(3, Math.floor((localMs - 1180) / 42) + 3)));
+              var cmtShown = cmtFull.slice(0, Math.min(cmtFull.length, Math.max(3, Math.floor((localMs - 1750) / 42) + 3)));
               var cmtW = 510;
               var cmtH = 56;
               var cmtX = isLeftAligned ? leftX : centerX - cmtW / 2;
@@ -13253,6 +13258,20 @@
             // Even in restricted contexts, guarantee the 9:16 preview scale is valid
             try { updateStageScale(); } catch (__) {}
           }
+        }
+
+        // Debug lokal: buka ?debug=frame untuk merender satu frame ekspor ke PNG.
+        // Dipakai untuk memeriksa hasil render tanpa menjalankan ekspor penuh.
+        if (typeof location !== 'undefined' && location.search.indexOf('debug=frame') !== -1) {
+          window.__renderDebugFrame = function (ms) {
+            var theme = VISUAL_STYLES[currentVisualStyle] || VISUAL_STYLES.warm;
+            var backdrop = buildVideoBackdropCanvas(theme);
+            var canvas = document.createElement('canvas');
+            canvas.width = 1080;
+            canvas.height = 1920;
+            renderVideoFrameAtTime(canvas.getContext('2d'), ms || 0, backdrop, theme);
+            return canvas.toDataURL('image/png');
+          };
         }
 
         if (document.readyState === 'loading') {
