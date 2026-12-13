@@ -1795,6 +1795,33 @@
         animation: irisContentReveal 160ms var(--spring-ease) both;
       }
 
+      /* Morph: adegan lama & baru tampil bersamaan; lama membesar sambil naik
+         dan memudar, baru masuk dari 96,5% ke 100%. Tidak ada jeda kosong. */
+      @keyframes morphSceneIn {
+        from { opacity: 0; transform: scale(0.965) translateY(30px); }
+        to { opacity: 1; transform: scale(1) translateY(0); }
+      }
+
+      @keyframes morphSceneOut {
+        from { opacity: 1; transform: scale(1) translateY(0); }
+        to { opacity: 0; transform: scale(1.04) translateY(-30px); }
+      }
+
+      .scene-layer.is-active.tr-morph {
+        animation: morphSceneIn 330ms var(--spring-ease) both;
+      }
+
+      .scene-layer.is-exiting.tr-morph {
+        animation: morphSceneOut 330ms ease-in both;
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .scene-layer.is-active.tr-morph,
+        .scene-layer.is-exiting.tr-morph {
+          animation-duration: 1ms;
+        }
+      }
+
       .scene-layer.is-exiting {
         display: flex;
         opacity: 0;

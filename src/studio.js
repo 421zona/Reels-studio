@@ -2700,16 +2700,16 @@
           // Dynamic Snappy Transitions across the 5 scene switches: Whip-Slide, Color-Flip, Iris Circle Expand
           var transitions;
           if (selectedMotionMood === 'snappy') {
-            transitions = ['whip-slide', 'color-flip', 'whip-slide', 'color-flip', 'whip-slide'];
+            transitions = ['whip-slide', 'morph', 'color-flip', 'whip-slide', 'morph'];
           } else if (selectedMotionMood === 'calm') {
-            transitions = ['iris-expand', 'whip-slide', 'iris-expand', 'color-flip', 'iris-expand'];
+            transitions = ['morph', 'iris-expand', 'morph', 'color-flip', 'iris-expand'];
           } else if (selectedMotionMood === 'focus') {
-            transitions = ['whip-slide', 'whip-slide', 'color-flip', 'whip-slide', 'iris-expand'];
+            transitions = ['morph', 'whip-slide', 'morph', 'color-flip', 'iris-expand'];
           } else {
             var transitionSets = [
-              ['whip-slide', 'color-flip', 'whip-slide', 'iris-expand', 'color-flip'],
-              ['color-flip', 'whip-slide', 'iris-expand', 'whip-slide', 'iris-expand'],
-              ['iris-expand', 'whip-slide', 'color-flip', 'whip-slide', 'color-flip']
+              ['morph', 'color-flip', 'whip-slide', 'morph', 'color-flip'],
+              ['color-flip', 'morph', 'iris-expand', 'morph', 'whip-slide'],
+              ['iris-expand', 'morph', 'color-flip', 'whip-slide', 'morph']
             ];
             transitions = transitionSets[seed % transitionSets.length];
           }
@@ -7028,7 +7028,7 @@
 
         function unmountSceneLayer(layer) {
           if (!layer) return;
-          removeClasses(layer, ['is-active', 'is-exiting', 'tr-color-flip', 'tr-iris-expand']);
+          removeClasses(layer, ['is-active', 'is-exiting', 'tr-color-flip', 'tr-iris-expand', 'tr-morph']);
           layer.setAttribute('aria-hidden', 'true');
           var words = layer.querySelectorAll('.kw-word');
           for (var w = 0; w < words.length; w++) {
@@ -7055,19 +7055,22 @@
           }
         }
 
-        function mountSceneLayer(index, trType) {
+        function mountSceneLayer(index, trType, keepLayer) {
           var targetLayer = sceneLayers[index];
           sceneLayers.forEach(function (layer, idx) {
-            if (idx !== index) {
+            // keepLayer dipakai transisi morph: adegan lama harus tetap tampil
+            // selama adegan baru masuk, bukan dimatikan lebih dulu.
+            if (idx !== index && layer !== keepLayer) {
               unmountSceneLayer(layer);
             }
           });
           if (targetLayer) {
-            removeClasses(targetLayer, ['is-active', 'is-exiting', 'tr-color-flip', 'tr-iris-expand']);
+            removeClasses(targetLayer, ['is-active', 'is-exiting', 'tr-color-flip', 'tr-iris-expand', 'tr-morph']);
             targetLayer.setAttribute('aria-hidden', 'false');
             void targetLayer.offsetWidth;
             if (trType === 'color-flip') targetLayer.classList.add('tr-color-flip');
             else if (trType === 'iris-expand') targetLayer.classList.add('tr-iris-expand');
+            else if (trType === 'morph') targetLayer.classList.add('tr-morph');
             targetLayer.classList.add('is-active');
           }
           cacheHeadlineWords(index);
@@ -7100,6 +7103,22 @@
               unmountSceneLayer(layer);
             }
           });
+
+          if (shouldAnimateExit && trType === 'morph' && prevLayer) {
+            // Morph: adegan lama dan baru tampil bersamaan. Lama membesar 4%
+            // sambil naik & memudar, baru masuk dari 96,5% ke 100%. Tanpa jeda kosong.
+            removeClasses(prevLayer, ['is-active', 'tr-color-flip', 'tr-iris-expand', 'tr-morph']);
+            prevLayer.setAttribute('aria-hidden', 'true');
+            void prevLayer.offsetWidth;
+            prevLayer.classList.add('tr-morph');
+            prevLayer.classList.add('is-exiting');
+            mountSceneLayer(newIndex, 'morph', prevLayer);
+            exitTimer = setTimeout(function () {
+              exitTimer = null;
+              unmountSceneLayer(prevLayer);
+            }, 330);
+            return;
+          }
 
           if (shouldAnimateExit) {
             // Fire Color-Flip or Iris Circle Expand overlay if selected for this boundary
@@ -9616,7 +9635,32 @@
           var exitDur = 110;
           var enterStart = 125;
           var enterDur = 140;
-          if (sceneIdx > 0 && localMs < exitDur) {
+          if (sceneIdx > 0 && trType === 'morph' && localMs < 340) {
+            // Morph: adegan lama membesar 4% sambil naik & memudar, adegan baru
+            // masuk dari 96,5% ke 100% dengan arah berlawanan. Keduanya tampil
+            // bersamaan sehingga tidak ada jeda kosong.
+            var morphP = Math.min(1, Math.max(0, localMs / 340));
+            var morphEase = easeOutCubic(morphP);
+            var prevMorphScene = SCENES[sceneIdx - 1];
+            if (prevMorphScene) {
+              ctx.save();
+              ctx.globalAlpha = Math.max(0, 1 - morphEase * 1.12);
+              ctx.translate(540, 960);
+              ctx.scale(1 + 0.04 * morphEase, 1 + 0.04 * morphEase);
+              ctx.translate(-540, -960);
+              ctx.translate(0, -30 * morphEase);
+              drawAnimatedSceneContentCanvas(ctx, prevMorphScene, sceneIdx - 1, prevMorphScene.endMs - prevMorphScene.startMs, theme, true);
+              ctx.restore();
+            }
+            ctx.save();
+            ctx.globalAlpha = Math.min(1, morphEase * 1.25);
+            ctx.translate(540, 960);
+            ctx.scale(0.965 + 0.035 * morphEase, 0.965 + 0.035 * morphEase);
+            ctx.translate(-540, -960);
+            ctx.translate(0, 30 * (1 - morphEase));
+            drawAnimatedSceneContentCanvas(ctx, scene, sceneIdx, Math.max(0, localMs - 40), theme, false);
+            ctx.restore();
+          } else if (sceneIdx > 0 && localMs < exitDur) {
             var exitP = easeOutCubic(localMs / exitDur);
             var prevScene = SCENES[sceneIdx - 1];
             if (prevScene) {
