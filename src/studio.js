@@ -8811,6 +8811,9 @@
           var termShown = termFull.slice(0, termChars);
           var termP = Math.min(1, Math.max(0, localMs / 280));
           if (sceneIdx === 0 && localMs < termStart + 48) termP = 0;
+          // Scene hook: jangan tampilkan label yang masih setengah kata
+          // (mis. '> fokus: foo' saat masih mengetik 'food prep akhir').
+          if (sceneIdx === 0 && termChars < termFull.length) termP = 0;
           ctx.save();
           ctx.globalAlpha = ctx.globalAlpha * easeOutCubic(termP);
           ctx.font = '600 23px ' + monoStack;
