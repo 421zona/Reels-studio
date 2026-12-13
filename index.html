@@ -3429,6 +3429,10 @@
         opacity: 0 !important;
       }
 
+      .quick-hook-group[hidden] {
+        display: none;
+      }
+
       .daily-theme-select {
         width: 100%;
         min-height: 46px;
@@ -6955,6 +6959,13 @@
                   <option value="">Pilih tema</option>
                   <option value="__surprise__">✨ Surprise tema</option>
                 </select>
+              </div>
+
+              <div class="field-group quick-hook-group" id="quickHookGroup" hidden>
+                <div class="field-label-row">
+                  <label class="field-label" for="quickHookSelect" data-i18n="daily.hookLabel">Hook (3 detik pertama)</label>
+                </div>
+                <select class="daily-theme-select" id="quickHookSelect" data-i18n-aria="daily.hookAria" aria-label="Pilih teks hook pembuka"></select>
               </div>
 
               <div class="daily-surprise-wrap">

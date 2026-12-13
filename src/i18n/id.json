@@ -127,7 +127,9 @@
       "small_habit": "Kebiasaan Kecil",
       "before_after": "Sebelum → Sesudah",
       "daily_checklist": "Checklist Harian"
-    }
+    },
+    "hookLabel": "Hook (3 detik pertama)",
+    "hookAria": "Pilih teks hook pembuka"
   },
   "stage": {
     "placeholderTitle": "Preview akan muncul di sini",

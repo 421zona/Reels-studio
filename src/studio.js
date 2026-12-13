@@ -1468,6 +1468,8 @@
         var saveThemeBtn = null;
         var customThemeInput = null;
         var dailyThemeSelect = null;
+        var quickHookSelect = null;
+        var quickHookGroup = null;
         var activeThemeTitleEl = null;
         var activeThemeMetaEl = null;
         var themeFeedbackEl = null;
@@ -1719,6 +1721,8 @@
           saveThemeBtn = document.getElementById('saveThemeBtn');
           customThemeInput = document.getElementById('customThemeInput');
           dailyThemeSelect = document.getElementById('dailyThemeSelect');
+          quickHookSelect = document.getElementById('quickHookSelect');
+          quickHookGroup = document.getElementById('quickHookGroup');
           applyCustomThemeBtn = document.getElementById('applyCustomThemeBtn');
           inspectorColumn = document.getElementById('inspectorColumn');
           openAdvancedBtn = document.getElementById('openAdvancedBtn');
@@ -5928,6 +5932,56 @@
           }
         }
 
+        // Pemilih hook di panel utama: memakai teks yang sudah ada di tema
+        // (hook pertanyaan, judul tema, pesan utama) tanpa mengarang copy baru.
+        function buildQuickHookCandidates() {
+          var list = [];
+          function push(txt) {
+            var v = String(txt || '').trim();
+            if (v && list.indexOf(v) === -1) list.push(v);
+          }
+          push(SCENES[0] && SCENES[0].text);
+          push(currentThemeTitle);
+          push(SCENES[1] && SCENES[1].text);
+          return list;
+        }
+
+        function setQuickHookVisible(visible) {
+          if (!quickHookGroup) return;
+          if (visible) quickHookGroup.removeAttribute('hidden');
+          else quickHookGroup.setAttribute('hidden', '');
+        }
+
+        function syncQuickHookOptions() {
+          if (!quickHookSelect) return;
+          var list = buildQuickHookCandidates();
+          if (list.length < 2) {
+            setQuickHookVisible(false);
+            return;
+          }
+          var current = String((SCENES[0] && SCENES[0].text) || '');
+          while (quickHookSelect.firstChild) quickHookSelect.removeChild(quickHookSelect.firstChild);
+          list.forEach(function (txt) {
+            var opt = document.createElement('option');
+            opt.value = txt;
+            opt.textContent = txt.length > 56 ? txt.slice(0, 53) + '\u2026' : txt;
+            quickHookSelect.appendChild(opt);
+          });
+          quickHookSelect.value = current || list[0];
+          setQuickHookVisible(true);
+        }
+
+        function applyQuickHook() {
+          if (!quickHookSelect) return;
+          var val = String(quickHookSelect.value || '');
+          if (!val) return;
+          SCENES[0].text = val;
+          if (sceneInputs[0]) sceneInputs[0].value = val;
+          updateSceneDOM(0);
+          evaluateQualityChecklist();
+          replayAnimation();
+        }
+
         function updateCycleHookIndicator() {
           if (cycleHookIndexEl) {
             cycleHookIndexEl.textContent = (currentHookIndex + 1) + '/' + HOOK_PRESETS.length;
@@ -6465,6 +6519,7 @@
           }
 
           syncAllInputsFromScenes();
+          syncQuickHookOptions();
           markPreviewVideoReady();
           if (!skipRefreshAndReplay) {
             refreshThemeMotionProfile();
@@ -6723,6 +6778,7 @@
             })(surpriseChipBtns[cIdx]);
           }
 
+          safeOn(quickHookSelect, 'change', applyQuickHook);
           safeOn(surpriseThemeBtn, 'click', handleSmartSurpriseMe);
           safeOn(shuffleThemeBtn, 'click', function () {
             SoundEngine.resumeAsync('AcakTema').then(function () {

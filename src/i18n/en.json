@@ -127,7 +127,9 @@
       "small_habit": "Small Habit",
       "before_after": "Before → After",
       "daily_checklist": "Daily Checklist"
-    }
+    },
+    "hookLabel": "Hook (first 3 seconds)",
+    "hookAria": "Choose the opening hook text"
   },
   "stage": {
     "placeholderTitle": "Preview will appear here",
