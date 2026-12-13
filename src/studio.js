@@ -6835,6 +6835,169 @@
             }
           });
 
+          // ===== Antrean 7 Hari =====
+          // Menyusun 7 tema sekali duduk, lalu tiap hari tinggal buka aplikasi dan
+          // tekan baris yang ditandai. Progres disimpan di perangkat.
+          var WEEKLY_QUEUE_KEY = 'mg_weekly_queue_v1';
+          var weeklyListEl = document.getElementById('weeklyList');
+          var weeklyBuildBtn = document.getElementById('weeklyBuildBtn');
+
+          function loadWeeklyQueueState() {
+            try {
+              var raw = window.localStorage.getItem(WEEKLY_QUEUE_KEY);
+              if (!raw) return null;
+              var parsed = JSON.parse(raw);
+              if (!parsed || !Array.isArray(parsed.days) || parsed.days.length !== 7) return null;
+              return parsed;
+            } catch (_) {
+              return null;
+            }
+          }
+
+          var weeklyQueueState = loadWeeklyQueueState();
+
+          function persistWeeklyQueue() {
+            try {
+              window.localStorage.setItem(WEEKLY_QUEUE_KEY, JSON.stringify(weeklyQueueState));
+            } catch (_) {}
+          }
+
+          function weeklyDateKey(d) {
+            var m = d.getMonth() + 1, day = d.getDate();
+            return d.getFullYear() + '-' + (m < 10 ? '0' : '') + m + '-' + (day < 10 ? '0' : '') + day;
+          }
+
+          function buildWeeklyQueueState() {
+            if (!THEME_BANK.length) return null;
+            var today = new Date();
+            var pool = THEME_BANK.slice();
+            var rnd = createSeededRand(today.getFullYear() * 372 + today.getMonth() * 31 + today.getDate());
+            for (var i = pool.length - 1; i > 0; i--) {
+              var j = Math.floor(rnd() * (i + 1));
+              var tmp = pool[i];
+              pool[i] = pool[j];
+              pool[j] = tmp;
+            }
+            var days = [];
+            for (var d = 0; d < 7; d++) {
+              var dt = new Date(today.getFullYear(), today.getMonth(), today.getDate() + d);
+              days.push({ date: weeklyDateKey(dt), themeId: pool[d % pool.length].id, done: false });
+            }
+            return { weekStart: weeklyDateKey(today), days: days };
+          }
+
+          function weeklyDayLabel(idx, dateStr) {
+            if (idx === 0) return t('daily.weeklyToday') || 'Hari ini';
+            if (idx === 1) return t('daily.weeklyTomorrow') || 'Besok';
+            var parts = String(dateStr || '').split('-');
+            if (parts.length === 3) {
+              var dt = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+              var names = String(t('daily.weeklyDays') || 'Min,Sen,Sel,Rab,Kam,Jum,Sab').split(',');
+              return names[dt.getDay()] || '';
+            }
+            return '';
+          }
+
+          function renderWeeklyQueue() {
+            if (!weeklyListEl) return;
+            while (weeklyListEl.firstChild) weeklyListEl.removeChild(weeklyListEl.firstChild);
+            if (!weeklyQueueState) {
+              var empty = document.createElement('p');
+              empty.className = 'weekly-hint';
+              empty.textContent = t('daily.weeklyEmpty') || 'Belum ada antrean. Tekan Susun untuk mengisi 7 hari.';
+              weeklyListEl.appendChild(empty);
+              return;
+            }
+            weeklyQueueState.days.forEach(function (day, idx) {
+              var theme = getLocalizedThemeById(day.themeId);
+              var row = document.createElement('div');
+              row.className = 'weekly-row' + (idx === 0 ? ' is-today' : '') + (day.done ? ' is-done' : '');
+              row.setAttribute('role', 'listitem');
+
+              var dayEl = document.createElement('span');
+              dayEl.className = 'weekly-day';
+              dayEl.textContent = weeklyDayLabel(idx, day.date);
+              row.appendChild(dayEl);
+
+              var titleEl = document.createElement('span');
+              titleEl.className = 'weekly-title';
+              titleEl.textContent = theme && theme.title ? theme.title : day.themeId;
+              row.appendChild(titleEl);
+
+              var statusEl = document.createElement('span');
+              statusEl.className = 'weekly-status';
+              statusEl.textContent = day.done
+                ? (t('daily.weeklyDone') || 'Selesai')
+                : (idx === 0 ? (t('daily.weeklyDue') || 'Hari ini') : '');
+              row.appendChild(statusEl);
+
+              row.addEventListener('click', function () {
+                loadWeeklyDay(idx);
+              });
+
+              var doneBtn = document.createElement('button');
+              doneBtn.type = 'button';
+              doneBtn.className = 'weekly-done-btn';
+              doneBtn.textContent = day.done ? '\u2713' : '\u25CB';
+              doneBtn.setAttribute('aria-label', day.done
+                ? (t('daily.weeklyUndoneAria') || 'Batalkan tanda selesai')
+                : (t('daily.weeklyDoneAria') || 'Tandai selesai'));
+              doneBtn.addEventListener('click', function (ev) {
+                ev.stopPropagation();
+                toggleWeeklyDone(idx);
+              });
+              row.appendChild(doneBtn);
+              weeklyListEl.appendChild(row);
+            });
+          }
+
+          function loadWeeklyDay(idx) {
+            if (!weeklyQueueState || !weeklyQueueState.days[idx] || !dailyThemeSelect) return;
+            dailyThemeSelect.value = weeklyQueueState.days[idx].themeId;
+            var ev;
+            try {
+              ev = new Event('change', { bubbles: true });
+            } catch (_) {
+              ev = document.createEvent('Event');
+              ev.initEvent('change', true, true);
+            }
+            dailyThemeSelect.dispatchEvent(ev);
+          }
+
+          function toggleWeeklyDone(idx) {
+            if (!weeklyQueueState || !weeklyQueueState.days[idx]) return;
+            weeklyQueueState.days[idx].done = !weeklyQueueState.days[idx].done;
+            persistWeeklyQueue();
+            renderWeeklyQueue();
+          }
+
+          function markTodayWeeklyDoneIfMatching() {
+            if (!weeklyQueueState || !dailyThemeSelect) return;
+            var todayKey = weeklyDateKey(new Date());
+            var activeId = String(dailyThemeSelect.value || '');
+            for (var i = 0; i < weeklyQueueState.days.length; i++) {
+              var day = weeklyQueueState.days[i];
+              if (day.date === todayKey && day.themeId === activeId && !day.done) {
+                day.done = true;
+                persistWeeklyQueue();
+                renderWeeklyQueue();
+                return;
+              }
+            }
+          }
+
+          if (weeklyBuildBtn) {
+            safeOn(weeklyBuildBtn, 'click', function () {
+              weeklyQueueState = buildWeeklyQueueState();
+              persistWeeklyQueue();
+              renderWeeklyQueue();
+            });
+          }
+
+          renderWeeklyQueue();
+          window.__weeklyQueueState = function () { return weeklyQueueState; };
+          window.__markWeeklyDone = markTodayWeeklyDoneIfMatching;
+
           for (var cIdx = 0; cIdx < surpriseChipBtns.length; cIdx++) {
             (function (chipBtn) {
               safeOn(chipBtn, 'click', function () {
@@ -10632,6 +10795,8 @@
               signature: contentSig,
               alreadyDownloaded: alreadyDownloadedBefore
             });
+            // Kalau video ini bagian dari antrean hari ini, tandai otomatis selesai.
+            if (typeof window.__markWeeklyDone === 'function') window.__markWeeklyDone();
           }
 
           function handleExportError(err) {

@@ -129,7 +129,18 @@
       "daily_checklist": "Checklist Harian"
     },
     "hookLabel": "Hook (3 detik pertama)",
-    "hookAria": "Pilih teks hook pembuka"
+    "hookAria": "Pilih teks hook pembuka",
+    "weeklyLabel": "Antrean 7 hari",
+    "weeklyBuild": "Susun",
+    "weeklyHint": "Tujuh tema untuk seminggu, jadi tidak memilih dari nol tiap hari.",
+    "weeklyEmpty": "Belum ada antrean. Tekan Susun untuk mengisi 7 hari.",
+    "weeklyToday": "Hari ini",
+    "weeklyTomorrow": "Besok",
+    "weeklyDays": "Min,Sen,Sel,Rab,Kam,Jum,Sab",
+    "weeklyDone": "Selesai",
+    "weeklyDue": "Hari ini",
+    "weeklyDoneAria": "Tandai selesai",
+    "weeklyUndoneAria": "Batalkan tanda selesai"
   },
   "stage": {
     "placeholderTitle": "Preview akan muncul di sini",

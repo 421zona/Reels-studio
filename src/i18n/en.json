@@ -129,7 +129,18 @@
       "daily_checklist": "Daily Checklist"
     },
     "hookLabel": "Hook (first 3 seconds)",
-    "hookAria": "Choose the opening hook text"
+    "hookAria": "Choose the opening hook text",
+    "weeklyLabel": "7-day queue",
+    "weeklyBuild": "Plan",
+    "weeklyHint": "Seven themes for a week, so you don't start from zero every day.",
+    "weeklyEmpty": "No queue yet. Tap Plan to fill seven days.",
+    "weeklyToday": "Today",
+    "weeklyTomorrow": "Tomorrow",
+    "weeklyDays": "Sun,Mon,Tue,Wed,Thu,Fri,Sat",
+    "weeklyDone": "Done",
+    "weeklyDue": "Today",
+    "weeklyDoneAria": "Mark as done",
+    "weeklyUndoneAria": "Unmark done"
   },
   "stage": {
     "placeholderTitle": "Preview will appear here",
