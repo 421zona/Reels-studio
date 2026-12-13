@@ -140,7 +140,13 @@
     "weeklyDone": "Selesai",
     "weeklyDue": "Hari ini",
     "weeklyDoneAria": "Tandai selesai",
-    "weeklyUndoneAria": "Batalkan tanda selesai"
+    "weeklyUndoneAria": "Batalkan tanda selesai",
+    "weeklyCopyAll": "Salin caption",
+    "weeklyCopyOne": "Caption",
+    "weeklyCopyAria": "Salin caption hari ini",
+    "weeklyCopied": "Caption hari itu disalin",
+    "weeklyCopiedAll": "Caption 7 hari disalin",
+    "weeklyAllHeader": "Caption 7 hari"
   },
   "stage": {
     "placeholderTitle": "Preview akan muncul di sini",

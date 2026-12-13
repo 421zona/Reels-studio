@@ -140,7 +140,13 @@
     "weeklyDone": "Done",
     "weeklyDue": "Today",
     "weeklyDoneAria": "Mark as done",
-    "weeklyUndoneAria": "Unmark done"
+    "weeklyUndoneAria": "Unmark done",
+    "weeklyCopyAll": "Copy captions",
+    "weeklyCopyOne": "Caption",
+    "weeklyCopyAria": "Copy today's caption",
+    "weeklyCopied": "That day's caption copied",
+    "weeklyCopiedAll": "All seven captions copied",
+    "weeklyAllHeader": "7-day captions"
   },
   "stage": {
     "placeholderTitle": "Preview will appear here",

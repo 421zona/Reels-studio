@@ -3439,6 +3439,26 @@
 
       .weekly-build-btn:hover { background: rgba(0, 0, 0, 0.04); }
 
+      .weekly-actions {
+        display: inline-flex;
+        gap: 6px;
+        align-items: center;
+      }
+
+      .weekly-caption-btn {
+        border: none;
+        background: rgba(0, 0, 0, 0.06);
+        border-radius: 999px;
+        padding: 5px 10px;
+        font-size: 12px;
+        font-weight: 700;
+        cursor: pointer;
+        color: inherit;
+        white-space: nowrap;
+      }
+
+      .weekly-caption-btn:hover { background: rgba(0, 0, 0, 0.1); }
+
       .weekly-hint {
         margin: 6px 0 10px;
         font-size: 13px;
@@ -7160,7 +7180,10 @@
               <div class="field-group weekly-queue-group" id="weeklyQueueGroup">
                 <div class="field-label-row">
                   <label class="field-label" id="weeklyQueueLabel" data-i18n="daily.weeklyLabel">Antrean 7 hari</label>
-                  <button type="button" class="weekly-build-btn" id="weeklyBuildBtn" data-i18n="daily.weeklyBuild">Susun</button>
+                  <span class="weekly-actions">
+                    <button type="button" class="weekly-build-btn" id="weeklyCopyAllBtn" data-i18n="daily.weeklyCopyAll">Salin caption</button>
+                    <button type="button" class="weekly-build-btn" id="weeklyBuildBtn" data-i18n="daily.weeklyBuild">Susun</button>
+                  </span>
                 </div>
                 <p class="weekly-hint" id="weeklyHint" data-i18n="daily.weeklyHint">Tujuh tema untuk seminggu, jadi tidak memilih dari nol tiap hari.</p>
                 <div class="weekly-list" id="weeklyList" role="list"></div>

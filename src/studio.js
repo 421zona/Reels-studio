@@ -6935,6 +6935,17 @@
                 loadWeeklyDay(idx);
               });
 
+              var capBtn = document.createElement('button');
+              capBtn.type = 'button';
+              capBtn.className = 'weekly-caption-btn';
+              capBtn.textContent = t('daily.weeklyCopyOne') || 'Caption';
+              capBtn.setAttribute('aria-label', t('daily.weeklyCopyAria') || 'Salin caption hari ini');
+              capBtn.addEventListener('click', function (ev) {
+                ev.stopPropagation();
+                copyWeeklyDayCaption(idx);
+              });
+              row.appendChild(capBtn);
+
               var doneBtn = document.createElement('button');
               doneBtn.type = 'button';
               doneBtn.className = 'weekly-done-btn';
@@ -6949,6 +6960,70 @@
               row.appendChild(doneBtn);
               weeklyListEl.appendChild(row);
             });
+          }
+
+          // Snapshot ringkas dari tema mana pun, tanpa perlu memuatnya ke panggung.
+          function weeklyThemeSnapshot(themeId) {
+            var th = getLocalizedThemeById(themeId);
+            if (!th) return null;
+            var steps = Array.isArray(th.steps) && th.steps.length === 3 ? th.steps : ['', '', ''];
+            return {
+              themeId: String(th.id || themeId),
+              isCustomText: false,
+              lang: currentLang,
+              title: String(th.title || ''),
+              hook: String(th.hook || ''),
+              mainMessage: String(th.mainMessage || ''),
+              steps: [String(steps[0] || ''), String(steps[1] || ''), String(steps[2] || '')],
+              cta: String(th.cta || ''),
+              vibe: 'calm',
+              moodSetting: 'auto',
+              soundKit: 'clean',
+              soundKitSetting: 'auto',
+              soundVariationSeed: 1,
+              palette: currentVisualStyle || 'warm',
+              icons: Array.isArray(th.icons) ? th.icons.slice() : []
+            };
+          }
+
+          function weeklyCaptionText(themeId) {
+            var snap = weeklyThemeSnapshot(themeId);
+            if (!snap || typeof buildPostingCaption !== 'function') return '';
+            return buildPostingCaption(snap, null, captionPlatform || 'instagram') || '';
+          }
+
+          function weeklyDayCaptionLabel(idx, dateStr) {
+            var parts = String(dateStr || '').split('-');
+            if (parts.length !== 3) return '';
+            var months = (t('history.months') || 'Jan,Feb,Mar,Apr,Mei,Jun,Jul,Agu,Sep,Okt,Nov,Des');
+            var monNames = String(months).split(',');
+            return Number(parts[2]) + ' ' + (monNames[Number(parts[1]) - 1] || parts[1]);
+          }
+
+          function copyWeeklyDayCaption(idx) {
+            if (!weeklyQueueState || !weeklyQueueState.days[idx]) return;
+            var day = weeklyQueueState.days[idx];
+            var caption = weeklyCaptionText(day.themeId);
+            if (!caption) return;
+            copyTextToClipboard(caption);
+            showThemeFeedback(t('daily.weeklyCopied') || 'Caption hari itu disalin', false, 3200);
+          }
+
+          function copyAllWeeklyCaptions() {
+            if (!weeklyQueueState) return;
+            var platformNames = { instagram: 'Instagram', tiktok: 'TikTok', shorts: 'Shorts' };
+            var platformLabel = platformNames[captionPlatform] || 'Instagram';
+            var chunks = [];
+            chunks.push((t('daily.weeklyAllHeader') || 'Caption 7 hari') + ' \u00B7 ' + platformLabel);
+            for (var i = 0; i < weeklyQueueState.days.length; i++) {
+              var day = weeklyQueueState.days[i];
+              var theme = getLocalizedThemeById(day.themeId);
+              var head = weeklyDayLabel(i, day.date) + ' \u00B7 ' + weeklyDayCaptionLabel(i, day.date) +
+                (theme && theme.title ? ' \u2014 ' + theme.title : '');
+              chunks.push('\n' + head + '\n' + weeklyCaptionText(day.themeId));
+            }
+            copyTextToClipboard(chunks.join('\n'));
+            showThemeFeedback(t('daily.weeklyCopiedAll') || 'Caption 7 hari disalin', false, 3200);
           }
 
           function loadWeeklyDay(idx) {
@@ -6991,6 +7066,13 @@
               weeklyQueueState = buildWeeklyQueueState();
               persistWeeklyQueue();
               renderWeeklyQueue();
+            });
+          }
+
+          var weeklyCopyAllBtn = document.getElementById('weeklyCopyAllBtn');
+          if (weeklyCopyAllBtn) {
+            safeOn(weeklyCopyAllBtn, 'click', function () {
+              copyAllWeeklyCaptions();
             });
           }
 
