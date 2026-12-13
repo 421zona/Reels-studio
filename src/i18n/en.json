@@ -665,39 +665,50 @@
           "#KitchenTips",
           "#HomeCooking",
           "#MindfulRoutines",
-          "#TidyHome"
+          "#TidyHome",
+          "#MealIdeas"
         ],
         "kids": [
           "#DailyParenting",
           "#KidsRoutine",
           "#CalmFamily",
           "#MindfulRoutines",
-          "#TidyHome"
+          "#TidyHome",
+          "#GentleParenting",
+          "#PlayTogether"
         ],
         "finance": [
           "#FamilyBudget",
           "#SmartShopping",
           "#MindfulSpending",
           "#MindfulRoutines",
-          "#HomemakerTips"
+          "#HomemakerTips",
+          "#MoneyNotes",
+          "#EverydayBudget"
         ],
         "time": [
           "#TimeManagement",
           "#MindfulRoutines",
           "#DailyHabits",
           "#TidyHome",
-          "#DailyParenting"
+          "#DailyParenting",
+          "#MorningRoutine",
+          "#DailyFocus"
         ],
         "home": [
           "#TidyHome",
           "#HomeReset",
           "#MindfulRoutines",
           "#HomemakerTips",
-          "#CleanKitchen"
+          "#CleanKitchen",
+          "#CozyHome",
+          "#SimpleTidy"
         ]
       },
       "coreTag": "#MindfulRoutines"
-    }
+    },
+    "platformAria": "Choose caption platform",
+    "platformSelected": "{platform} caption selected"
   },
   "pwa": {
     "offlineNotice": "Offline mode active · Reel Studio continues working locally in your browser.",

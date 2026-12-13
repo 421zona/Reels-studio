@@ -665,39 +665,51 @@
           "#TipsDapur",
           "#MenuRumahan",
           "#RutinitasHalal",
-          "#RumahRapi"
+          "#RumahRapi",
+          "#MasakHarian",
+          "#IdeMenu"
         ],
         "kids": [
           "#ParentingHarian",
           "#RutinitasAnak",
           "#KeluargaTenang",
           "#RutinitasHalal",
-          "#RumahRapi"
+          "#RumahRapi",
+          "#AnakTenang",
+          "#MainBarengAnak"
         ],
         "finance": [
           "#KeuanganRumah",
           "#BelanjaBijak",
           "#HematHarian",
           "#RutinitasHalal",
-          "#TipsRumahTangga"
+          "#TipsRumahTangga",
+          "#CatatanKeuangan",
+          "#BelanjaHarian"
         ],
         "time": [
           "#ManajemenWaktu",
           "#RutinitasHalal",
           "#KebiasaanBaik",
           "#RumahRapi",
-          "#ParentingHarian"
+          "#ParentingHarian",
+          "#RutinitasPagi",
+          "#FokusHarian"
         ],
         "home": [
           "#RumahRapi",
           "#BeresRumah",
           "#RutinitasHalal",
           "#TipsRumahTangga",
-          "#DapurBersih"
+          "#DapurBersih",
+          "#RumahNyaman",
+          "#RapiRingan"
         ]
       },
       "coreTag": "#RutinitasHalal"
-    }
+    },
+    "platformAria": "Pilih platform caption",
+    "platformSelected": "Caption {platform} dipilih"
   },
   "pwa": {
     "offlineNotice": "Mode offline aktif · Reel Studio tetap berjalan lokal di browser.",

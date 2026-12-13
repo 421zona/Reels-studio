@@ -1468,6 +1468,8 @@
         var saveThemeBtn = null;
         var customThemeInput = null;
         var dailyThemeSelect = null;
+        var captionPlatform = 'instagram';
+        var captionPlatformBtns = [];
         var quickHookSelect = null;
         var quickHookGroup = null;
         var activeThemeTitleEl = null;
@@ -1721,6 +1723,7 @@
           saveThemeBtn = document.getElementById('saveThemeBtn');
           customThemeInput = document.getElementById('customThemeInput');
           dailyThemeSelect = document.getElementById('dailyThemeSelect');
+          captionPlatformBtns = Array.prototype.slice.call(document.querySelectorAll('[data-caption-platform]'));
           quickHookSelect = document.getElementById('quickHookSelect');
           quickHookGroup = document.getElementById('quickHookGroup');
           applyCustomThemeBtn = document.getElementById('applyCustomThemeBtn');
@@ -11277,10 +11280,25 @@
           }
         }
 
-        function buildLocalizedHashtags(title, allText, langOverride) {
+        function mapThemeGroupToTagCategory(group) {
+          var map = {
+            dapur: 'kitchen',
+            keuangan: 'finance',
+            parenting: 'kids',
+            rumah: 'home',
+            produktivitas: 'time',
+            selfcare: 'time',
+            tips: 'time'
+          };
+          return map[String(group || '').toLowerCase()] || '';
+        }
+
+        function buildLocalizedHashtags(title, allText, langOverride, maxCount, groupHint) {
+          var tagLimit = typeof maxCount === 'number' && maxCount > 0 ? Math.min(10, Math.round(maxCount)) : 5;
           var lang = langOverride === 'en' || langOverride === 'id' ? langOverride : currentLang;
           var norm = String((title || '') + ' ' + (allText || '')).toLowerCase();
-          var cat = typeof detectThemeCategory === 'function' ? detectThemeCategory(norm) : 'home';
+          var cat = mapThemeGroupToTagCategory(groupHint);
+          if (!cat) cat = typeof detectThemeCategory === 'function' ? detectThemeCategory(norm) : 'home';
           var tags = [];
 
           function addTag(tagStr) {
@@ -11333,33 +11351,51 @@
               };
           var cfg = (tagCfg && typeof tagCfg === 'object') ? tagCfg : fallbackCfg;
 
-          // Match both ID and EN topic cues for 3-5 natural halal hashtags
-          if (/(bekal|makan|sarapan|masak|dapur|menu|kulkas|sayur|lauk|kitchen|cook|meal|lunch|breakfast|fridge|pantry|food|dish)/.test(norm)) {
+          // Kalau grup tema diketahui (bank tema), pakai itu saja: lebih tepat
+          // daripada menebak dari kata kunci yang bisa salah kategori.
+          var forcedCat = mapThemeGroupToTagCategory(groupHint);
+          if (forcedCat) {
+            addTagGroup(cfg[forcedCat] || fallbackCfg[forcedCat]);
+          } else
+          // Match both ID and EN topic cues for natural halal hashtags
+          if (!forcedCat && /(bekal|makan|sarapan|masak|dapur|menu|kulkas|sayur|lauk|kitchen|cook|meal|lunch|breakfast|fridge|pantry|food|dish)/.test(norm)) {
             addTagGroup(cfg.kitchen || fallbackCfg.kitchen);
           }
-          if (/(tidur|anak|balita|rewel|mainan|sekolah|pr|belajar|guru|kid|child|children|toddler|bedtime|toy|school|homework|parent|family|bed)/.test(norm)) {
+          if (!forcedCat && /(tidur|anak|balita|rewel|mainan|sekolah|pr|belajar|guru|kid|child|children|toddler|bedtime|toy|school|homework|parent|family|bed)/.test(norm)) {
             addTagGroup(cfg.kids || fallbackCfg.kids);
           }
-          if (/(keuangan|belanja|hemat|anggaran|budget|uang|hadiah|grocer|shop|spend|saving|money|gift|expense)/.test(norm)) {
+          if (!forcedCat && /(keuangan|belanja|hemat|anggaran|budget|uang|hadiah|grocer|shop|spend|saving|money|gift|expense)/.test(norm)) {
             addTagGroup(cfg.finance || fallbackCfg.finance);
           }
-          if (/(beres|rapi|rumah|cucian|kamar|meja|setrika|tamu|tidy|clean|laundry|iron|clutter|guest|home|room|corner)/.test(norm)) {
+          if (!forcedCat && /(beres|rapi|rumah|cucian|kamar|meja|setrika|tamu|tidy|clean|laundry|iron|clutter|guest|home|room|corner)/.test(norm)) {
             addTagGroup(cfg.home || fallbackCfg.home);
           }
-          if (/(waktu|pagi|malam|jadwal|15 menit|fokus|produktif|tenang|jeda|prioritas|time|morning|night|schedule|minute|focus|calm|pause|habit|routine)/.test(norm)) {
+          if (!forcedCat && /(waktu|pagi|malam|jadwal|15 menit|fokus|produktif|tenang|jeda|prioritas|time|morning|night|schedule|minute|focus|calm|pause|habit|routine)/.test(norm)) {
             addTagGroup(cfg.time || fallbackCfg.time);
           }
 
           var defaultsMap = (cfg.defaults && typeof cfg.defaults === 'object') ? cfg.defaults : fallbackCfg.defaults;
           var pool = defaultsMap[cat] || defaultsMap.home || fallbackCfg.defaults.home;
-          for (var p = 0; p < pool.length && tags.length < 4; p++) {
+          for (var p = 0; p < pool.length && tags.length < tagLimit - 1; p++) {
             addTag(pool[p]);
           }
           addTag(cfg.coreTag || fallbackCfg.coreTag);
-          return tags.slice(0, 5);
+          return tags.slice(0, tagLimit);
         }
 
-        function buildPostingCaption(sourceSnap, langOverride) {
+        function normalizeCaptionPlatform(platform) {
+          return platform === 'tiktok' || platform === 'shorts' ? platform : 'instagram';
+        }
+
+        function getCaptionPlatformTagCount(platform) {
+          var p = normalizeCaptionPlatform(platform);
+          if (p === 'tiktok') return 5;
+          if (p === 'shorts') return 3;
+          return 7;
+        }
+
+        function buildPostingCaption(sourceSnap, langOverride, platform) {
+          var captionPlatform = normalizeCaptionPlatform(platform);
           var lang = langOverride === 'en' || langOverride === 'id' ? langOverride : currentLang;
           var snap = sourceSnap || captureCurrentContentSnapshot();
 
@@ -11414,14 +11450,47 @@
           var safeCta = sanitizeCompliantCaptionLine(resolvedCta, fallbackCta);
           var ctaLine = ensureSentencePunctuation(safeCta, '.');
           var combinedText = [safeHook, safeMain].concat(points).concat([safeCta]).join(' ');
-          var hashtags = buildLocalizedHashtags(sanitizeCompliantCaptionLine(resolvedTitle, ''), combinedText, lang);
-
-          var blocks = [hookLine];
-          if (points.length) {
-            blocks.push(points.join('\n'));
+          var themeGroupHint = '';
+          if (!snap.isCustomText && snap.themeId) {
+            var groupTheme = getLocalizedThemeById(snap.themeId, lang);
+            if (groupTheme && groupTheme.group) themeGroupHint = groupTheme.group;
           }
+          if (!themeGroupHint && currentThemeMetaState && currentThemeMetaState.group) {
+            themeGroupHint = currentThemeMetaState.group;
+          }
+          var hashtags = buildLocalizedHashtags(
+            sanitizeCompliantCaptionLine(resolvedTitle, ''),
+            combinedText,
+            lang,
+            getCaptionPlatformTagCount(captionPlatform),
+            themeGroupHint
+          );
+          var stepLines = points.join('\n');
+
+          if (captionPlatform === 'tiktok') {
+            // TikTok: kalimat pertama harus langsung jadi hook, langkah ringkas, tag sedikit.
+            var ttBlocks = [hookLine];
+            if (stepLines) ttBlocks.push(stepLines);
+            ttBlocks.push(ctaLine);
+            if (hashtags.length) ttBlocks.push(hashtags.join(' '));
+            return ttBlocks.join('\n\n');
+          }
+
+          if (captionPlatform === 'shorts') {
+            // YouTube Shorts: deskripsi pendek, tanpa daftar angka, tag minimal.
+            var shBlocks = [hookLine];
+            if (safeMain) shBlocks.push(ensureSentencePunctuation(safeMain, '.'));
+            shBlocks.push(ctaLine);
+            if (hashtags.length) shBlocks.push(hashtags.join(' '));
+            return shBlocks.join('\n\n');
+          }
+
+          // Instagram: hook, konteks, langkah bernomor, CTA, tag lebih banyak.
+          var blocks = [hookLine];
+          if (safeMain) blocks.push(ensureSentencePunctuation(safeMain, '.'));
+          if (stepLines) blocks.push(stepLines);
           blocks.push(ctaLine);
-          blocks.push(hashtags.join(' '));
+          if (hashtags.length) blocks.push(hashtags.join(' '));
           return blocks.join('\n\n');
         }
 
@@ -11455,8 +11524,17 @@
           }
         }
 
+        function syncCaptionPlatformUI() {
+          for (var i = 0; i < captionPlatformBtns.length; i++) {
+            var btn = captionPlatformBtns[i];
+            var isActive = String(btn.getAttribute('data-caption-platform')) === captionPlatform;
+            setClassState(btn, 'is-active', isActive);
+            btn.setAttribute('aria-pressed', isActive ? 'true' : 'false');
+          }
+        }
+
         function handleCopyCaptionClick() {
-          var captionText = buildPostingCaption(lastExportedCaptionSnapshot || captureCurrentContentSnapshot());
+          var captionText = buildPostingCaption(lastExportedCaptionSnapshot || captureCurrentContentSnapshot(), null, captionPlatform);
           copyTextToClipboard(captionText).then(function (ok) {
             if (copyCaptionLabel) {
               copyCaptionLabel.textContent = ok
@@ -13188,6 +13266,14 @@
 
           safeOn(fillRandomQueueBtn, 'click', fillSevenRandomThemes);
           safeOn(copyCaptionBtn, 'click', handleCopyCaptionClick);
+          captionPlatformBtns.forEach(function (chip) {
+            safeOn(chip, 'click', function () {
+              captionPlatform = normalizeCaptionPlatform(chip.getAttribute('data-caption-platform'));
+              syncCaptionPlatformUI();
+              showThemeFeedback((t('caption.platformSelected', { platform: chip.textContent.trim() }) || ('Caption ' + chip.textContent.trim() + ' dipilih')), false, 2500);
+            });
+          });
+          syncCaptionPlatformUI();
           safeOn(dismissVideoResultBtn, 'click', hideVideoFeedback);
           safeOn(newVideoBtn, 'click', handleCreateNewVideo);
           safeOn(videoManualDownloadLink, 'click', function () {
@@ -13274,6 +13360,9 @@
             canvas.height = 1920;
             renderVideoFrameAtTime(canvas.getContext('2d'), ms || 0, backdrop, theme);
             return canvas.toDataURL('image/png');
+          };
+          window.__debugCaption = function (platform, lang) {
+            return buildPostingCaption(null, lang || currentLang, platform || 'instagram');
           };
         }
 
