@@ -8713,10 +8713,16 @@
           var x = 540 - totalW / 2;
           var centerY = 246;
 
+          // Progres antar langkah: pengisi penghubung bergerak terus selama
+          // 3-15 dtk, jadi frame tidak pernah benar-benar diam.
+          var stepSpanStart = 3000;
+          var stepSpanEnd = 15000;
+          var stepFill = Math.min(1, Math.max(0, (timeMs - stepSpanStart) / (stepSpanEnd - stepSpanStart)));
+
           for (var n = 1; n <= 3; n++) {
             var isAct = activeStep === n;
             var isDone = activeStep > n;
-            var scale = isAct ? 1.12 : 1;
+            var scale = isAct ? 1.12 + 0.035 * Math.sin(timeMs / 420) : 1;
             var cx = x + boxSize / 2;
 
             ctx.save();
@@ -8729,18 +8735,39 @@
             ctx.fill();
             ctx.stroke();
 
-            ctx.fillStyle = isAct ? activeInk : (isDone ? theme.primary : theme.secondary);
-            ctx.font = '700 25px ' + sansStack;
-            ctx.textAlign = 'center';
-            ctx.textBaseline = 'middle';
-            ctx.fillText(String(n), 0, 1);
+            if (isDone) {
+              // Langkah selesai ditandai centang, bukan angka.
+              ctx.strokeStyle = theme.primary;
+              ctx.lineWidth = 4;
+              ctx.lineCap = 'round';
+              ctx.beginPath();
+              ctx.moveTo(-9, 1);
+              ctx.lineTo(-2, 9);
+              ctx.lineTo(10, -7);
+              ctx.stroke();
+            } else {
+              ctx.fillStyle = isAct ? activeInk : theme.secondary;
+              ctx.font = '700 25px ' + sansStack;
+              ctx.textAlign = 'center';
+              ctx.textBaseline = 'middle';
+              ctx.fillText(String(n), 0, 1);
+            }
             ctx.restore();
 
             x += boxSize + gap;
             if (n < 3) {
-              ctx.fillStyle = activeStep > n ? theme.primary : cardBorder;
+              ctx.fillStyle = cardBorder;
               drawRoundedRect(ctx, x, centerY - 1.5, linkW, 3, 2);
               ctx.fill();
+              var linkFill = Math.min(1, Math.max(0, (stepFill - (n - 1) / 3) * 3));
+              if (linkFill > 0) {
+                ctx.fillStyle = theme.primary;
+                drawRoundedRect(ctx, x, centerY - 1.5, linkW * linkFill, 3, 2);
+                ctx.fill();
+                ctx.beginPath();
+                ctx.arc(x + linkW * linkFill, centerY, 4.5, 0, Math.PI * 2);
+                ctx.fill();
+              }
               x += linkW + gap;
             }
           }
