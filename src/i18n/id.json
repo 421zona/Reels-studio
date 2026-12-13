@@ -146,7 +146,9 @@
     "weeklyCopyAria": "Salin caption hari ini",
     "weeklyCopied": "Caption hari itu disalin",
     "weeklyCopiedAll": "Caption 7 hari disalin",
-    "weeklyAllHeader": "Caption 7 hari"
+    "weeklyAllHeader": "Caption 7 hari",
+    "weeklyMissed": "Terlewat",
+    "weeklyExpired": "Antrean minggu lalu sudah lewat. Tekan Susun untuk 7 hari ke depan."
   },
   "stage": {
     "placeholderTitle": "Preview akan muncul di sini",

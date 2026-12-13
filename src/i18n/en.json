@@ -146,7 +146,9 @@
     "weeklyCopyAria": "Copy today's caption",
     "weeklyCopied": "That day's caption copied",
     "weeklyCopiedAll": "All seven captions copied",
-    "weeklyAllHeader": "7-day captions"
+    "weeklyAllHeader": "7-day captions",
+    "weeklyMissed": "Missed",
+    "weeklyExpired": "Last week's queue has passed. Tap Plan for the next seven days."
   },
   "stage": {
     "placeholderTitle": "Preview will appear here",

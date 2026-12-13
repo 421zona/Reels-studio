@@ -6908,10 +6908,15 @@
               weeklyListEl.appendChild(empty);
               return;
             }
+            var todayKeyForRender = weeklyDateKey(new Date());
             weeklyQueueState.days.forEach(function (day, idx) {
               var theme = getLocalizedThemeById(day.themeId);
+              var isToday = day.date === todayKeyForRender;
+              var isPast = !isToday && String(day.date) < todayKeyForRender;
               var row = document.createElement('div');
-              row.className = 'weekly-row' + (idx === 0 ? ' is-today' : '') + (day.done ? ' is-done' : '');
+              row.className = 'weekly-row' + (isToday ? ' is-today' : '')
+                + (isPast && !day.done ? ' is-past' : '')
+                + (day.done ? ' is-done' : '');
               row.setAttribute('role', 'listitem');
 
               var dayEl = document.createElement('span');
@@ -6928,7 +6933,8 @@
               statusEl.className = 'weekly-status';
               statusEl.textContent = day.done
                 ? (t('daily.weeklyDone') || 'Selesai')
-                : (idx === 0 ? (t('daily.weeklyDue') || 'Hari ini') : '');
+                : (isToday ? (t('daily.weeklyDue') || 'Hari ini')
+                  : (isPast ? (t('daily.weeklyMissed') || 'Terlewat') : ''));
               row.appendChild(statusEl);
 
               row.addEventListener('click', function () {
@@ -7066,6 +7072,7 @@
               weeklyQueueState = buildWeeklyQueueState();
               persistWeeklyQueue();
               renderWeeklyQueue();
+              refreshWeeklyHint();
             });
           }
 
@@ -7076,7 +7083,23 @@
             });
           }
 
+          function refreshWeeklyHint() {
+            var hintEl = document.getElementById('weeklyHint');
+            if (!hintEl || !weeklyQueueState) return;
+            var todayKey = weeklyDateKey(new Date());
+            var lastDay = weeklyQueueState.days[weeklyQueueState.days.length - 1];
+            var expired = lastDay && String(lastDay.date) < todayKey;
+            // Atribut data-i18n ikut diganti; kalau tidak, penerjemah bahasa
+            // akan menimpa teks ini kembali ke hint biasa saat bahasa berganti.
+            var hintKey = expired ? 'daily.weeklyExpired' : 'daily.weeklyHint';
+            hintEl.setAttribute('data-i18n', hintKey);
+            hintEl.textContent = t(hintKey) || (expired
+              ? 'Antrean minggu lalu sudah lewat. Tekan Susun untuk 7 hari ke depan.'
+              : 'Tujuh tema untuk seminggu, jadi tidak memilih dari nol tiap hari.');
+          }
+
           renderWeeklyQueue();
+          refreshWeeklyHint();
           window.__weeklyQueueState = function () { return weeklyQueueState; };
           window.__markWeeklyDone = markTodayWeeklyDoneIfMatching;
 
