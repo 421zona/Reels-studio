@@ -1,9 +1,9 @@
 {
   "meta": {
-    "pageTitle": "Reel Studio — Daily 9:16 Motion Graphics",
-    "pageDescription": "Create daily 1080×1920 Reels for homemakers: home, kids, kitchen, budget, and calm routines.",
-    "ogTitle": "Reel Studio — Daily 9:16 Motion Graphics",
-    "ogDescription": "20-second vertical 1080×1920 motion graphics ready for Instagram Reels and YouTube Shorts."
+    "pageTitle": "Reel Studio — Faceless Reels Without Music (9:16)",
+    "pageDescription": "9:16 motion-graphic reels studio with no faces and no music. Pick a theme, check the preview, download a ready 1080×1920 MP4.",
+    "ogTitle": "Reel Studio — Faceless Reels Without Music (9:16)",
+    "ogDescription": "9:16 motion-graphic reels studio with no faces and no music. Pick a theme, check the preview, download a ready 1080×1920 MP4."
   },
   "lang": {
     "switcherAria": "Select app language",
@@ -16,7 +16,13 @@
     "subtitle": "20s · Reels Ready",
     "tagline": "Create daily Reels for homemakers: home, kids, kitchen, budget, and routines.",
     "stageAria": "Vertical 1080 by 1920 animation stage",
-    "inspectorAria": "Motion graphic studio control panel"
+    "inspectorAria": "Motion graphic studio control panel",
+    "trustAria": "What the video includes",
+    "trustNoMusic": "No music",
+    "trustNoFace": "No faces",
+    "trustRatio": "9:16 · 1080×1920",
+    "trustFormat": "MP4",
+    "quickHint": "Pick a theme → check the preview → Download MP4."
   },
   "buttons": {
     "play": "Play",
@@ -246,7 +252,8 @@
     "narrationLoading": "Loading voiceover...",
     "narrationReadError": "Could not decode audio file. Please use MP3, M4A, or WAV.",
     "secShort": "s",
-    "secLong": "secs"
+    "secLong": "secs",
+    "etaRemaining": "±{sec}s left"
   },
   "studio": {
     "title": "Advanced",
@@ -533,7 +540,20 @@
     "empty": "No video history yet. Download an MP4 to automatically save your last 10 videos in this browser.",
     "untitled": "Untitled",
     "today": "Today",
-    "months": ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"],
+    "months": [
+      "Jan",
+      "Feb",
+      "Mar",
+      "Apr",
+      "May",
+      "Jun",
+      "Jul",
+      "Aug",
+      "Sep",
+      "Oct",
+      "Nov",
+      "Dec"
+    ],
     "statusAria": "Content status for {title}",
     "metaLine": "Vibe: {vibe} · Sound: {sound} · {style}",
     "statuses": {
@@ -550,7 +570,15 @@
     "aria": "7-day content queue",
     "closeAria": "Close 7-day queue",
     "listAria": "Monday to Sunday content queue",
-    "days": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"],
+    "days": [
+      "Monday",
+      "Tuesday",
+      "Wednesday",
+      "Thursday",
+      "Friday",
+      "Saturday",
+      "Sunday"
+    ],
     "statuses": {
       "Kosong": "Empty",
       "Draft dibuat": "Draft Created",
@@ -604,17 +632,67 @@
     "fallbackHook": "Small daily steps bring real calm to a busy home",
     "fallbackCta": "Save this to try at home tomorrow",
     "hashtags": {
-      "kitchen": ["#CleanKitchen", "#KitchenTips", "#HomeCooking"],
-      "kids": ["#DailyParenting", "#KidsRoutine", "#CalmFamily"],
-      "finance": ["#FamilyBudget", "#SmartShopping", "#MindfulSpending"],
-      "home": ["#TidyHome", "#HomeReset", "#HomemakerTips"],
-      "time": ["#TimeManagement", "#MindfulRoutines", "#DailyHabits"],
+      "kitchen": [
+        "#CleanKitchen",
+        "#KitchenTips",
+        "#HomeCooking"
+      ],
+      "kids": [
+        "#DailyParenting",
+        "#KidsRoutine",
+        "#CalmFamily"
+      ],
+      "finance": [
+        "#FamilyBudget",
+        "#SmartShopping",
+        "#MindfulSpending"
+      ],
+      "home": [
+        "#TidyHome",
+        "#HomeReset",
+        "#HomemakerTips"
+      ],
+      "time": [
+        "#TimeManagement",
+        "#MindfulRoutines",
+        "#DailyHabits"
+      ],
       "defaults": {
-        "kitchen": ["#CleanKitchen", "#KitchenTips", "#HomeCooking", "#MindfulRoutines", "#TidyHome"],
-        "kids": ["#DailyParenting", "#KidsRoutine", "#CalmFamily", "#MindfulRoutines", "#TidyHome"],
-        "finance": ["#FamilyBudget", "#SmartShopping", "#MindfulSpending", "#MindfulRoutines", "#HomemakerTips"],
-        "time": ["#TimeManagement", "#MindfulRoutines", "#DailyHabits", "#TidyHome", "#DailyParenting"],
-        "home": ["#TidyHome", "#HomeReset", "#MindfulRoutines", "#HomemakerTips", "#CleanKitchen"]
+        "kitchen": [
+          "#CleanKitchen",
+          "#KitchenTips",
+          "#HomeCooking",
+          "#MindfulRoutines",
+          "#TidyHome"
+        ],
+        "kids": [
+          "#DailyParenting",
+          "#KidsRoutine",
+          "#CalmFamily",
+          "#MindfulRoutines",
+          "#TidyHome"
+        ],
+        "finance": [
+          "#FamilyBudget",
+          "#SmartShopping",
+          "#MindfulSpending",
+          "#MindfulRoutines",
+          "#HomemakerTips"
+        ],
+        "time": [
+          "#TimeManagement",
+          "#MindfulRoutines",
+          "#DailyHabits",
+          "#TidyHome",
+          "#DailyParenting"
+        ],
+        "home": [
+          "#TidyHome",
+          "#HomeReset",
+          "#MindfulRoutines",
+          "#HomemakerTips",
+          "#CleanKitchen"
+        ]
       },
       "coreTag": "#MindfulRoutines"
     }
@@ -680,25 +758,52 @@
     {
       "text": "Fussy toddler? Only 15 minutes?",
       "lines": [
-        { "text": "Fussy toddler?", "accent": false },
-        { "text": "Only", "accent": true },
-        { "text": "15 minutes?", "accent": true }
+        {
+          "text": "Fussy toddler?",
+          "accent": false
+        },
+        {
+          "text": "Only",
+          "accent": true
+        },
+        {
+          "text": "15 minutes?",
+          "accent": true
+        }
       ]
     },
     {
       "text": "Messy house? Start with one corner.",
       "lines": [
-        { "text": "Messy house?", "accent": false },
-        { "text": "Start with", "accent": true },
-        { "text": "one corner.", "accent": true }
+        {
+          "text": "Messy house?",
+          "accent": false
+        },
+        {
+          "text": "Start with",
+          "accent": true
+        },
+        {
+          "text": "one corner.",
+          "accent": true
+        }
       ]
     },
     {
       "text": "Today does not need to be perfect.",
       "lines": [
-        { "text": "Today does not", "accent": false },
-        { "text": "need to be", "accent": true },
-        { "text": "perfect.", "accent": true }
+        {
+          "text": "Today does not",
+          "accent": false
+        },
+        {
+          "text": "need to be",
+          "accent": true
+        },
+        {
+          "text": "perfect.",
+          "accent": true
+        }
       ]
     }
   ],
@@ -717,7 +822,11 @@
       "formulaKey": "problem_solution",
       "hook": "Messy home and zero energy left?",
       "mainMessage": "Break chores into tiny steps.",
-      "steps": ["Pick the 1 room needing care most", "Set a quick 20-minute timer", "Clear one corner without rushing"],
+      "steps": [
+        "Pick the 1 room needing care most",
+        "Set a quick 20-minute timer",
+        "Clear one corner without rushing"
+      ],
       "cta": "Start with one corner."
     },
     "bank-14": {
@@ -726,7 +835,11 @@
       "formulaKey": "three_steps",
       "hook": "Laundry piling up every weekend?",
       "mainMessage": "Split laundry into lighter days.",
-      "steps": ["Pick 3 fixed laundry days", "Separate daily wear and bedsheets", "Fold clothes as soon as they dry"],
+      "steps": [
+        "Pick 3 fixed laundry days",
+        "Separate daily wear and bedsheets",
+        "Fold clothes as soon as they dry"
+      ],
       "cta": "Try this plan this week."
     },
     "bank-15": {
@@ -735,7 +848,11 @@
       "formulaKey": "tips_15",
       "hook": "Guests arriving in 15 minutes?",
       "mainMessage": "Focus on the front room first.",
-      "steps": ["Gather loose items into one basket", "Wipe down the living room table", "Brew a quick warm drink to serve"],
+      "steps": [
+        "Gather loose items into one basket",
+        "Wipe down the living room table",
+        "Brew a quick warm drink to serve"
+      ],
       "cta": "Save for last-minute visits."
     },
     "bank-21": {
@@ -744,7 +861,11 @@
       "formulaKey": "small_habit",
       "hook": "Waking up to a sink full of dishes?",
       "mainMessage": "A 10-minute night reset changes mornings.",
-      "steps": ["Wash the last dishes after dinner", "Wipe the stove and sink dry", "Line up clean cups and bottles"],
+      "steps": [
+        "Wash the last dishes after dinner",
+        "Wipe the stove and sink dry",
+        "Line up clean cups and bottles"
+      ],
       "cta": "Wake up to a calmer kitchen."
     },
     "bank-19": {
@@ -753,7 +874,11 @@
       "formulaKey": "problem_solution",
       "hook": "Mornings always feeling rushed?",
       "mainMessage": "Build a simple morning order.",
-      "steps": ["Prep uniforms and bags at night", "Make a 3-step visual kids checklist", "Leave a 10-minute buffer before leaving"],
+      "steps": [
+        "Prep uniforms and bags at night",
+        "Make a 3-step visual kids checklist",
+        "Leave a 10-minute buffer before leaving"
+      ],
       "cta": "Try this tomorrow morning."
     },
     "bank-05": {
@@ -762,7 +887,11 @@
       "formulaKey": "small_habit",
       "hook": "Kids struggling to settle at bedtime?",
       "mainMessage": "Start a calm wind-down rhythm.",
-      "steps": ["Turn off screens 30 minutes early", "Dim the bedroom lights slowly", "Read a short story in a soft voice"],
+      "steps": [
+        "Turn off screens 30 minutes early",
+        "Dim the bedroom lights slowly",
+        "Read a short story in a soft voice"
+      ],
       "cta": "Try this routine tonight."
     },
     "bank-08": {
@@ -771,7 +900,11 @@
       "formulaKey": "problem_solution",
       "hook": "Kids bored and asking for screens?",
       "mainMessage": "Set up one simple play corner.",
-      "steps": ["Bring out just 1 toy bin", "Join pretend play for 15 minutes", "Pack everything away together after"],
+      "steps": [
+        "Bring out just 1 toy bin",
+        "Join pretend play for 15 minutes",
+        "Pack everything away together after"
+      ],
       "cta": "Share this with your spouse."
     },
     "bank-04": {
@@ -780,7 +913,11 @@
       "formulaKey": "three_steps",
       "hook": "Homework sessions leaving everyone tired?",
       "mainMessage": "Break study time into short blocks.",
-      "steps": ["Start with the easiest question first", "Take a water break every 15 minutes", "Praise their effort, not just scores"],
+      "steps": [
+        "Start with the easiest question first",
+        "Take a water break every 15 minutes",
+        "Praise their effort, not just scores"
+      ],
       "cta": "Save for tonight's study time."
     },
     "bank-16": {
@@ -789,7 +926,11 @@
       "formulaKey": "three_steps",
       "hook": "School quiz coming up tomorrow?",
       "mainMessage": "Light review sticks much faster.",
-      "steps": ["Pick 1 key chapter tonight", "Do 5 quick Q&A rounds together", "Wrap up early for good sleep"],
+      "steps": [
+        "Pick 1 key chapter tonight",
+        "Do 5 quick Q&A rounds together",
+        "Wrap up early for good sleep"
+      ],
       "cta": "Try this before test day."
     },
     "bank-01": {
@@ -798,7 +939,11 @@
       "formulaKey": "problem_solution",
       "hook": "Unsure what to cook this week?",
       "mainMessage": "Start with what is in your fridge.",
-      "steps": ["List leftover ingredients on hand", "Sketch 5 simple home-cooked meals", "Use delicate greens first"],
+      "steps": [
+        "List leftover ingredients on hand",
+        "Sketch 5 simple home-cooked meals",
+        "Use delicate greens first"
+      ],
       "cta": "Save before your grocery run."
     },
     "bank-02": {
@@ -807,7 +952,11 @@
       "formulaKey": "tips_15",
       "hook": "Rushing to pack lunchboxes every morning?",
       "mainMessage": "Prep the basics the night before.",
-      "steps": ["Pick 1 carb and 1 protein", "Chop and chill ingredients overnight", "Cook in 15 calm morning minutes"],
+      "steps": [
+        "Pick 1 carb and 1 protein",
+        "Chop and chill ingredients overnight",
+        "Cook in 15 calm morning minutes"
+      ],
       "cta": "Save for smoother mornings."
     },
     "bank-10": {
@@ -816,7 +965,11 @@
       "formulaKey": "before_after",
       "hook": "Too many leftovers in the fridge?",
       "mainMessage": "Transform them into a fresh dish.",
-      "steps": ["Shred or dice leftover proteins", "Toss in fresh veggies and eggs", "Quick stir-fry with pantry spices"],
+      "steps": [
+        "Shred or dice leftover proteins",
+        "Toss in fresh veggies and eggs",
+        "Quick stir-fry with pantry spices"
+      ],
       "cta": "Save to cut food waste."
     },
     "bank-17": {
@@ -825,7 +978,11 @@
       "formulaKey": "three_steps",
       "hook": "Too busy to cook on weekdays?",
       "mainMessage": "Prep base seasonings on weekends.",
-      "steps": ["Make 2 staple spice pastes", "Wash and thoroughly drain greens", "Store in dated airtight containers"],
+      "steps": [
+        "Make 2 staple spice pastes",
+        "Wash and thoroughly drain greens",
+        "Store in dated airtight containers"
+      ],
       "cta": "Save for this weekend."
     },
     "bank-03": {
@@ -834,7 +991,11 @@
       "formulaKey": "daily_checklist",
       "hook": "Weekly grocery bills creeping up?",
       "mainMessage": "Bring a clear list before shopping.",
-      "steps": ["Check pantry staples before leaving", "Set a clear weekly spending cap", "Cross off non-essential extras"],
+      "steps": [
+        "Check pantry staples before leaving",
+        "Set a clear weekly spending cap",
+        "Cross off non-essential extras"
+      ],
       "cta": "Try before your next market trip."
     },
     "bank-09": {
@@ -843,7 +1004,11 @@
       "formulaKey": "problem_solution",
       "hook": "Wondering where the monthly budget went?",
       "mainMessage": "Sort categories right at payday.",
-      "steps": ["List fixed monthly bills first", "Divide essentials into 4 weekly envelopes", "Set aside savings on day one"],
+      "steps": [
+        "List fixed monthly bills first",
+        "Divide essentials into 4 weekly envelopes",
+        "Set aside savings on day one"
+      ],
       "cta": "Try this at the start of the month."
     },
     "bank-22": {
@@ -852,7 +1017,11 @@
       "formulaKey": "problem_solution",
       "hook": "Little daily treats draining your wallet?",
       "mainMessage": "Log quick expenses every evening.",
-      "steps": ["Keep daily cash in a separate pouch", "Wait 1 full day before impulse buys", "Review your notes every Sunday"],
+      "steps": [
+        "Keep daily cash in a separate pouch",
+        "Wait 1 full day before impulse buys",
+        "Review your notes every Sunday"
+      ],
       "cta": "Save to build mindful spending."
     },
     "bank-18": {
@@ -861,7 +1030,11 @@
       "formulaKey": "three_steps",
       "hook": "Want to gift family without overspending?",
       "mainMessage": "Sincere care needs no luxury.",
-      "steps": ["Set a modest, comfortable budget", "Choose an item useful every day", "Add a heartfelt thank-you note and prayer"],
+      "steps": [
+        "Set a modest, comfortable budget",
+        "Choose an item useful every day",
+        "Add a heartfelt thank-you note and prayer"
+      ],
       "cta": "Save for thoughtful family moments."
     },
     "bank-13": {
@@ -870,7 +1043,11 @@
       "formulaKey": "problem_solution",
       "hook": "Feeling like every chore falls on you?",
       "mainMessage": "Agree on clear, fair responsibilities.",
-      "steps": ["Write down recurring home tasks", "Match tasks to each free window", "Check in gently every weekend"],
+      "steps": [
+        "Write down recurring home tasks",
+        "Match tasks to each free window",
+        "Check in gently every weekend"
+      ],
       "cta": "Share this with your spouse tonight."
     },
     "bank-07": {
@@ -879,7 +1056,11 @@
       "formulaKey": "tips_15",
       "hook": "Class group chats flooded with messages?",
       "mainMessage": "Check once at a set time.",
-      "steps": ["Read the chat once each afternoon", "Add key dates straight to your calendar", "Star important notices for quick lookup"],
+      "steps": [
+        "Read the chat once each afternoon",
+        "Add key dates straight to your calendar",
+        "Star important notices for quick lookup"
+      ],
       "cta": "Save so nothing slips by."
     },
     "bank-23": {
@@ -888,7 +1069,11 @@
       "formulaKey": "three_steps",
       "hook": "Does your morning feel frantic right away?",
       "mainMessage": "Claim 15 quiet minutes first.",
-      "steps": ["Drink a glass of warm water", "Write down 3 priorities for today", "Open a window for fresh morning air"],
+      "steps": [
+        "Drink a glass of warm water",
+        "Write down 3 priorities for today",
+        "Open a window for fresh morning air"
+      ],
       "cta": "Feel the shift tomorrow morning."
     },
     "bank-24": {
@@ -897,7 +1082,11 @@
       "formulaKey": "daily_checklist",
       "hook": "Busy all day yet feeling behind?",
       "mainMessage": "Focus on 3 meaningful tasks only.",
-      "steps": ["Pick the 3 highest-impact tasks", "Finish 1 task without multitasking", "Give thanks for today's small wins"],
+      "steps": [
+        "Pick the 3 highest-impact tasks",
+        "Finish 1 task without multitasking",
+        "Give thanks for today's small wins"
+      ],
       "cta": "Save as a daily reminder."
     },
     "bank-25": {
@@ -906,7 +1095,11 @@
       "formulaKey": "problem_solution",
       "hook": "Body exhausted while chores keep waiting?",
       "mainMessage": "Moms deserve a real pause too.",
-      "steps": ["Set your phone aside for 10 minutes", "Sit quietly with a warm drink", "Resume gently once energy returns"],
+      "steps": [
+        "Set your phone aside for 10 minutes",
+        "Sit quietly with a warm drink",
+        "Resume gently once energy returns"
+      ],
       "cta": "Save this for tiring days."
     },
     "bank-26": {
@@ -915,7 +1108,11 @@
       "formulaKey": "before_after",
       "hook": "Patience wearing thin when home gets loud?",
       "mainMessage": "Pause 5 seconds before speaking.",
-      "steps": ["Take a slow breath for three counts", "Lower your voice a gentle notch", "Give clear guidance in short words"],
+      "steps": [
+        "Take a slow breath for three counts",
+        "Lower your voice a gentle notch",
+        "Give clear guidance in short words"
+      ],
       "cta": "Give yourself grace today."
     },
     "bank-27": {
@@ -924,7 +1121,11 @@
       "formulaKey": "small_habit",
       "hook": "When did you last have quiet time?",
       "mainMessage": "Take 15 calm minutes after bedtime.",
-      "steps": ["Mute chat alerts for a while", "Read a few pages or do simple skincare", "Head to sleep earlier with a clear mind"],
+      "steps": [
+        "Mute chat alerts for a while",
+        "Read a few pages or do simple skincare",
+        "Head to sleep earlier with a clear mind"
+      ],
       "cta": "You deserve peaceful rest."
     },
     "bank-11": {
@@ -933,7 +1134,11 @@
       "formulaKey": "tips_15",
       "hook": "Unsure how to text a school absence?",
       "mainMessage": "Keep it brief, clear, and polite.",
-      "steps": ["Start with a warm greeting and child's name", "State the reason clearly and concisely", "Close with a brief thank-you"],
+      "steps": [
+        "Start with a warm greeting and child's name",
+        "State the reason clearly and concisely",
+        "Close with a brief thank-you"
+      ],
       "cta": "Save for when you need it."
     },
     "bank-12": {
@@ -942,7 +1147,11 @@
       "formulaKey": "daily_checklist",
       "hook": "Always forgetting essentials on family trips?",
       "mainMessage": "Use a checklist before zipping bags.",
-      "steps": ["Group clothes by family member", "Pack medicines and key documents separately", "Double-check before locking the door"],
+      "steps": [
+        "Group clothes by family member",
+        "Pack medicines and key documents separately",
+        "Double-check before locking the door"
+      ],
       "cta": "Save before your next trip."
     },
     "bank-20": {
@@ -951,7 +1160,11 @@
       "formulaKey": "three_steps",
       "hook": "Phone gallery overflowing with family photos?",
       "mainMessage": "Sort calmly one month at a time.",
-      "steps": ["Delete blurry and duplicate shots", "Favorite 10 special moments per month", "Back up copies in a safe folder"],
+      "steps": [
+        "Delete blurry and duplicate shots",
+        "Favorite 10 special moments per month",
+        "Back up copies in a safe folder"
+      ],
       "cta": "Start with this month."
     },
     "bank-28": {
@@ -960,7 +1173,11 @@
       "formulaKey": "tips_15",
       "hook": "Fresh veggies wilting too quickly?",
       "mainMessage": "Dry storage is the secret to freshness.",
-      "steps": ["Pat produce completely dry before storing", "Line containers with a clean paper towel", "Seal tightly and label the date"],
+      "steps": [
+        "Pat produce completely dry before storing",
+        "Line containers with a clean paper towel",
+        "Seal tightly and label the date"
+      ],
       "cta": "Save to make groceries last."
     }
   }

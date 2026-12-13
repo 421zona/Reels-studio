@@ -1,9 +1,9 @@
 {
   "meta": {
-    "pageTitle": "Reel Studio — Motion Graphic Harian 9:16",
-    "pageDescription": "Buat Reels harian 1080×1920 untuk ibu rumah tangga: rumah, anak, dapur, keuangan, dan rutinitas.",
-    "ogTitle": "Reel Studio — Motion Graphic Harian 9:16",
-    "ogDescription": "Animasi motion graphic vertikal 1080×1920 berdurasi 20 detik siap untuk Instagram Reels dan YouTube Shorts."
+    "pageTitle": "Reel Studio — Reels Faceless Tanpa Musik (9:16)",
+    "pageDescription": "Studio reels motion graphic 9:16 tanpa wajah dan tanpa musik. Pilih tema, cek pratinjau, lalu unduh MP4 1080×1920 siap posting.",
+    "ogTitle": "Reel Studio — Reels Faceless Tanpa Musik (9:16)",
+    "ogDescription": "Studio reels motion graphic 9:16 tanpa wajah dan tanpa musik. Pilih tema, cek pratinjau, lalu unduh MP4 1080×1920 siap posting."
   },
   "lang": {
     "switcherAria": "Pilih bahasa aplikasi",
@@ -16,7 +16,13 @@
     "subtitle": "20 dtk · Siap Reels",
     "tagline": "Buat Reels harian untuk ibu rumah tangga: rumah, anak, dapur, keuangan, dan rutinitas.",
     "stageAria": "Panggung animasi vertikal 1080 kali 1920",
-    "inspectorAria": "Panel kontrol studio motion graphic"
+    "inspectorAria": "Panel kontrol studio motion graphic",
+    "trustAria": "Ciri video yang dihasilkan",
+    "trustNoMusic": "Tanpa musik",
+    "trustNoFace": "Tanpa wajah",
+    "trustRatio": "9:16 · 1080×1920",
+    "trustFormat": "MP4",
+    "quickHint": "Pilih tema → cek pratinjau → Unduh MP4."
   },
   "buttons": {
     "play": "Putar",
@@ -246,7 +252,8 @@
     "narrationLoading": "Memuat narasi...",
     "narrationReadError": "File audio narasi tidak dapat dibaca. Gunakan format MP3, M4A, atau WAV.",
     "secShort": "dtk",
-    "secLong": "detik"
+    "secLong": "detik",
+    "etaRemaining": "sisa ±{sec} dtk"
   },
   "studio": {
     "title": "Atur Lanjutan",
@@ -533,7 +540,20 @@
     "empty": "Belum ada riwayat video. Unduh MP4 untuk menyimpan otomatis 10 video terakhir di browser ini.",
     "untitled": "Tanpa judul",
     "today": "Hari ini",
-    "months": ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"],
+    "months": [
+      "Jan",
+      "Feb",
+      "Mar",
+      "Apr",
+      "Mei",
+      "Jun",
+      "Jul",
+      "Agu",
+      "Sep",
+      "Okt",
+      "Nov",
+      "Des"
+    ],
     "statusAria": "Status konten untuk {title}",
     "metaLine": "Vibe: {vibe} · Sound: {sound} · {style}",
     "statuses": {
@@ -550,7 +570,15 @@
     "aria": "Antrean konten 7 hari",
     "closeAria": "Tutup antrean 7 hari",
     "listAria": "Daftar antrean konten Senin sampai Minggu",
-    "days": ["Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu", "Minggu"],
+    "days": [
+      "Senin",
+      "Selasa",
+      "Rabu",
+      "Kamis",
+      "Jumat",
+      "Sabtu",
+      "Minggu"
+    ],
     "statuses": {
       "Kosong": "Kosong",
       "Draft dibuat": "Draft dibuat",
@@ -604,17 +632,67 @@
     "fallbackHook": "Langkah sederhana bikin rutinitas rumah lebih tenang",
     "fallbackCta": "Simpan untuk dicoba di rumah",
     "hashtags": {
-      "kitchen": ["#DapurBersih", "#TipsDapur", "#MenuRumahan"],
-      "kids": ["#ParentingHarian", "#RutinitasAnak", "#KeluargaTenang"],
-      "finance": ["#KeuanganRumah", "#BelanjaBijak", "#HematHarian"],
-      "home": ["#RumahRapi", "#BeresRumah", "#TipsRumahTangga"],
-      "time": ["#ManajemenWaktu", "#RutinitasHalal", "#KebiasaanBaik"],
+      "kitchen": [
+        "#DapurBersih",
+        "#TipsDapur",
+        "#MenuRumahan"
+      ],
+      "kids": [
+        "#ParentingHarian",
+        "#RutinitasAnak",
+        "#KeluargaTenang"
+      ],
+      "finance": [
+        "#KeuanganRumah",
+        "#BelanjaBijak",
+        "#HematHarian"
+      ],
+      "home": [
+        "#RumahRapi",
+        "#BeresRumah",
+        "#TipsRumahTangga"
+      ],
+      "time": [
+        "#ManajemenWaktu",
+        "#RutinitasHalal",
+        "#KebiasaanBaik"
+      ],
       "defaults": {
-        "kitchen": ["#DapurBersih", "#TipsDapur", "#MenuRumahan", "#RutinitasHalal", "#RumahRapi"],
-        "kids": ["#ParentingHarian", "#RutinitasAnak", "#KeluargaTenang", "#RutinitasHalal", "#RumahRapi"],
-        "finance": ["#KeuanganRumah", "#BelanjaBijak", "#HematHarian", "#RutinitasHalal", "#TipsRumahTangga"],
-        "time": ["#ManajemenWaktu", "#RutinitasHalal", "#KebiasaanBaik", "#RumahRapi", "#ParentingHarian"],
-        "home": ["#RumahRapi", "#BeresRumah", "#RutinitasHalal", "#TipsRumahTangga", "#DapurBersih"]
+        "kitchen": [
+          "#DapurBersih",
+          "#TipsDapur",
+          "#MenuRumahan",
+          "#RutinitasHalal",
+          "#RumahRapi"
+        ],
+        "kids": [
+          "#ParentingHarian",
+          "#RutinitasAnak",
+          "#KeluargaTenang",
+          "#RutinitasHalal",
+          "#RumahRapi"
+        ],
+        "finance": [
+          "#KeuanganRumah",
+          "#BelanjaBijak",
+          "#HematHarian",
+          "#RutinitasHalal",
+          "#TipsRumahTangga"
+        ],
+        "time": [
+          "#ManajemenWaktu",
+          "#RutinitasHalal",
+          "#KebiasaanBaik",
+          "#RumahRapi",
+          "#ParentingHarian"
+        ],
+        "home": [
+          "#RumahRapi",
+          "#BeresRumah",
+          "#RutinitasHalal",
+          "#TipsRumahTangga",
+          "#DapurBersih"
+        ]
       },
       "coreTag": "#RutinitasHalal"
     }
@@ -680,25 +758,52 @@
     {
       "text": "Anak rewel? Waktu hanya 15 menit?",
       "lines": [
-        { "text": "Anak rewel?", "accent": false },
-        { "text": "Waktu hanya", "accent": true },
-        { "text": "15 menit?", "accent": true }
+        {
+          "text": "Anak rewel?",
+          "accent": false
+        },
+        {
+          "text": "Waktu hanya",
+          "accent": true
+        },
+        {
+          "text": "15 menit?",
+          "accent": true
+        }
       ]
     },
     {
       "text": "Rumah berantakan? Mulai dari satu area saja.",
       "lines": [
-        { "text": "Rumah berantakan?", "accent": false },
-        { "text": "Mulai dari", "accent": true },
-        { "text": "satu area saja.", "accent": true }
+        {
+          "text": "Rumah berantakan?",
+          "accent": false
+        },
+        {
+          "text": "Mulai dari",
+          "accent": true
+        },
+        {
+          "text": "satu area saja.",
+          "accent": true
+        }
       ]
     },
     {
       "text": "Hari ini tidak harus sempurna.",
       "lines": [
-        { "text": "Hari ini", "accent": false },
-        { "text": "tidak harus", "accent": true },
-        { "text": "sempurna.", "accent": true }
+        {
+          "text": "Hari ini",
+          "accent": false
+        },
+        {
+          "text": "tidak harus",
+          "accent": true
+        },
+        {
+          "text": "sempurna.",
+          "accent": true
+        }
       ]
     }
   ],
@@ -717,7 +822,11 @@
       "formulaKey": "problem_solution",
       "hook": "Rumah berantakan tapi tenaga habis?",
       "mainMessage": "Bagi kerjaan jadi langkah kecil.",
-      "steps": ["Pilih 1 ruangan paling perlu rapi", "Pasang timer 20 menit saja", "Kerjakan satu sudut tanpa terburu"],
+      "steps": [
+        "Pilih 1 ruangan paling perlu rapi",
+        "Pasang timer 20 menit saja",
+        "Kerjakan satu sudut tanpa terburu"
+      ],
       "cta": "Mulai dari satu sudut."
     },
     "bank-14": {
@@ -726,7 +835,11 @@
       "formulaKey": "three_steps",
       "hook": "Cucian menumpuk sampai akhir pekan?",
       "mainMessage": "Pecah jadwal cuci lebih ringan.",
-      "steps": ["Tentukan 3 hari cuci tetap", "Pisahkan baju harian dan sprei", "Lipat segera begitu baju kering"],
+      "steps": [
+        "Tentukan 3 hari cuci tetap",
+        "Pisahkan baju harian dan sprei",
+        "Lipat segera begitu baju kering"
+      ],
       "cta": "Coba mulai pekan ini."
     },
     "bank-15": {
@@ -735,7 +848,11 @@
       "formulaKey": "tips_15",
       "hook": "Tamu datang dalam 15 menit?",
       "mainMessage": "Fokus area depan rumah dulu.",
-      "steps": ["Kumpulkan barang ke satu keranjang", "Lap cepat meja ruang tamu", "Siapkan minuman hangat paling praktis"],
+      "steps": [
+        "Kumpulkan barang ke satu keranjang",
+        "Lap cepat meja ruang tamu",
+        "Siapkan minuman hangat paling praktis"
+      ],
       "cta": "Simpan buat momen mendadak."
     },
     "bank-21": {
@@ -744,7 +861,11 @@
       "formulaKey": "small_habit",
       "hook": "Bangun pagi langsung lihat piring kotor?",
       "mainMessage": "Cukup reset dapur 10 menit.",
-      "steps": ["Cuci piring terakhir selesai makan", "Lap meja kompor dan wastafel", "Susun botol dan gelas kering"],
+      "steps": [
+        "Cuci piring terakhir selesai makan",
+        "Lap meja kompor dan wastafel",
+        "Susun botol dan gelas kering"
+      ],
       "cta": "Pagi terasa jauh lebih lega."
     },
     "bank-19": {
@@ -753,7 +874,11 @@
       "formulaKey": "problem_solution",
       "hook": "Pagi hari selalu terburu-buru?",
       "mainMessage": "Susun urutan pagi yang jelas.",
-      "steps": ["Siapkan seragam dan tas malamnya", "Buat 3 ceklis gambar untuk anak", "Beri jeda 10 menit sebelum berangkat"],
+      "steps": [
+        "Siapkan seragam dan tas malamnya",
+        "Buat 3 ceklis gambar untuk anak",
+        "Beri jeda 10 menit sebelum berangkat"
+      ],
       "cta": "Terapkan mulai besok pagi."
     },
     "bank-05": {
@@ -762,7 +887,11 @@
       "formulaKey": "small_habit",
       "hook": "Anak susah tidur malam ini?",
       "mainMessage": "Mulai ritme tenang sebelum tidur.",
-      "steps": ["Matikan layar 30 menit sebelumnya", "Redupkan lampu kamar pelan-pelan", "Bacakan cerita singkat suara lembut"],
+      "steps": [
+        "Matikan layar 30 menit sebelumnya",
+        "Redupkan lampu kamar pelan-pelan",
+        "Bacakan cerita singkat suara lembut"
+      ],
       "cta": "Coba malam ini ya."
     },
     "bank-08": {
@@ -771,7 +900,11 @@
       "formulaKey": "problem_solution",
       "hook": "Anak bosan dan minta gawai?",
       "mainMessage": "Siapkan sudut main sederhana.",
-      "steps": ["Keluarkan 1 kotak mainan saja", "Ajak main peran 15 menit", "Simpan kembali bersama usai main"],
+      "steps": [
+        "Keluarkan 1 kotak mainan saja",
+        "Ajak main peran 15 menit",
+        "Simpan kembali bersama usai main"
+      ],
       "cta": "Bagikan ke pasangan juga."
     },
     "bank-04": {
@@ -780,7 +913,11 @@
       "formulaKey": "three_steps",
       "hook": "Temani PR sering berakhir capek?",
       "mainMessage": "Pecah belajar jadi sesi singkat.",
-      "steps": ["Mulai dari soal paling mudah", "Beri jeda minum setiap 15 menit", "Puji usahanya bukan cuma nilai"],
+      "steps": [
+        "Mulai dari soal paling mudah",
+        "Beri jeda minum setiap 15 menit",
+        "Puji usahanya bukan cuma nilai"
+      ],
       "cta": "Simpan buat temani belajar."
     },
     "bank-16": {
@@ -789,7 +926,11 @@
       "formulaKey": "three_steps",
       "hook": "Besok anak ulangan di sekolah?",
       "mainMessage": "Latihan ringan lebih cepat masuk.",
-      "steps": ["Pilih 1 bab utama malam ini", "Buat 5 tanya jawab singkat", "Akhiri dengan tidur cukup awal"],
+      "steps": [
+        "Pilih 1 bab utama malam ini",
+        "Buat 5 tanya jawab singkat",
+        "Akhiri dengan tidur cukup awal"
+      ],
       "cta": "Coba sebelum waktu ujian."
     },
     "bank-01": {
@@ -798,7 +939,11 @@
       "formulaKey": "problem_solution",
       "hook": "Bingung masak apa minggu ini?",
       "mainMessage": "Mulai dari bahan di kulkas.",
-      "steps": ["Catat sisa bahan di kulkas", "Susun 5 menu rumahan sederhana", "Dahulukan sayur yang cepat layu"],
+      "steps": [
+        "Catat sisa bahan di kulkas",
+        "Susun 5 menu rumahan sederhana",
+        "Dahulukan sayur yang cepat layu"
+      ],
       "cta": "Simpan untuk belanja besok."
     },
     "bank-02": {
@@ -807,7 +952,11 @@
       "formulaKey": "tips_15",
       "hook": "Pagi ribet siapkan bekal anak?",
       "mainMessage": "Siapkan sebagian sejak malam.",
-      "steps": ["Pilih 1 karbo dan 1 lauk", "Potong bahan dan simpan kulkas", "Masak cepat 15 menit di pagi hari"],
+      "steps": [
+        "Pilih 1 karbo dan 1 lauk",
+        "Potong bahan dan simpan kulkas",
+        "Masak cepat 15 menit di pagi hari"
+      ],
       "cta": "Simpan biar pagi tenang."
     },
     "bank-10": {
@@ -816,7 +965,11 @@
       "formulaKey": "before_after",
       "hook": "Banyak sisa lauk di kulkas?",
       "mainMessage": "Ubah jadi menu baru hangat.",
-      "steps": ["Suwir atau potong kecil lauk sisa", "Tambahkan sayur segar dan telur", "Tumis cepat dengan bumbu rumahan"],
+      "steps": [
+        "Suwir atau potong kecil lauk sisa",
+        "Tambahkan sayur segar dan telur",
+        "Tumis cepat dengan bumbu rumahan"
+      ],
       "cta": "Simpan biar tidak mubazir."
     },
     "bank-17": {
@@ -825,7 +978,11 @@
       "formulaKey": "three_steps",
       "hook": "Hari kerja tidak sempat masak?",
       "mainMessage": "Siapkan bumbu dasar di akhir pekan.",
-      "steps": ["Buat 2 bumbu dasar favorit", "Cuci bersih sayur lalu tiriskan", "Simpan dalam kotak berlabel tanggal"],
+      "steps": [
+        "Buat 2 bumbu dasar favorit",
+        "Cuci bersih sayur lalu tiriskan",
+        "Simpan dalam kotak berlabel tanggal"
+      ],
       "cta": "Simpan untuk akhir pekan."
     },
     "bank-03": {
@@ -834,7 +991,11 @@
       "formulaKey": "daily_checklist",
       "hook": "Belanja mingguan sering kelewat batas?",
       "mainMessage": "Bawa daftar belanja sebelum pergi.",
-      "steps": ["Cek stok dapur sebelum belanja", "Tentukan batas anggaran minggu ini", "Coret barang yang belum mendesak"],
+      "steps": [
+        "Cek stok dapur sebelum belanja",
+        "Tentukan batas anggaran minggu ini",
+        "Coret barang yang belum mendesak"
+      ],
       "cta": "Coba sebelum ke pasar."
     },
     "bank-09": {
@@ -843,7 +1004,11 @@
       "formulaKey": "problem_solution",
       "hook": "Gaji habis tapi bingung kemana?",
       "mainMessage": "Pisahkan pos sejak awal bulan.",
-      "steps": ["Tulis pengeluaran wajib bulan ini", "Bagi ke 4 amplop mingguan", "Sisihkan tabungan di hari pertama"],
+      "steps": [
+        "Tulis pengeluaran wajib bulan ini",
+        "Bagi ke 4 amplop mingguan",
+        "Sisihkan tabungan di hari pertama"
+      ],
       "cta": "Coba di awal bulan."
     },
     "bank-22": {
@@ -852,7 +1017,11 @@
       "formulaKey": "problem_solution",
       "hook": "Jajan kecil diam-diam bikin boros?",
       "mainMessage": "Catat pengeluaran cepat tiap malam.",
-      "steps": ["Siapkan jatah uang harian terpisah", "Tunggu 1 hari sebelum beli impulsif", "Evaluasi catatan tiap hari Minggu"],
+      "steps": [
+        "Siapkan jatah uang harian terpisah",
+        "Tunggu 1 hari sebelum beli impulsif",
+        "Evaluasi catatan tiap hari Minggu"
+      ],
       "cta": "Simpan biar makin hemat."
     },
     "bank-18": {
@@ -861,7 +1030,11 @@
       "formulaKey": "three_steps",
       "hook": "Ingin beri hadiah keluarga tanpa boros?",
       "mainMessage": "Apresiasi tulus tak perlu kemewahan.",
-      "steps": ["Tentukan batas anggaran yang wajar", "Pilih benda bermanfaat sehari-hari", "Sertakan catatan doa dan terima kasih"],
+      "steps": [
+        "Tentukan batas anggaran yang wajar",
+        "Pilih benda bermanfaat sehari-hari",
+        "Sertakan catatan doa dan terima kasih"
+      ],
       "cta": "Simpan untuk momen apresiasi."
     },
     "bank-13": {
@@ -870,7 +1043,11 @@
       "formulaKey": "problem_solution",
       "hook": "Kerjaan rumah terasa menumpuk sendiri?",
       "mainMessage": "Sepakati pembagian tugas yang jelas.",
-      "steps": ["Tulis daftar pekerjaan rutin rumah", "Pilih tugas sesuai jam luang", "Evaluasi ringan tiap akhir pekan"],
+      "steps": [
+        "Tulis daftar pekerjaan rutin rumah",
+        "Pilih tugas sesuai jam luang",
+        "Evaluasi ringan tiap akhir pekan"
+      ],
       "cta": "Bagikan ke pasangan malam ini."
     },
     "bank-07": {
@@ -879,7 +1056,11 @@
       "formulaKey": "tips_15",
       "hook": "Grup kelas penuh ratusan pesan?",
       "mainMessage": "Cukup cek di jam khusus.",
-      "steps": ["Cek grup sekali di sore hari", "Catat tanggal tugas di kalender", "Tandai pesan penting pakai bintang"],
+      "steps": [
+        "Cek grup sekali di sore hari",
+        "Catat tanggal tugas di kalender",
+        "Tandai pesan penting pakai bintang"
+      ],
       "cta": "Simpan agar tak terlewat."
     },
     "bank-23": {
@@ -888,7 +1069,11 @@
       "formulaKey": "three_steps",
       "hook": "Pagi langsung hektik begitu melek?",
       "mainMessage": "Ambil 15 menit tenang duluan.",
-      "steps": ["Minum segelas air putih hangat", "Tulis 3 prioritas hari ini", "Buka jendela hirup udara pagi"],
+      "steps": [
+        "Minum segelas air putih hangat",
+        "Tulis 3 prioritas hari ini",
+        "Buka jendela hirup udara pagi"
+      ],
       "cta": "Rasakan bedanya besok pagi."
     },
     "bank-24": {
@@ -897,7 +1082,11 @@
       "formulaKey": "daily_checklist",
       "hook": "Merasa sibuk tapi belum selesai?",
       "mainMessage": "Fokus 3 hal utama saja.",
-      "steps": ["Pilih 3 tugas paling berdampak", "Kerjakan 1 tugas tanpa disambi", "Syukuri progres kecil hari ini"],
+      "steps": [
+        "Pilih 3 tugas paling berdampak",
+        "Kerjakan 1 tugas tanpa disambi",
+        "Syukuri progres kecil hari ini"
+      ],
       "cta": "Simpan buat pengingat harian."
     },
     "bank-25": {
@@ -906,7 +1095,11 @@
       "formulaKey": "problem_solution",
       "hook": "Badan lelah tapi kerjaan belum habis?",
       "mainMessage": "Ibu juga berhak ambil jeda.",
-      "steps": ["Letakkan ponsel selama 10 menit", "Duduk tenang sambil minum hangat", "Lanjutkan pelan setelah tenaga kembali"],
+      "steps": [
+        "Letakkan ponsel selama 10 menit",
+        "Duduk tenang sambil minum hangat",
+        "Lanjutkan pelan setelah tenaga kembali"
+      ],
       "cta": "Simpan buat hari yang berat."
     },
     "bank-26": {
@@ -915,7 +1108,11 @@
       "formulaKey": "before_after",
       "hook": "Emosi gampang naik saat rumah ramai?",
       "mainMessage": "Beri jeda 5 detik sebelum bicara.",
-      "steps": ["Tarik napas dalam tiga hitungan", "Turunkan nada suara lebih pelan", "Ucapkan arahan dengan kalimat pendek"],
+      "steps": [
+        "Tarik napas dalam tiga hitungan",
+        "Turunkan nada suara lebih pelan",
+        "Ucapkan arahan dengan kalimat pendek"
+      ],
       "cta": "Peluk diri sendiri hari ini."
     },
     "bank-27": {
@@ -924,7 +1121,11 @@
       "formulaKey": "small_habit",
       "hook": "Kapan terakhir punya waktu sendiri?",
       "mainMessage": "Cukup 15 menit setelah anak tidur.",
-      "steps": ["Matikan notifikasi grup sebentar", "Baca buku atau skincare santai", "Tidur lebih awal tanpa beban"],
+      "steps": [
+        "Matikan notifikasi grup sebentar",
+        "Baca buku atau skincare santai",
+        "Tidur lebih awal tanpa beban"
+      ],
       "cta": "Kamu pantas istirahat tenang."
     },
     "bank-11": {
@@ -933,7 +1134,11 @@
       "formulaKey": "tips_15",
       "hook": "Bingung susun pesan izin sekolah?",
       "mainMessage": "Gunakan format singkat dan sopan.",
-      "steps": ["Tulis salam dan nama anak", "Sebutkan alasan izin dengan jelas", "Akhiri ucapan terima kasih singkat"],
+      "steps": [
+        "Tulis salam dan nama anak",
+        "Sebutkan alasan izin dengan jelas",
+        "Akhiri ucapan terima kasih singkat"
+      ],
       "cta": "Simpan untuk saat mendesak."
     },
     "bank-12": {
@@ -942,7 +1147,11 @@
       "formulaKey": "daily_checklist",
       "hook": "Sering lupa barang saat mudik?",
       "mainMessage": "Pakai checklist sebelum kemas tas.",
-      "steps": ["Kelompokkan baju per anggota keluarga", "Pisahkan obat dan dokumen penting", "Centang ulang sebelum kunci pintu"],
+      "steps": [
+        "Kelompokkan baju per anggota keluarga",
+        "Pisahkan obat dan dokumen penting",
+        "Centang ulang sebelum kunci pintu"
+      ],
       "cta": "Simpan sebelum kemas tas."
     },
     "bank-20": {
@@ -951,7 +1160,11 @@
       "formulaKey": "three_steps",
       "hook": "Galeri ponsel penuh foto keluarga?",
       "mainMessage": "Sortir pelan per satu bulan.",
-      "steps": ["Hapus foto buram dan ganda", "Pilih 10 momen terbaik sebulan", "Simpan salinan di folder aman"],
+      "steps": [
+        "Hapus foto buram dan ganda",
+        "Pilih 10 momen terbaik sebulan",
+        "Simpan salinan di folder aman"
+      ],
       "cta": "Mulai dari bulan ini."
     },
     "bank-28": {
@@ -960,7 +1173,11 @@
       "formulaKey": "tips_15",
       "hook": "Sayur di kulkas cepat layu?",
       "mainMessage": "Kunci awet ada di wadah kering.",
-      "steps": ["Lap kering sayur sebelum disimpan", "Alasi kotak dengan tisu dapur", "Tutup rapat lalu beri tanggal"],
+      "steps": [
+        "Lap kering sayur sebelum disimpan",
+        "Alasi kotak dengan tisu dapur",
+        "Tutup rapat lalu beri tanggal"
+      ],
       "cta": "Simpan biar belanja lebih awet."
     }
   }

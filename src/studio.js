@@ -1671,6 +1671,28 @@
           setPreviewPlaceholderVisible(false);
         }
 
+        // First-run: tampilkan contoh siap pakai supaya panggung tidak kosong.
+        // Pengguna baru langsung melihat frame hook, bukan placeholder.
+        function hydrateFirstRunPreview() {
+          try {
+            if (hasCreatedPreviewVideo) return;
+            if (dailyThemeSelect && dailyThemeSelect.value) return;
+            var bank = typeof THEME_BANK !== 'undefined' && THEME_BANK && THEME_BANK.length ? THEME_BANK : null;
+            if (!bank) return;
+            var seed = bank[0];
+            var seedGrp = getThemeGroupLabel(seed.group);
+            currentThemeMetaState = { type: 'bankGroup', group: seed.group };
+            applyThemeToScenes(seed, seed.duration + ' \u00B7 ' + seedGrp, true);
+            syncDailyThemeSelectValue(seed.id);
+            markPreviewVideoReady();
+            initializePreviewIdleState();
+            setPosterState(true);
+            setActiveThemeBanner(currentThemeTitle, currentThemeDuration + ' \u00B7 ' + seedGrp);
+          } catch (_) {
+            // biarkan placeholder tampil kalau hidrasi gagal
+          }
+        }
+
         function cacheDomRefs() {
           stageViewport = document.getElementById('stageViewport');
           stageCanvas = document.getElementById('stageCanvas');
@@ -7205,7 +7227,17 @@
           updateStageScale();
         }
 
+        function setPosterState(on) {
+          try {
+            var canvasEl = document.getElementById('stageCanvas');
+            if (!canvasEl) return;
+            if (on) canvasEl.classList.add('is-poster');
+            else canvasEl.classList.remove('is-poster');
+          } catch (_) {}
+        }
+
         function replayAnimation() {
+          setPosterState(false);
           markPreviewVideoReady();
           elapsedMs = 0;
           isPlaying = true;
@@ -9908,6 +9940,10 @@
               }
 
               var frameIdx = 0;
+              var encodeStartTs = 0;
+              // Satu frame per task: panggung tetap responsif, progress bar benar-benar bergerak,
+              // dan tombol Batal bisa ditekan. Sebelumnya 3 frame per task membuat UI membeku
+              // puluhan detik di perangkat tanpa GPU.
               function encodeBatch() {
                 if (encoderFailed) return;
                 if (cancelVideoRequested) {
@@ -9917,12 +9953,14 @@
                   return;
                 }
 
+                if (!encodeStartTs) encodeStartTs = Date.now();
+
                 if (videoEncoder.encodeQueueSize > 8) {
                   setTimeout(encodeBatch, 14);
                   return;
                 }
 
-                var batchEnd = Math.min(totalFrames, frameIdx + 3);
+                var batchEnd = Math.min(totalFrames, frameIdx + 1);
                 try {
                   for (; frameIdx < batchEnd; frameIdx++) {
                     var timeMs = (frameIdx / fps) * 1000;
@@ -9939,7 +9977,17 @@
                 }
 
                 var pct = 15 + Math.round((frameIdx / totalFrames) * 80);
-                setVideoProgressUI(true, t('export.renderingMp4') || 'Merender video MP4 (1080\u00D71920)...', pct);
+                var doneRatio = totalFrames ? frameIdx / totalFrames : 1;
+                var baseLabel = t('export.renderingMp4') || 'Merender video MP4 (1080\u00D71920)...';
+                if (doneRatio > 0 && doneRatio < 1) {
+                  var elapsedMs = Date.now() - encodeStartTs;
+                  var etaSec = Math.max(1, Math.round((elapsedMs / doneRatio - elapsedMs) / 1000));
+                  var etaLabel = t('export.etaRemaining', { sec: etaSec });
+                  if (etaLabel && etaLabel.indexOf('export.') !== 0) {
+                    baseLabel = baseLabel + ' \u00B7 ' + etaLabel;
+                  }
+                }
+                setVideoProgressUI(true, baseLabel, pct);
 
                 if (frameIdx < totalFrames) {
                   setTimeout(encodeBatch, 0);
@@ -13140,6 +13188,7 @@
             bindPwaAndOfflineHandlers();
             applyLanguage(currentLang, { initial: true, silent: true });
             initializePreviewIdleState();
+            hydrateFirstRunPreview();
             updateStageScale();
             scheduleFrame(updateStageScale);
           } catch (_) {

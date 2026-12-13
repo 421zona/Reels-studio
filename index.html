@@ -4,16 +4,17 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://gc.zgo.at 'sha256-dl7HMAkvPI01q/Uw7eM2RcO0RVIeaKYTPG8SA4hK9Jo='; connect-src 'self' https://gc.zgo.at https://reelstudio.goatcounter.com; worker-src 'self' blob:; child-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://gc.zgo.at https://reelstudio.goatcounter.com; media-src 'self' data: blob:; font-src 'self' data:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'" />
-    <title>Motion Graphic 15 Menit Merapikan Rumah</title>
+    <title>Reel Studio — Reels Faceless Tanpa Musik (9:16)</title>
     <meta
       name="description"
-      content="Halaman web HTML, CSS, dan JavaScript murni untuk animasi motion graphic vertikal 1080x1920 bertema 3 langkah merapikan rumah saat anak rewel dalam 15 menit."
+      content="Studio reels motion graphic 9:16 tanpa wajah dan tanpa musik. Pilih tema, cek pratinjau, lalu unduh MP4 1080×1920 siap posting."
     />
-    <meta property="og:title" content="Motion Graphic 15 Menit Merapikan Rumah" />
+    <meta property="og:title" content="Reel Studio — Reels Faceless Tanpa Musik" />
     <meta
       property="og:description"
-      content="Animasi motion graphic vertikal 1080x1920 berdurasi 20 detik untuk Instagram Reels dan YouTube Shorts."
+      content="Buat reels 20 detik 1080×1920 tanpa wajah dan tanpa musik dalam tiga langkah: pilih tema, putar pratinjau, unduh MP4."
     />
+    <meta property="og:url" content="https://421zona.github.io/Reels-studio/" />
     <meta property="og:type" content="website" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="theme-color" content="#FAF6EE" />
@@ -3348,6 +3349,78 @@
         font-weight: 450;
         line-height: 1.42;
         color: var(--ink-muted);
+      }
+
+      .daily-trust-strip {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        margin: 2px 0 0;
+        padding: 0;
+        list-style: none;
+      }
+
+      .trust-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        padding: 4px 9px;
+        border-radius: 999px;
+        border: 1px solid var(--border-subtle);
+        background-color: var(--panel-bg);
+        color: var(--ink-muted);
+        font-size: 10.8px;
+        font-weight: 600;
+        letter-spacing: 0.01em;
+        line-height: 1.2;
+        white-space: nowrap;
+      }
+
+      .trust-pill::before {
+        content: "";
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background-color: var(--sage);
+        flex-shrink: 0;
+      }
+
+      .daily-quick-hint {
+        margin: 0;
+        font-size: 11.6px;
+        font-weight: 500;
+        line-height: 1.4;
+        color: var(--ink);
+        opacity: 0.78;
+      }
+
+      /* Poster state: saat pratinjau belum diputar, tampilkan frame hook utuh
+         supaya pengguna melihat isi video, bukan kanvas kosong. */
+      .stage-canvas.is-poster .scene-layer.is-active {
+        opacity: 1 !important;
+        transform: none !important;
+      }
+
+      .stage-canvas.is-poster .scene-layer.is-active .scene-headline,
+      .stage-canvas.is-poster .scene-layer.is-active .scene-icon-wrap,
+      .stage-canvas.is-poster .scene-layer.is-active .stage-hook-cluster,
+      .stage-canvas.is-poster .scene-layer.is-active .scene-step-dots,
+      .stage-canvas.is-poster .scene-layer.is-active .scene-step-index,
+      .stage-canvas.is-poster .scene-layer.is-active .hook-chat-bubble,
+      .stage-canvas.is-poster .scene-layer.is-active .hook-comment-box {
+        opacity: 1 !important;
+        transform: none !important;
+      }
+
+      .stage-canvas.is-poster .scene-layer.is-active .scene-headline-accent,
+      .stage-canvas.is-poster .scene-layer.is-active .scene-headline-warm {
+        background-size: 100% 100% !important;
+      }
+
+      /* Kicker terminal sedang mengetik di tengah animasi; saat poster tampil
+         setengah jadi dan terlihat seperti kotak kosong. Sembunyikan. */
+      .stage-canvas.is-poster .scene-layer.is-active .scene-terminal-kicker {
+        opacity: 0 !important;
       }
 
       .daily-theme-select {
@@ -6850,6 +6923,13 @@
                   </div>
                 </div>
                 <p class="daily-tagline" data-i18n="app.tagline">Buat Reels harian untuk ibu rumah tangga: rumah, anak, dapur, keuangan, dan rutinitas.</p>
+                <ul class="daily-trust-strip" data-i18n-aria="app.trustAria" aria-label="Ciri video yang dihasilkan">
+                  <li class="trust-pill" data-i18n="app.trustNoMusic">Tanpa musik</li>
+                  <li class="trust-pill" data-i18n="app.trustNoFace">Tanpa wajah</li>
+                  <li class="trust-pill" data-i18n="app.trustRatio">9:16 · 1080×1920</li>
+                  <li class="trust-pill" data-i18n="app.trustFormat">MP4</li>
+                </ul>
+                <p class="daily-quick-hint" data-i18n="app.quickHint">Pilih tema → cek pratinjau → Unduh MP4.</p>
               </div>
 
               <!-- Offline & PWA Install Banner (Hidden Unless Offline or Installable) -->
