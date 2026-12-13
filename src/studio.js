@@ -5011,14 +5011,15 @@
                 setStageToggleVisual(false);
               }
             }
+            // Hook lebih dulu: teks saja di ~1 detik pertama, mock-UI menyusul.
             if (hookChatBubble) {
-              setClassState(hookChatBubble, 'is-visible', localSceneMs >= 740);
+              setClassState(hookChatBubble, 'is-visible', localSceneMs >= 1100);
             }
             if (hookCommentBox) {
-              setClassState(hookCommentBox, 'is-visible', localSceneMs >= 1180);
-              if (hookCommentText && localSceneMs >= 1200) {
+              setClassState(hookCommentBox, 'is-visible', localSceneMs >= 1750);
+              if (hookCommentText && localSceneMs >= 1780) {
                 var cFull = prof.commentPlaceholder || 'Tulis 1 langkah cepat...';
-                var cChars = Math.min(cFull.length, Math.max(3, Math.floor((localSceneMs - 1200) / 42) + 3));
+                var cChars = Math.min(cFull.length, Math.max(3, Math.floor((localSceneMs - 1780) / 42) + 3));
                 hookCommentText.textContent = cFull.slice(0, cChars);
               }
             }
@@ -7278,6 +7279,7 @@
               replayAnimation();
               return;
             }
+            setPosterState(false);
             isPlaying = true;
             syncPlayButtonUI();
             startLoop();

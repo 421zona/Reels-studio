@@ -3403,13 +3403,19 @@
 
       .stage-canvas.is-poster .scene-layer.is-active .scene-headline,
       .stage-canvas.is-poster .scene-layer.is-active .scene-icon-wrap,
-      .stage-canvas.is-poster .scene-layer.is-active .stage-hook-cluster,
       .stage-canvas.is-poster .scene-layer.is-active .scene-step-dots,
-      .stage-canvas.is-poster .scene-layer.is-active .scene-step-index,
-      .stage-canvas.is-poster .scene-layer.is-active .hook-chat-bubble,
-      .stage-canvas.is-poster .scene-layer.is-active .hook-comment-box {
+      .stage-canvas.is-poster .scene-layer.is-active .scene-step-index {
         opacity: 1 !important;
         transform: none !important;
+      }
+
+      /* Frame pertama harus hook yang bersih: elemen mock-UI (chat bubble,
+         kolom komentar, kursor) baru muncul saat animasi berjalan. */
+      .stage-canvas.is-poster .scene-layer.is-active .stage-hook-cluster,
+      .stage-canvas.is-poster .scene-layer.is-active .hook-chat-bubble,
+      .stage-canvas.is-poster .scene-layer.is-active .hook-comment-box,
+      .stage-canvas.is-poster .scene-layer.is-active .hook-pointer-cursor {
+        opacity: 0 !important;
       }
 
       .stage-canvas.is-poster .scene-layer.is-active .scene-headline-accent,
