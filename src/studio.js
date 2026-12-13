@@ -8776,6 +8776,27 @@
         }
 
         function drawAnimatedSceneContentCanvas(ctx, scene, sceneIdx, localMs, theme, isExiting) {
+          // Jeda ritme: adegan CTA tampil di panel gelap, seperti contoh 1 dan 3
+          // yang membalik terang ke gelap sebelum penutup.
+          if (sceneIdx === 4) {
+            ctx.save();
+            ctx.fillStyle = theme.ink;
+            drawRoundedRect(ctx, 34, 34, 1012, 1852, 46);
+            ctx.fill();
+            ctx.restore();
+            theme = Object.assign({}, theme, {
+              ink: '#F8F3EA',
+              secondary: '#E7C9A3',
+              cardFill: 'rgba(255, 255, 255, 0.10)',
+              cardStroke: 'rgba(255, 255, 255, 0.22)',
+              stepIdle: 'rgba(255, 255, 255, 0.16)',
+              kwPrimaryColor: 'rgba(231, 201, 163, 0.30)',
+              kwSecondaryColor: 'rgba(231, 201, 163, 0.30)',
+              iconPrimary: '#F3E7D5',
+              iconSecondary: '#DCC6A6',
+              haloWarmBg: 'rgba(255, 255, 255, 0.08)'
+            });
+          }
           var isLeftAligned = theme.layoutAlign === 'left';
           var leftX = 140;
           var centerX = 540;
@@ -8792,6 +8813,7 @@
           var headlineWeight = scene.hook ? (theme.headlineFont === 'serif' ? '700' : '800') : (theme.id === 'playful-clean' || theme.id === 'modern' ? '800' : '700');
           var lineHeight = Math.round(headlineSize * (scene.hook ? 1.14 : theme.id === 'editorial' ? 1.18 : scene.closing ? 1.2 : 1.28));
           var accentHex = scene.accentClass === 'scene-headline-warm' ? theme.secondary : theme.primary;
+          if (sceneIdx === 4) accentHex = '#E7C9A3';
           var kwHighlightColor = scene.accentClass === 'scene-headline-warm' ? theme.kwSecondaryColor : theme.kwPrimaryColor;
 
           ctx.font = headlineWeight + ' ' + headlineSize + 'px ' + headlineFontStack;
@@ -9358,13 +9380,15 @@
               ctx.translate(stCx, stCy);
               ctx.rotate(stAngle);
               ctx.scale(stScale, stScale);
-              ctx.fillStyle = theme.haloWarmBg || 'rgba(180,111,85,0.14)';
-              ctx.strokeStyle = theme.secondary;
+              // Di adegan gelap, stempel jadi tombol solid supaya benar-benar
+              // terbaca sebagai ajakan, bukan cuma garis tipis.
+              ctx.fillStyle = '#F8F3EA';
+              ctx.strokeStyle = '#F8F3EA';
               ctx.lineWidth = 4;
               drawRoundedRect(ctx, -stW / 2, -stH / 2, stW, stH, 14);
               ctx.fill();
               ctx.stroke();
-              ctx.fillStyle = theme.secondary;
+              ctx.fillStyle = '#241C15';
               ctx.textAlign = 'center';
               ctx.textBaseline = 'middle';
               ctx.fillText(stampLabel, 0, 2);
