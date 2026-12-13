@@ -9005,15 +9005,26 @@
               var wText = lineWords[wi];
               var wW = ctx.measureText(wText).width;
               var isLit = !isExiting && runningWordIndex === litWordIdx && localMs >= 180;
+              // Kinetic typography: tiap kata naik sendiri dengan jeda 60 ms.
+              // Adegan hook tetap instan supaya frame 0 sudah terbaca.
+              var wordP = sceneIdx === 0 ? 1 : Math.min(1, Math.max(0, (localMs - 180 - runningWordIndex * 60) / 260));
+              var wordA = easeOutCubic(wordP);
+              if (wordA <= 0.01) {
+                wx += wW + spaceW;
+                runningWordIndex += 1;
+                continue;
+              }
+              var wordDy = (1 - easeOutCubic(wordP)) * 16;
+              ctx.save();
+              ctx.globalAlpha = ctx.globalAlpha * wordA;
               if (isLit) {
-                ctx.save();
                 ctx.fillStyle = theme.kwPrimaryColor || 'rgba(103, 122, 93, 0.22)';
-                drawRoundedRect(ctx, wx - 10, ly - headlineSize * 0.56, wW + 20, headlineSize * 1.12, 14);
+                drawRoundedRect(ctx, wx - 10, ly + wordDy - headlineSize * 0.56, wW + 20, headlineSize * 1.12, 14);
                 ctx.fill();
-                ctx.restore();
               }
               ctx.fillStyle = lineObj.color;
-              ctx.fillText(wText, wx, ly + (isLit ? -3 : 0));
+              ctx.fillText(wText, wx, ly + wordDy + (isLit ? -3 : 0));
+              ctx.restore();
               wx += wW + spaceW;
               runningWordIndex += 1;
             }
