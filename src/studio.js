@@ -9359,6 +9359,37 @@
             ctx.fillText(lockLabel, lX + 52, lY + lH / 2 + 1);
             ctx.restore();
           }
+
+          // Kursor mikro-interaksi di semua adegan lanjutan: masuk, mengambang
+          // pelan, lalu menekan widget. Adegan 1 sudah punya kursor sendiri.
+          if (sceneIdx >= 1 && sceneIdx <= 5) {
+            var sceneDurMs = Math.max(600, scene.endMs - scene.startMs);
+            var gcIn = Math.min(1, Math.max(0, (localMs - 520) / 280));
+            var gcOut = localMs > sceneDurMs - 360 ? Math.max(0, 1 - (localMs - (sceneDurMs - 360)) / 300) : 1;
+            var gcAlpha = easeOutCubic(gcIn) * gcOut;
+            if (gcAlpha > 0.01) {
+              var gcCycle = localMs % 1400;
+              var gcPress = gcCycle > 980 && gcCycle < 1110 ? 0.86 : 1;
+              var gcX = (isLeftAligned ? leftX + 214 : centerX + 146) + (1 - easeOutCubic(gcIn)) * 44;
+              var gcY = widgetTopY + 56 + Math.sin(localMs / 700) * 4;
+              ctx.save();
+              ctx.globalAlpha = ctx.globalAlpha * gcAlpha;
+              ctx.translate(gcX, gcY);
+              ctx.scale(gcPress, gcPress);
+              ctx.beginPath();
+              ctx.moveTo(0, 0);
+              ctx.lineTo(22, 14);
+              ctx.lineTo(11, 17);
+              ctx.lineTo(6, 28);
+              ctx.closePath();
+              ctx.fillStyle = theme.ink;
+              ctx.strokeStyle = theme.canvasBg;
+              ctx.lineWidth = 2;
+              ctx.fill();
+              ctx.stroke();
+              ctx.restore();
+            }
+          }
         }
 
         function drawVisualAnchorCanvas(ctx, sceneIdx, theme) {
