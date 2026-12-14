@@ -1763,52 +1763,9 @@
             stageLeakEl.setAttribute('aria-hidden', 'true');
             stageCanvas.appendChild(stageLeakEl);
 
-            // Debu: petak kecil berisi beberapa butiran dua nada (bayangan hangat
-            // + inti terang) lalu digeser perlahan lewat CSS. Dibuat di canvas
-            // supaya stylesheet tidak perlu memuat gambar; data URI diizinkan
-            // CSP (img-src 'self' data: blob:). Tiap butiran digambar 9 kali
-            // dengan offset ±240 px supaya petak bisa diulang tanpa jahitan.
-            var dustTileEl = document.createElement('canvas');
-            dustTileEl.width = 240;
-            dustTileEl.height = 240;
-            var dustCtxEl = dustTileEl.getContext('2d');
-            if (dustCtxEl) {
-              var dustSeed = 77031;
-              function dustRnd() {
-                dustSeed = (dustSeed * 1103515245 + 12345) & 0x7fffffff;
-                return dustSeed / 0x7fffffff;
-              }
-              function dustSpeck(cx, cy, radius, rgb, alpha) {
-                for (var ox = -1; ox <= 1; ox++) {
-                  for (var oy = -1; oy <= 1; oy++) {
-                    var px = cx + ox * 240;
-                    var py = cy + oy * 240;
-                    var grad = dustCtxEl.createRadialGradient(px, py, 0, px, py, radius);
-                    grad.addColorStop(0, 'rgba(' + rgb + ', ' + alpha.toFixed(3) + ')');
-                    grad.addColorStop(0.5, 'rgba(' + rgb + ', ' + (alpha * 0.42).toFixed(3) + ')');
-                    grad.addColorStop(1, 'rgba(' + rgb + ', 0)');
-                    dustCtxEl.fillStyle = grad;
-                    dustCtxEl.beginPath();
-                    dustCtxEl.arc(px, py, radius, 0, Math.PI * 2);
-                    dustCtxEl.fill();
-                  }
-                }
-              }
-              dustCtxEl.clearRect(0, 0, 240, 240);
-              for (var dpi = 0; dpi < 7; dpi++) {
-                var dpr = 2.5 + dustRnd() * 6;
-                var dpx = dustRnd() * 240;
-                var dpy = dustRnd() * 240;
-                var dpa = 0.30 + dustRnd() * 0.30;
-                dustSpeck(dpx, dpy, dpr * 2.4, '96, 76, 56', dpa * 0.34);
-                dustSpeck(dpx, dpy, dpr, '255, 246, 230', dpa);
-              }
-              var stageDustEl = document.createElement('div');
-              stageDustEl.className = 'stage-light stage-dust';
-              stageDustEl.setAttribute('aria-hidden', 'true');
-              stageDustEl.style.setProperty('--dust-image', 'url(' + dustTileEl.toDataURL('image/png') + ')');
-              stageCanvas.appendChild(stageDustEl);
-            }
+            // Debu dibuang: titik-titik terang membuat latar terasa rame dan
+            // melawan kesan bersih. Kalau nanti dihidupkan lagi, buat lewat
+            // lapisan yang tidak menambah titik di bidang kosong.
 
             // Nafas eksposur paling atas: lapisan gelap tipis yang opacity-nya
             // berayun ~1%, meniru fluktuasi cahaya pada film.
@@ -9891,6 +9848,28 @@
               var stH = 68;
               var stCx = isLeftAligned ? leftX + stW / 2 : centerX;
               var stCy = widgetTopY + 46;
+              // Cahaya hangat yang menempel pada stempel saat mendarat: elips
+              // lembut 0,7 dtk, bukan partikel di latar. Pasangan dari
+              // @keyframes stampBloom di pratinjau.
+              var bloomMs = localMs - 520;
+              if (fxFlags.stampBloom !== false && bloomMs >= 0 && bloomMs < 700) {
+                if (typeof window !== 'undefined') window.__stampBloomHits = (window.__stampBloomHits || 0) + 1;
+                var bloomP = bloomMs / 700;
+                var bloomAlpha = Math.sin(Math.PI * Math.min(1, bloomP * 1.12)) * 0.30;
+                var bloomR = stW * (0.62 + bloomP * 0.48);
+                var bloomGrad = ctx.createRadialGradient(0, 0, 0, 0, 0, bloomR);
+                bloomGrad.addColorStop(0, 'rgba(255, 198, 138, ' + bloomAlpha.toFixed(3) + ')');
+                bloomGrad.addColorStop(0.52, 'rgba(255, 206, 152, ' + (bloomAlpha * 0.34).toFixed(3) + ')');
+                bloomGrad.addColorStop(1, 'rgba(255, 214, 168, 0)');
+                ctx.save();
+                ctx.translate(stCx, stCy);
+                ctx.scale(1, 0.62);
+                ctx.fillStyle = bloomGrad;
+                ctx.beginPath();
+                ctx.arc(0, 0, bloomR, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+              }
               ctx.translate(stCx, stCy);
               ctx.rotate(stAngle);
               ctx.scale(stScale, stScale);
@@ -10035,63 +10014,6 @@
           g.putImageData(img, 0, 0);
           grainTileCanvas = c;
           return c;
-        }
-
-        // Bokeh debu: tiap butiran dua nada — inti terang (blend screen) supaya
-        // terbaca di bidang gelap, plus bayangan hangat tipis (source-over)
-        // supaya tetap terlihat di bidang terang seperti adegan hook. Tanpa
-        // bayangan, debu putih di atas latar krem sama sekali tidak terbaca
-        // (terukur: rata-rata diff 0,004 level — praktis nol).
-        // Sprite gradien dibuat sekali, bukan per frame: createRadialGradient
-        // 44 kali tiap frame membuat ekspor lambat tanpa manfaat visual.
-        var dustParticlesCache = null;
-        var dustSpriteGlow = null;
-        var dustSpriteShadow = null;
-
-        function getDustSprite(kind) {
-          var size = 128;
-          var c = document.createElement('canvas');
-          c.width = size;
-          c.height = size;
-          var g = c.getContext('2d');
-          if (!g) return c;
-          var rgb = kind === 'shadow' ? '96, 76, 56' : '255, 246, 230';
-          var grad = g.createRadialGradient(size / 2, size / 2, 0, size / 2, size / 2, size / 2);
-          grad.addColorStop(0, 'rgba(' + rgb + ', 1)');
-          grad.addColorStop(0.42, 'rgba(' + rgb + ', 0.46)');
-          grad.addColorStop(0.72, 'rgba(' + rgb + ', 0.13)');
-          grad.addColorStop(1, 'rgba(' + rgb + ', 0)');
-          g.fillStyle = grad;
-          g.beginPath();
-          g.arc(size / 2, size / 2, size / 2, 0, Math.PI * 2);
-          g.fill();
-          return c;
-        }
-
-        function getDustParticles() {
-          if (dustParticlesCache) return dustParticlesCache;
-          var out = [];
-          var seedD = 77031;
-          function rnd() {
-            seedD = (seedD * 1103515245 + 12345) & 0x7fffffff;
-            return seedD / 0x7fffffff;
-          }
-          for (var i = 0; i < 44; i++) {
-            var big = rnd() > 0.70;
-            out.push({
-              x0: rnd() * 1080,
-              y0: rnd() * 2100,
-              r: big ? 16 + rnd() * 22 : 6 + rnd() * 9,
-              alpha: big ? 0.150 + rnd() * 0.080 : 0.230 + rnd() * 0.100,
-              shadow: big ? 0.045 + rnd() * 0.030 : 0.075 + rnd() * 0.040,
-              speed: 0.010 + rnd() * 0.020,
-              sway: 6 + rnd() * 18,
-              period: 2600 + rnd() * 3200,
-              phase: rnd() * 6.283
-            });
-          }
-          dustParticlesCache = out;
-          return out;
         }
 
         function renderVideoFrameAtTime(ctx, timeMs, backdropCanvas, theme) {
@@ -10361,41 +10283,6 @@
             ctx.fillStyle = grainPatternCache;
             ctx.translate(-grainOffX, -grainOffY);
             ctx.fillRect(0, 0, 1080, 1920);
-            ctx.restore();
-          }
-
-          // Bokeh debu: butiran melayang naik pelan, dengan kedipan lembut.
-          // Dua lintasan: bayangan hangat tipis (source-over) lalu inti terang
-          // (screen). Urutan ini penting — bayangan digambar lebih dulu supaya
-          // inti terang tetap jadi titik paling terang di tiap butiran.
-          if (typeof window !== 'undefined') window.__dustHits = (window.__dustHits || 0) + 1;
-          var dustList = fxFlags.dust === false ? [] : getDustParticles();
-          if (dustList.length) {
-            if (!dustSpriteGlow) dustSpriteGlow = getDustSprite('glow');
-            if (!dustSpriteShadow) dustSpriteShadow = getDustSprite('shadow');
-            var dustPos = [];
-            for (var dustI = 0; dustI < dustList.length; dustI++) {
-              var dp = dustList[dustI];
-              var dustY = ((dp.y0 - safeMs * dp.speed) % 2100 + 2100) % 2100 - 60;
-              var dustX = dp.x0 + Math.sin(safeMs / dp.period + dp.phase) * dp.sway;
-              var dustFade = 0.55 + 0.45 * Math.sin(safeMs / 1400 + dp.phase);
-              dustPos.push([dustX, dustY, dp.r, dustFade, dp.alpha, dp.shadow]);
-            }
-            ctx.save();
-            ctx.globalCompositeOperation = 'source-over';
-            for (var dsI = 0; dsI < dustPos.length; dsI++) {
-              var dsP = dustPos[dsI];
-              var dsD = dsP[2] * 3.1;
-              ctx.globalAlpha = dsP[5] * dsP[3];
-              ctx.drawImage(dustSpriteShadow, dsP[0] - dsD / 2, dsP[1] - dsD / 2, dsD, dsD);
-            }
-            ctx.globalCompositeOperation = 'screen';
-            for (var dgI = 0; dgI < dustPos.length; dgI++) {
-              var dgP = dustPos[dgI];
-              var dgD = dgP[2] * 2;
-              ctx.globalAlpha = dgP[4] * dgP[3];
-              ctx.drawImage(dustSpriteGlow, dgP[0] - dgD / 2, dgP[1] - dgD / 2, dgD, dgD);
-            }
             ctx.restore();
           }
 

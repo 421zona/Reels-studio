@@ -1327,23 +1327,9 @@
 
       .stage-leak.is-on { opacity: 0.34; }
 
-      .stage-dust {
-        background-image: var(--dust-image, none);
-        background-repeat: repeat;
-        background-size: 240px 240px;
-        /* normal, bukan screen: tiap butiran punya bayangan hangat tipis di
-           samping inti terang, jadi harus bisa menggelapkan latar terang juga. */
-        mix-blend-mode: normal;
-        opacity: 0.55;
-        animation: stageDustDrift 26s linear infinite;
-        will-change: background-position;
-      }
-
-      @keyframes stageDustDrift {
-        from { background-position: 0 0; }
-        to { background-position: -18px -240px; }
-      }
-
+      /* Debu bokeh dibuang: titik terang di bidang kosong membuat latar ramai.
+         Efek pengganti memakai cahaya yang menempel pada elemen, bukan partikel
+         di latar (lihat .tilted-stamp.is-slammed). */
       /* Ganti adegan terasa seperti kamera menyetel ulang, bukan potongan
          digital: dorongan 1,7% yang mereda dalam setengah detik. */
       .stage-settle {
@@ -1378,11 +1364,11 @@
       }
 
       @media (prefers-reduced-motion: reduce) {
-        .stage-dust { animation: none; opacity: 0.3; }
         .stage-grain { animation: none; }
         .stage-shake.is-on { animation: none; }
         .stage-settle.is-settle { animation: none; }
         .stage-exposure { animation: none; opacity: 0.008; }
+        .tilted-stamp.is-slammed { animation: none; }
       }
 
       .stage-vignette {
@@ -2665,6 +2651,15 @@
       .tilted-stamp.is-slammed {
         opacity: 1;
         transform: rotate(-7deg) scale(1);
+        /* Cahaya hangat menempel pada stempel saat mendarat, lalu padam.
+           Tidak ada partikel di latar, jadi bidang tetap bersih. */
+        animation: stampBloom 700ms ease-out;
+      }
+
+      @keyframes stampBloom {
+        0% { box-shadow: 0 0 0 0 rgba(255, 198, 138, 0); }
+        16% { box-shadow: 0 0 44px 12px rgba(255, 198, 138, 0.34); }
+        100% { box-shadow: 0 0 0 0 rgba(255, 198, 138, 0); }
       }
 
       /* Scene 6: Camera Shutter Lock Frame Badge */
