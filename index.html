@@ -1265,6 +1265,54 @@
         -webkit-user-select: none;
       }
 
+      /* Kamera & pencahayaan: dorongan pelan + vignette + sapuan cahaya.
+         Semua sengaja tipis supaya tetap elegan, bukan efek yang berteriak. */
+      .stage-camera {
+        position: absolute;
+        inset: 0;
+        transform-origin: 52% 47%;
+        animation: stageCameraDrift 26s ease-in-out infinite alternate;
+        will-change: transform;
+      }
+
+      @keyframes stageCameraDrift {
+        from { transform: scale(1) translate3d(0, 0, 0); }
+        to { transform: scale(1.028) translate3d(-7px, -9px, 0); }
+      }
+
+      .stage-light {
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        z-index: 6;
+      }
+
+      .stage-vignette {
+        background: radial-gradient(118% 92% at 50% 44%, rgba(255, 255, 255, 0) 56%, rgba(58, 44, 30, 0.22) 100%);
+        mix-blend-mode: multiply;
+      }
+
+      .stage-sweep {
+        background: linear-gradient(112deg, rgba(255, 247, 232, 0) 36%, rgba(255, 247, 232, 0.5) 50%, rgba(255, 247, 232, 0) 64%);
+        background-size: 220% 220%;
+        mix-blend-mode: screen;
+        opacity: 0.08;
+        animation: stageLightSweep 11s ease-in-out infinite;
+      }
+
+      @keyframes stageLightSweep {
+        0% { background-position: -60% 0; }
+        55% { background-position: 140% 0; }
+        100% { background-position: -60% 0; }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .stage-camera,
+        .stage-sweep {
+          animation: none !important;
+        }
+      }
+
       .stage-canvas:not(.is-scale-ready) {
         opacity: 0;
       }

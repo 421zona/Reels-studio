@@ -1700,6 +1700,25 @@
         function cacheDomRefs() {
           stageViewport = document.getElementById('stageViewport');
           stageCanvas = document.getElementById('stageCanvas');
+          // Bungkus isi panggung dengan lapisan kamera supaya pratinjau ikut
+          // bergerak halus seperti hasil ekspor, lalu tambahkan lapisan cahaya.
+          if (stageCanvas && !document.getElementById('stageCamera')) {
+            var stageCameraEl = document.createElement('div');
+            stageCameraEl.id = 'stageCamera';
+            stageCameraEl.className = 'stage-camera';
+            while (stageCanvas.firstChild) {
+              stageCameraEl.appendChild(stageCanvas.firstChild);
+            }
+            stageCanvas.appendChild(stageCameraEl);
+            var stageVignetteEl = document.createElement('div');
+            stageVignetteEl.className = 'stage-light stage-vignette';
+            stageVignetteEl.setAttribute('aria-hidden', 'true');
+            stageCanvas.appendChild(stageVignetteEl);
+            var stageSweepEl = document.createElement('div');
+            stageSweepEl.className = 'stage-light stage-sweep';
+            stageSweepEl.setAttribute('aria-hidden', 'true');
+            stageCanvas.appendChild(stageSweepEl);
+          }
           stagePlaceholder = document.getElementById('stagePlaceholder');
           stageProgressFill = document.getElementById('stageProgressFill');
           stageLoadingOverlay = document.getElementById('stageLoadingOverlay');
@@ -9836,6 +9855,19 @@
         function renderVideoFrameAtTime(ctx, timeMs, backdropCanvas, theme) {
           var safeMs = Math.max(0, Math.min(TOTAL_DURATION_MS, timeMs));
           ctx.clearRect(0, 0, 1080, 1920);
+
+          // Kamera: dorongan pelan (1,018 + 1%) dan drift beberapa piksel.
+          // Ditipiskan supaya teks tetap tajam; ini yang membuat frame terasa
+          // direkam, bukan disusun.
+          var camZoom = 1.018 + 0.010 * Math.sin(safeMs / 5200);
+          var camDx = 7 * Math.sin(safeMs / 6100);
+          var camDy = 6 * Math.cos(safeMs / 7000);
+          ctx.save();
+          ctx.translate(540, 960);
+          ctx.scale(camZoom, camZoom);
+          ctx.translate(-540, -960);
+          ctx.translate(camDx, camDy);
+
           if (backdropCanvas) {
             // Parallax halus: latar bergerak beberapa piksel, cukup untuk
             // membuat frame terasa hidup tanpa mengganggu keterbacaan teks.
@@ -9993,6 +10025,32 @@
             ctx.fill();
             ctx.restore();
           }
+
+          ctx.restore(); // tutup transformasi kamera
+
+          // Pencahayaan: vignette lembut menghangatkan tepi, lalu sapuan cahaya
+          // diagonal yang bergerak pelan melintasi frame.
+          var vigGrad = ctx.createRadialGradient(540, 820, 420, 540, 960, 1220);
+          vigGrad.addColorStop(0, 'rgba(255, 255, 255, 1)');
+          vigGrad.addColorStop(0.68, 'rgba(255, 255, 255, 0.99)');
+          vigGrad.addColorStop(1, 'rgba(238, 228, 212, 0.93)');
+          ctx.save();
+          ctx.globalCompositeOperation = 'multiply';
+          ctx.fillStyle = vigGrad;
+          ctx.fillRect(0, 0, 1080, 1920);
+          ctx.restore();
+
+          var sweepX = ((safeMs / 9000) % 1) * 1900 - 520;
+          var sweepGrad = ctx.createLinearGradient(sweepX, 0, sweepX + 540, 1920);
+          sweepGrad.addColorStop(0, 'rgba(255, 247, 232, 0)');
+          sweepGrad.addColorStop(0.5, 'rgba(255, 247, 232, 0.5)');
+          sweepGrad.addColorStop(1, 'rgba(255, 247, 232, 0)');
+          ctx.save();
+          ctx.globalCompositeOperation = 'screen';
+          ctx.globalAlpha = 0.075;
+          ctx.fillStyle = sweepGrad;
+          ctx.fillRect(0, 0, 1080, 1920);
+          ctx.restore();
         }
 
         // ISO/IEC 14496-3 AudioSpecificConfig helpers — guarantees valid stereo AAC-LC (2 channels, 48000/44100 Hz)
