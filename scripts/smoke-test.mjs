@@ -2,12 +2,12 @@
 // Complements scripts/verify-build.mjs, which only checks static artifacts.
 import {spawn, spawnSync} from 'node:child_process';
 import fs from 'node:fs';
+import http from 'node:http';
 import os from 'node:os';
 import path from 'node:path';
 
 const root = path.resolve(import.meta.dirname, '..');
-const port = '4173';
-const url = `http://127.0.0.1:${port}/`;
+const dist = path.join(root, 'dist');
 const candidates = [
   process.env.CHROME_BIN,
   'google-chrome',
@@ -25,23 +25,62 @@ if (!chrome) {
   process.exit(1);
 }
 
-const viteBin = path.join(root, 'node_modules/vite/bin/vite.js');
-if (!fs.existsSync(viteBin)) {
-  console.error('smoke-test: vite tidak terpasang. Jalankan npm ci terlebih dahulu.');
-  process.exit(1);
-}
+// Server statis kecil, bukan `vite preview`: vite 8 mengunci per-proyek
+// ("Found another Vite preview process"), gampang bentrok dengan sesi lain, dan
+// kalau port dipakai dia diam-diam pindah — hasilnya "judul tidak render" palsu.
+// Yang diuji di sini hanya dist/ hasil build, jadi server statis cukup.
+const MIME = {
+  '.html': 'text/html; charset=utf-8',
+  '.js': 'text/javascript; charset=utf-8',
+  '.mjs': 'text/javascript; charset=utf-8',
+  '.css': 'text/css; charset=utf-8',
+  '.json': 'application/json; charset=utf-8',
+  '.webmanifest': 'application/manifest+json; charset=utf-8',
+  '.svg': 'image/svg+xml',
+  '.png': 'image/png',
+  '.jpg': 'image/jpeg',
+  '.webp': 'image/webp',
+  '.ico': 'image/x-icon',
+  '.mp4': 'video/mp4',
+  '.woff2': 'font/woff2',
+  '.txt': 'text/plain; charset=utf-8',
+};
 
-// Spawn vite directly (not through `npm run`, which leaves a sh -c child behind).
-const preview = spawn(process.execPath, [viteBin, 'preview', '--port', port, '--host', '127.0.0.1'], {
-  cwd: root,
-  stdio: 'ignore',
+const preview = http.createServer((req, res) => {
+  let pathname = '/';
+  try {
+    pathname = decodeURIComponent((req.url || '/').split('?')[0]);
+  } catch {
+    res.writeHead(400).end('bad request');
+    return;
+  }
+  if (pathname.endsWith('/')) pathname += 'index.html';
+  const target = path.join(dist, pathname);
+  // Cegah path traversal: hasil join harus tetap di dalam dist/.
+  if (!target.startsWith(dist + path.sep)) {
+    res.writeHead(403).end('forbidden');
+    return;
+  }
+  fs.readFile(target, (error, body) => {
+    if (error) {
+      res.writeHead(404, {'Content-Type': 'text/plain; charset=utf-8'}).end('not found');
+      return;
+    }
+    res.writeHead(200, {'Content-Type': MIME[path.extname(target).toLowerCase()] || 'application/octet-stream'});
+    res.end(body);
+  });
 });
-preview.unref();
+
+await new Promise((resolve, reject) => {
+  preview.once('error', reject);
+  preview.listen(0, '127.0.0.1', resolve);
+});
+const port = String(preview.address().port);
+const url = `http://127.0.0.1:${port}/`;
 let finished = false;
 function cleanup() {
-  if (!finished && preview.exitCode === null && preview.signalCode === null) {
-    preview.kill('SIGKILL');
-    preview.unref();
+  if (!finished && preview.listening) {
+    preview.close();
   }
 }
 process.on('exit', cleanup);
@@ -70,6 +109,8 @@ function runChrome(profileDir) {
       '--disable-gpu',
       '--disable-dev-shm-usage',
       `--user-data-dir=${profileDir}`,
+      // 12 dtk cukup untuk boot penuh; 30 dtk justru membuat Chrome tidak
+      // pernah selesai karena halaman menjadwalkan animasi tanpa henti.
       '--virtual-time-budget=12000',
       '--dump-dom',
       url,
