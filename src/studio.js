@@ -1706,18 +1706,103 @@
             var stageCameraEl = document.createElement('div');
             stageCameraEl.id = 'stageCamera';
             stageCameraEl.className = 'stage-camera';
+            // Lapisan shake terpisah supaya hentakan tidak mengulang animasi drift.
+            var stageShakeEl = document.createElement('div');
+            stageShakeEl.id = 'stageShake';
+            stageShakeEl.className = 'stage-shake';
             while (stageCanvas.firstChild) {
-              stageCameraEl.appendChild(stageCanvas.firstChild);
+              stageShakeEl.appendChild(stageCanvas.firstChild);
             }
+            stageCameraEl.appendChild(stageShakeEl);
             stageCanvas.appendChild(stageCameraEl);
+
             var stageVignetteEl = document.createElement('div');
             stageVignetteEl.className = 'stage-light stage-vignette';
             stageVignetteEl.setAttribute('aria-hidden', 'true');
             stageCanvas.appendChild(stageVignetteEl);
+
             var stageSweepEl = document.createElement('div');
             stageSweepEl.className = 'stage-light stage-sweep';
             stageSweepEl.setAttribute('aria-hidden', 'true');
             stageCanvas.appendChild(stageSweepEl);
+
+            // Grain dari canvas kecil, dijadikan latar elemen lewat data URI
+            // (diizinkan CSP: img-src 'self' data: blob:). Sumbernya tetap
+            // canvas, jadi tidak ada aset biner baru di repo.
+            var grainTileEl = document.createElement('canvas');
+            grainTileEl.width = 96;
+            grainTileEl.height = 96;
+            var grainCtxEl = grainTileEl.getContext('2d');
+            if (grainCtxEl) {
+              var grainImg = grainCtxEl.createImageData(96, 96);
+              var grainSeed = 20261213;
+              for (var gi = 0; gi < grainImg.data.length; gi += 4) {
+                grainSeed = (grainSeed * 1103515245 + 12345) & 0x7fffffff;
+                var gv = 128 + ((grainSeed / 0x7fffffff) * 2 - 1) * 44;
+                grainImg.data[gi] = gv;
+                grainImg.data[gi + 1] = gv;
+                grainImg.data[gi + 2] = gv;
+                grainImg.data[gi + 3] = 255;
+              }
+              grainCtxEl.putImageData(grainImg, 0, 0);
+              var stageGrainEl = document.createElement('div');
+              stageGrainEl.className = 'stage-light stage-grain';
+              stageGrainEl.setAttribute('aria-hidden', 'true');
+              stageGrainEl.style.setProperty('--grain-image', 'url(' + grainTileEl.toDataURL('image/png') + ')');
+              stageCanvas.appendChild(stageGrainEl);
+            }
+
+            var stageLeakEl = document.createElement('div');
+            stageLeakEl.className = 'stage-light stage-leak';
+            stageLeakEl.setAttribute('aria-hidden', 'true');
+            stageCanvas.appendChild(stageLeakEl);
+
+            // Debu: petak kecil berisi beberapa butiran dua nada (bayangan hangat
+            // + inti terang) lalu digeser perlahan lewat CSS. Dibuat di canvas
+            // supaya stylesheet tidak perlu memuat gambar; data URI diizinkan
+            // CSP (img-src 'self' data: blob:). Tiap butiran digambar 9 kali
+            // dengan offset ±240 px supaya petak bisa diulang tanpa jahitan.
+            var dustTileEl = document.createElement('canvas');
+            dustTileEl.width = 240;
+            dustTileEl.height = 240;
+            var dustCtxEl = dustTileEl.getContext('2d');
+            if (dustCtxEl) {
+              var dustSeed = 77031;
+              function dustRnd() {
+                dustSeed = (dustSeed * 1103515245 + 12345) & 0x7fffffff;
+                return dustSeed / 0x7fffffff;
+              }
+              function dustSpeck(cx, cy, radius, rgb, alpha) {
+                for (var ox = -1; ox <= 1; ox++) {
+                  for (var oy = -1; oy <= 1; oy++) {
+                    var px = cx + ox * 240;
+                    var py = cy + oy * 240;
+                    var grad = dustCtxEl.createRadialGradient(px, py, 0, px, py, radius);
+                    grad.addColorStop(0, 'rgba(' + rgb + ', ' + alpha.toFixed(3) + ')');
+                    grad.addColorStop(0.5, 'rgba(' + rgb + ', ' + (alpha * 0.42).toFixed(3) + ')');
+                    grad.addColorStop(1, 'rgba(' + rgb + ', 0)');
+                    dustCtxEl.fillStyle = grad;
+                    dustCtxEl.beginPath();
+                    dustCtxEl.arc(px, py, radius, 0, Math.PI * 2);
+                    dustCtxEl.fill();
+                  }
+                }
+              }
+              dustCtxEl.clearRect(0, 0, 240, 240);
+              for (var dpi = 0; dpi < 7; dpi++) {
+                var dpr = 2.5 + dustRnd() * 6;
+                var dpx = dustRnd() * 240;
+                var dpy = dustRnd() * 240;
+                var dpa = 0.30 + dustRnd() * 0.30;
+                dustSpeck(dpx, dpy, dpr * 2.4, '96, 76, 56', dpa * 0.34);
+                dustSpeck(dpx, dpy, dpr, '255, 246, 230', dpa);
+              }
+              var stageDustEl = document.createElement('div');
+              stageDustEl.className = 'stage-light stage-dust';
+              stageDustEl.setAttribute('aria-hidden', 'true');
+              stageDustEl.style.setProperty('--dust-image', 'url(' + dustTileEl.toDataURL('image/png') + ')');
+              stageCanvas.appendChild(stageDustEl);
+            }
           }
           stagePlaceholder = document.getElementById('stagePlaceholder');
           stageProgressFill = document.getElementById('stageProgressFill');
@@ -7375,6 +7460,35 @@
           cacheHeadlineWords(index);
         }
 
+        // Aksen sinematik saat adegan berganti: light leak 420 ms, dan hentakan
+        // kamera kecil hanya ketika stempel CTA (adegan indeks 4) mendarat.
+        function pulseCinematicFX(index) {
+          if (!isPlaying) return;
+          // Reduced motion: aksen dekoratif (leak + hentakan) dimatikan total.
+          if (typeof window !== 'undefined' && window.matchMedia
+              && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+          var leakEl = document.querySelector('.stage-leak');
+          if (leakEl) {
+            leakEl.classList.remove('is-on');
+            void leakEl.offsetWidth;
+            leakEl.classList.add('is-on');
+            setTimeout(function () {
+              leakEl.classList.remove('is-on');
+            }, 420);
+          }
+          if (index === 4) {
+            var shakeEl = document.getElementById('stageShake');
+            if (shakeEl) {
+              shakeEl.classList.remove('is-on');
+              void shakeEl.offsetWidth;
+              shakeEl.classList.add('is-on');
+              setTimeout(function () {
+                shakeEl.classList.remove('is-on');
+              }, 320);
+            }
+          }
+        }
+
         function triggerSceneChange(newIndex, forceRestart) {
           if (newIndex === activeIndex && !forceRestart) return;
 
@@ -7382,6 +7496,7 @@
           activeIndex = newIndex;
           cancelSceneTransitionTimers();
           clearAllHeadlineHighlights();
+          if (!forceRestart) pulseCinematicFX(newIndex);
           lastCounterShown = -1;
 
           sceneRows.forEach(function (row, idx) {
@@ -9852,8 +9967,115 @@
           ctx.restore();
         }
 
+        // Grain film: tile noise abu-abu yang digambar ulang tiap frame dengan
+        // offset berbeda. Deterministik (LCG tetap) supaya hasil ekspor konsisten.
+        var grainTileCanvas = null;
+        var grainPatternCache = null;
+        var vignetteCanvasCache = null;
+
+        // Vignette dibuat sekali di kanvas kecil lalu diregangkan. Jauh lebih
+        // murah daripada membuat radial gradient + blend multiply tiap frame.
+        function getVignetteCanvas() {
+          if (vignetteCanvasCache) return vignetteCanvasCache;
+          var w = 270, h = 480;
+          var c = document.createElement('canvas');
+          c.width = w;
+          c.height = h;
+          var g = c.getContext('2d');
+          var grad = g.createRadialGradient(w * 0.5, h * 0.427, h * 0.219, w * 0.5, h * 0.5, h * 0.635);
+          grad.addColorStop(0, 'rgba(255, 255, 255, 1)');
+          grad.addColorStop(0.68, 'rgba(255, 255, 255, 0.99)');
+          grad.addColorStop(1, 'rgba(238, 228, 212, 0.93)');
+          g.fillStyle = grad;
+          g.fillRect(0, 0, w, h);
+          vignetteCanvasCache = c;
+          return c;
+        }
+
+        function getGrainTileCanvas() {
+          if (grainTileCanvas) return grainTileCanvas;
+          var size = 256;
+          var c = document.createElement('canvas');
+          c.width = size;
+          c.height = size;
+          var g = c.getContext('2d');
+          var img = g.createImageData(size, size);
+          var seedVal = 20261213;
+          for (var i = 0; i < img.data.length; i += 4) {
+            seedVal = (seedVal * 1103515245 + 12345) & 0x7fffffff;
+            var v = 128 + ((seedVal / 0x7fffffff) * 2 - 1) * 52;
+            img.data[i] = v;
+            img.data[i + 1] = v;
+            img.data[i + 2] = v;
+            img.data[i + 3] = 255;
+          }
+          g.putImageData(img, 0, 0);
+          grainTileCanvas = c;
+          return c;
+        }
+
+        // Bokeh debu: tiap butiran dua nada — inti terang (blend screen) supaya
+        // terbaca di bidang gelap, plus bayangan hangat tipis (source-over)
+        // supaya tetap terlihat di bidang terang seperti adegan hook. Tanpa
+        // bayangan, debu putih di atas latar krem sama sekali tidak terbaca
+        // (terukur: rata-rata diff 0,004 level — praktis nol).
+        // Sprite gradien dibuat sekali, bukan per frame: createRadialGradient
+        // 44 kali tiap frame membuat ekspor lambat tanpa manfaat visual.
+        var dustParticlesCache = null;
+        var dustSpriteGlow = null;
+        var dustSpriteShadow = null;
+
+        function getDustSprite(kind) {
+          var size = 128;
+          var c = document.createElement('canvas');
+          c.width = size;
+          c.height = size;
+          var g = c.getContext('2d');
+          if (!g) return c;
+          var rgb = kind === 'shadow' ? '96, 76, 56' : '255, 246, 230';
+          var grad = g.createRadialGradient(size / 2, size / 2, 0, size / 2, size / 2, size / 2);
+          grad.addColorStop(0, 'rgba(' + rgb + ', 1)');
+          grad.addColorStop(0.42, 'rgba(' + rgb + ', 0.46)');
+          grad.addColorStop(0.72, 'rgba(' + rgb + ', 0.13)');
+          grad.addColorStop(1, 'rgba(' + rgb + ', 0)');
+          g.fillStyle = grad;
+          g.beginPath();
+          g.arc(size / 2, size / 2, size / 2, 0, Math.PI * 2);
+          g.fill();
+          return c;
+        }
+
+        function getDustParticles() {
+          if (dustParticlesCache) return dustParticlesCache;
+          var out = [];
+          var seedD = 77031;
+          function rnd() {
+            seedD = (seedD * 1103515245 + 12345) & 0x7fffffff;
+            return seedD / 0x7fffffff;
+          }
+          for (var i = 0; i < 44; i++) {
+            var big = rnd() > 0.70;
+            out.push({
+              x0: rnd() * 1080,
+              y0: rnd() * 2100,
+              r: big ? 16 + rnd() * 22 : 6 + rnd() * 9,
+              alpha: big ? 0.150 + rnd() * 0.080 : 0.230 + rnd() * 0.100,
+              shadow: big ? 0.045 + rnd() * 0.030 : 0.075 + rnd() * 0.040,
+              speed: 0.010 + rnd() * 0.020,
+              sway: 6 + rnd() * 18,
+              period: 2600 + rnd() * 3200,
+              phase: rnd() * 6.283
+            });
+          }
+          dustParticlesCache = out;
+          return out;
+        }
+
         function renderVideoFrameAtTime(ctx, timeMs, backdropCanvas, theme) {
           var safeMs = Math.max(0, Math.min(TOTAL_DURATION_MS, timeMs));
+          // Saklar debug: window.__finishing = {grain:false} untuk mengukur
+          // kontribusi tiap lapisan finishing secara terpisah.
+          var fxFlags = (typeof window !== 'undefined' && window.__finishing) || {};
           ctx.clearRect(0, 0, 1080, 1920);
 
           // Kamera: dorongan pelan (1,018 + 1%) dan drift beberapa piksel.
@@ -9862,6 +10084,19 @@
           var camZoom = 1.018 + 0.010 * Math.sin(safeMs / 5200);
           var camDx = 7 * Math.sin(safeMs / 6100);
           var camDy = 6 * Math.cos(safeMs / 7000);
+
+          // Hentakan kecil saat stempel CTA mendarat (adegan 5, sekitar 520 ms
+          // setelah adegan mulai). Redup dalam 300 ms supaya tidak terasa goyang.
+          var ctaSceneStart = SCENES[4] ? SCENES[4].startMs : -1;
+          var sinceStampMs = safeMs - (ctaSceneStart + 520);
+          if (fxFlags.shake !== false && ctaSceneStart >= 0 && sinceStampMs >= 0 && sinceStampMs < 300) {
+            var stampDecay = 1 - sinceStampMs / 300;
+            var stampShake = Math.sin(sinceStampMs / 16) * 4 * stampDecay * stampDecay;
+            camDx += stampShake;
+            camDy -= stampShake * 0.55;
+          }
+          // Jejak nilai kamera sesudah semua dorongan, untuk uji ukur.
+          if (typeof window !== 'undefined') window.__lastCam = { dx: camDx, dy: camDy, zoom: camZoom };
           ctx.save();
           ctx.translate(540, 960);
           ctx.scale(camZoom, camZoom);
@@ -10030,14 +10265,9 @@
 
           // Pencahayaan: vignette lembut menghangatkan tepi, lalu sapuan cahaya
           // diagonal yang bergerak pelan melintasi frame.
-          var vigGrad = ctx.createRadialGradient(540, 820, 420, 540, 960, 1220);
-          vigGrad.addColorStop(0, 'rgba(255, 255, 255, 1)');
-          vigGrad.addColorStop(0.68, 'rgba(255, 255, 255, 0.99)');
-          vigGrad.addColorStop(1, 'rgba(238, 228, 212, 0.93)');
           ctx.save();
           ctx.globalCompositeOperation = 'multiply';
-          ctx.fillStyle = vigGrad;
-          ctx.fillRect(0, 0, 1080, 1920);
+          ctx.drawImage(getVignetteCanvas(), 0, 0, 1080, 1920);
           ctx.restore();
 
           var sweepX = ((safeMs / 9000) % 1) * 1900 - 520;
@@ -10051,6 +10281,85 @@
           ctx.fillStyle = sweepGrad;
           ctx.fillRect(0, 0, 1080, 1920);
           ctx.restore();
+
+          // Light leak hangat di 0,42 dtk pertama tiap adegan: aksen lembut saat
+          // gambar berganti, bukan kilatan.
+          var sceneStartMs = scene && typeof scene.startMs === 'number' ? scene.startMs : 0;
+          var leakLocalMs = safeMs - sceneStartMs;
+          if (fxFlags.leak !== false && leakLocalMs >= 0 && leakLocalMs < 420) {
+            if (typeof window !== 'undefined') window.__leakHits = (window.__leakHits || 0) + 1;
+            var leakP = leakLocalMs / 420;
+            var leakAlpha = Math.sin(Math.PI * leakP) * 0.20;
+            var leakShift = leakP * 240;
+            var leakGrad = ctx.createLinearGradient(0, 0, 760 + leakShift, 560 + leakShift * 0.5);
+            leakGrad.addColorStop(0, 'rgba(255, 196, 128, ' + leakAlpha.toFixed(3) + ')');
+            leakGrad.addColorStop(0.55, 'rgba(255, 214, 168, ' + (leakAlpha * 0.38).toFixed(3) + ')');
+            leakGrad.addColorStop(1, 'rgba(255, 226, 190, 0)');
+            ctx.save();
+            // source-over (bukan screen): leak harus MENGUNINGKAN tepi, bukan
+            // mencerahkannya. Screen sebelumnya membuat efeknya nyaris tak terlihat.
+            ctx.fillStyle = leakGrad;
+            ctx.beginPath();
+            ctx.moveTo(0, 0);
+            ctx.lineTo(780 + leakShift, 0);
+            ctx.quadraticCurveTo(320 + leakShift, 320, 0, 640 + leakShift * 0.45);
+            ctx.closePath();
+            ctx.fill();
+            ctx.restore();
+          }
+
+          // Grain film tipis (5%) supaya bidang warna tidak terasa "datar digital".
+          if (!grainPatternCache) {
+            var grainTile = getGrainTileCanvas();
+            grainPatternCache = grainTile ? ctx.createPattern(grainTile, 'repeat') : null;
+          }
+          if (fxFlags.grain !== false && grainPatternCache) {
+            if (typeof window !== 'undefined') window.__grainHits = (window.__grainHits || 0) + 1;
+            var grainOffX = (safeMs * 0.73) % 256;
+            var grainOffY = (safeMs * 0.41) % 256;
+            ctx.save();
+            ctx.globalAlpha = 0.07;
+            ctx.globalCompositeOperation = 'overlay';
+            ctx.fillStyle = grainPatternCache;
+            ctx.translate(-grainOffX, -grainOffY);
+            ctx.fillRect(0, 0, 1080, 1920);
+            ctx.restore();
+          }
+
+          // Bokeh debu: butiran melayang naik pelan, dengan kedipan lembut.
+          // Dua lintasan: bayangan hangat tipis (source-over) lalu inti terang
+          // (screen). Urutan ini penting — bayangan digambar lebih dulu supaya
+          // inti terang tetap jadi titik paling terang di tiap butiran.
+          if (typeof window !== 'undefined') window.__dustHits = (window.__dustHits || 0) + 1;
+          var dustList = fxFlags.dust === false ? [] : getDustParticles();
+          if (dustList.length) {
+            if (!dustSpriteGlow) dustSpriteGlow = getDustSprite('glow');
+            if (!dustSpriteShadow) dustSpriteShadow = getDustSprite('shadow');
+            var dustPos = [];
+            for (var dustI = 0; dustI < dustList.length; dustI++) {
+              var dp = dustList[dustI];
+              var dustY = ((dp.y0 - safeMs * dp.speed) % 2100 + 2100) % 2100 - 60;
+              var dustX = dp.x0 + Math.sin(safeMs / dp.period + dp.phase) * dp.sway;
+              var dustFade = 0.55 + 0.45 * Math.sin(safeMs / 1400 + dp.phase);
+              dustPos.push([dustX, dustY, dp.r, dustFade, dp.alpha, dp.shadow]);
+            }
+            ctx.save();
+            ctx.globalCompositeOperation = 'source-over';
+            for (var dsI = 0; dsI < dustPos.length; dsI++) {
+              var dsP = dustPos[dsI];
+              var dsD = dsP[2] * 3.1;
+              ctx.globalAlpha = dsP[5] * dsP[3];
+              ctx.drawImage(dustSpriteShadow, dsP[0] - dsD / 2, dsP[1] - dsD / 2, dsD, dsD);
+            }
+            ctx.globalCompositeOperation = 'screen';
+            for (var dgI = 0; dgI < dustPos.length; dgI++) {
+              var dgP = dustPos[dgI];
+              var dgD = dgP[2] * 2;
+              ctx.globalAlpha = dgP[4] * dgP[3];
+              ctx.drawImage(dustSpriteGlow, dgP[0] - dgD / 2, dgP[1] - dgD / 2, dgD, dgD);
+            }
+            ctx.restore();
+          }
         }
 
         // ISO/IEC 14496-3 AudioSpecificConfig helpers — guarantees valid stereo AAC-LC (2 channels, 48000/44100 Hz)
