@@ -1344,10 +1344,45 @@
         to { background-position: -18px -240px; }
       }
 
+      /* Ganti adegan terasa seperti kamera menyetel ulang, bukan potongan
+         digital: dorongan 1,7% yang mereda dalam setengah detik. */
+      .stage-settle {
+        position: absolute;
+        inset: 0;
+        transform-origin: 52% 47%;
+      }
+
+      .stage-settle.is-settle {
+        animation: stageSettlePush 520ms cubic-bezier(0.18, 0.86, 0.26, 1);
+      }
+
+      @keyframes stageSettlePush {
+        0% { transform: scale(1.017) translate3d(0, 4px, 0); }
+        100% { transform: scale(1) translate3d(0, 0, 0); }
+      }
+
+      /* Nafas eksposur: kecerahan bergerak ~1% dengan irama 7,3 dtk. Cukup
+         untuk terasa seperti film, tidak cukup untuk mengganggu teks. */
+      .stage-exposure {
+        background: #050403;
+        opacity: 0.004;
+        animation: stageExposureBreath 7.3s ease-in-out infinite;
+      }
+
+      @keyframes stageExposureBreath {
+        0% { opacity: 0.004; }
+        23% { opacity: 0.013; }
+        47% { opacity: 0.002; }
+        69% { opacity: 0.011; }
+        100% { opacity: 0.004; }
+      }
+
       @media (prefers-reduced-motion: reduce) {
         .stage-dust { animation: none; opacity: 0.3; }
         .stage-grain { animation: none; }
         .stage-shake.is-on { animation: none; }
+        .stage-settle.is-settle { animation: none; }
+        .stage-exposure { animation: none; opacity: 0.008; }
       }
 
       .stage-vignette {

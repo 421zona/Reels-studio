@@ -1713,7 +1713,13 @@
             while (stageCanvas.firstChild) {
               stageShakeEl.appendChild(stageCanvas.firstChild);
             }
-            stageCameraEl.appendChild(stageShakeEl);
+            // Lapisan settle membungkus shake: tiap ganti adegan kamera
+            // mendorong 1,7% lalu mereda, terpisah dari drift yang berjalan terus.
+            var stageSettleEl = document.createElement('div');
+            stageSettleEl.id = 'stageSettle';
+            stageSettleEl.className = 'stage-settle';
+            stageSettleEl.appendChild(stageShakeEl);
+            stageCameraEl.appendChild(stageSettleEl);
             stageCanvas.appendChild(stageCameraEl);
 
             var stageVignetteEl = document.createElement('div');
@@ -1803,6 +1809,13 @@
               stageDustEl.style.setProperty('--dust-image', 'url(' + dustTileEl.toDataURL('image/png') + ')');
               stageCanvas.appendChild(stageDustEl);
             }
+
+            // Nafas eksposur paling atas: lapisan gelap tipis yang opacity-nya
+            // berayun ~1%, meniru fluktuasi cahaya pada film.
+            var stageExposureEl = document.createElement('div');
+            stageExposureEl.className = 'stage-light stage-exposure';
+            stageExposureEl.setAttribute('aria-hidden', 'true');
+            stageCanvas.appendChild(stageExposureEl);
           }
           stagePlaceholder = document.getElementById('stagePlaceholder');
           stageProgressFill = document.getElementById('stageProgressFill');
@@ -7476,6 +7489,16 @@
               leakEl.classList.remove('is-on');
             }, 420);
           }
+          // Kamera menyetel ulang tiap adegan baru: dorongan kecil yang mereda.
+          var settleEl = document.getElementById('stageSettle');
+          if (settleEl) {
+            settleEl.classList.remove('is-settle');
+            void settleEl.offsetWidth;
+            settleEl.classList.add('is-settle');
+            setTimeout(function () {
+              settleEl.classList.remove('is-settle');
+            }, 560);
+          }
           if (index === 4) {
             var shakeEl = document.getElementById('stageShake');
             if (shakeEl) {
@@ -10085,6 +10108,21 @@
           var camDx = 7 * Math.sin(safeMs / 6100);
           var camDy = 6 * Math.cos(safeMs / 7000);
 
+          // Settle: tiap adegan baru kamera mendorong 1,7% lalu mereda 520 ms.
+          // Potongan jadi terasa seperti kamera yang menyetel ulang, bukan
+          // lompatan digital — sama seperti .stage-settle di pratinjau.
+          var camSceneIdx = getSceneIndexForTime(safeMs);
+          var camSceneStart = SCENES[camSceneIdx] && typeof SCENES[camSceneIdx].startMs === 'number'
+            ? SCENES[camSceneIdx].startMs : -1;
+          if (fxFlags.settle !== false && camSceneStart > 0) {
+            var settleMs = safeMs - camSceneStart;
+            if (settleMs >= 0 && settleMs < 520) {
+              var settleP = settleMs / 520;
+              var settleEase = 1 - Math.pow(1 - settleP, 3);
+              camZoom *= 1 + 0.017 * (1 - settleEase);
+            }
+          }
+
           // Hentakan kecil saat stempel CTA mendarat (adegan 5, sekitar 520 ms
           // setelah adegan mulai). Redup dalam 300 ms supaya tidak terasa goyang.
           var ctaSceneStart = SCENES[4] ? SCENES[4].startMs : -1;
@@ -10358,6 +10396,18 @@
               ctx.globalAlpha = dgP[4] * dgP[3];
               ctx.drawImage(dustSpriteGlow, dgP[0] - dgD / 2, dgP[1] - dgD / 2, dgD, dgD);
             }
+            ctx.restore();
+          }
+
+          // Nafas eksposur: lapisan gelap tipis di paling akhir, opacity-nya
+          // berayun ~1% dengan irama 7,3 dtk — sama dengan .stage-exposure.
+          if (fxFlags.exposure !== false) {
+            var exposureAlpha = 0.0075 + 0.0055 * Math.sin(safeMs / 1160);
+            if (typeof window !== 'undefined') window.__exposureAlpha = exposureAlpha;
+            ctx.save();
+            ctx.globalAlpha = Math.max(0, exposureAlpha);
+            ctx.fillStyle = '#050403';
+            ctx.fillRect(0, 0, 1080, 1920);
             ctx.restore();
           }
         }
