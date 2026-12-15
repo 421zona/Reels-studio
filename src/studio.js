@@ -1,3 +1,6 @@
+import {buildAacAudioSpecificConfig, getMpeg4SampleRateIndex} from './lib/audio-config.js';
+import {drawRoundedRect, traceSvgPathToCanvas} from './lib/canvas-shapes.js';
+import {normalizeCaptionPlatform, getCaptionPlatformTagCount, mapThemeGroupToTagCategory} from './lib/caption.js';
 import './styles.css';
 
       (function () {
@@ -8139,79 +8142,6 @@ import './styles.css';
         }
 
         // 4. Native 1080x1920 Canvas 2D Renderer (Zero External Libraries, Safari iPad Safe)
-        function drawRoundedRect(ctx, x, y, w, h, r) {
-          var radius = Math.max(0, Math.min(r || 0, w / 2, h / 2));
-          ctx.beginPath();
-          if (radius <= 0) {
-            ctx.rect(x, y, w, h);
-            return;
-          }
-          ctx.moveTo(x + radius, y);
-          ctx.arcTo(x + w, y, x + w, y + h, radius);
-          ctx.arcTo(x + w, y + h, x, y + h, radius);
-          ctx.arcTo(x, y + h, x, y, radius);
-          ctx.arcTo(x, y, x + w, y, radius);
-          ctx.closePath();
-        }
-
-        // Deterministic SVG Path Tracer for Canvas 2D (supports M, L, H, V, C, Q, Z across all browsers & Safari iPad)
-        function traceSvgPathToCanvas(ctx, d) {
-          var tokens = String(d || '').match(/[a-zA-Z]|-?\d*\.?\d+/g);
-          if (!tokens || !tokens.length) return;
-          var idx = 0;
-          var cmd = '';
-          var curX = 0;
-          var curY = 0;
-          var startX = 0;
-          var startY = 0;
-
-          ctx.beginPath();
-          while (idx < tokens.length) {
-            if (/^[a-zA-Z]$/.test(tokens[idx])) {
-              cmd = tokens[idx++];
-            }
-            if (cmd === 'M') {
-              curX = parseFloat(tokens[idx++]);
-              curY = parseFloat(tokens[idx++]);
-              startX = curX;
-              startY = curY;
-              ctx.moveTo(curX, curY);
-              cmd = 'L';
-            } else if (cmd === 'L') {
-              curX = parseFloat(tokens[idx++]);
-              curY = parseFloat(tokens[idx++]);
-              ctx.lineTo(curX, curY);
-            } else if (cmd === 'H') {
-              curX = parseFloat(tokens[idx++]);
-              ctx.lineTo(curX, curY);
-            } else if (cmd === 'V') {
-              curY = parseFloat(tokens[idx++]);
-              ctx.lineTo(curX, curY);
-            } else if (cmd === 'C') {
-              var x1 = parseFloat(tokens[idx++]);
-              var y1 = parseFloat(tokens[idx++]);
-              var x2 = parseFloat(tokens[idx++]);
-              var y2 = parseFloat(tokens[idx++]);
-              curX = parseFloat(tokens[idx++]);
-              curY = parseFloat(tokens[idx++]);
-              ctx.bezierCurveTo(x1, y1, x2, y2, curX, curY);
-            } else if (cmd === 'Q') {
-              var qx = parseFloat(tokens[idx++]);
-              var qy = parseFloat(tokens[idx++]);
-              curX = parseFloat(tokens[idx++]);
-              curY = parseFloat(tokens[idx++]);
-              ctx.quadraticCurveTo(qx, qy, curX, curY);
-            } else if (cmd === 'Z' || cmd === 'z') {
-              ctx.closePath();
-              curX = startX;
-              curY = startY;
-              cmd = '';
-            } else {
-              idx++;
-            }
-          }
-        }
-
         function drawSceneIconCanvas(ctx, iconType, centerX, centerY, theme) {
           var activeTheme = theme || VISUAL_STYLES[currentVisualStyle] || VISUAL_STYLES.warm;
           var primaryColor = activeTheme.iconPrimary;
@@ -10431,25 +10361,6 @@ import './styles.css';
           }
         }
 
-        // ISO/IEC 14496-3 AudioSpecificConfig helpers — guarantees valid stereo AAC-LC (2 channels, 48000/44100 Hz)
-        function getMpeg4SampleRateIndex(sampleRate) {
-          var table = [96000, 88200, 64000, 48000, 44100, 32000, 24000, 22050, 16000, 12000, 11025, 8000, 7350];
-          for (var i = 0; i < table.length; i++) {
-            if (table[i] === sampleRate) return i;
-          }
-          return 3; // default 48000 Hz
-        }
-
-        function buildAacAudioSpecificConfig(sampleRate, channelCount) {
-          var objectType = 2; // AAC-LC
-          var freqIdx = getMpeg4SampleRateIndex(sampleRate || 48000);
-          var chanCfg = channelCount || 2;
-          // 5 bits objectType | 4 bits freqIdx | 4 bits channelConfig | 3 bits zero padding
-          var b0 = ((objectType & 0x1F) << 3) | ((freqIdx >>> 1) & 0x07);
-          var b1 = ((freqIdx & 0x01) << 7) | ((chanCfg & 0x0F) << 3);
-          return new Uint8Array([b0, b1]);
-        }
-
         function toUint8ArraySafe(bufOrView) {
           if (!bufOrView) return null;
           if (bufOrView instanceof Uint8Array) return bufOrView;
@@ -12160,19 +12071,6 @@ import './styles.css';
           }
         }
 
-        function mapThemeGroupToTagCategory(group) {
-          var map = {
-            dapur: 'kitchen',
-            keuangan: 'finance',
-            parenting: 'kids',
-            rumah: 'home',
-            produktivitas: 'time',
-            selfcare: 'time',
-            tips: 'time'
-          };
-          return map[String(group || '').toLowerCase()] || '';
-        }
-
         function buildLocalizedHashtags(title, allText, langOverride, maxCount, groupHint) {
           var tagLimit = typeof maxCount === 'number' && maxCount > 0 ? Math.min(10, Math.round(maxCount)) : 5;
           var lang = langOverride === 'en' || langOverride === 'id' ? langOverride : currentLang;
@@ -12261,17 +12159,6 @@ import './styles.css';
           }
           addTag(cfg.coreTag || fallbackCfg.coreTag);
           return tags.slice(0, tagLimit);
-        }
-
-        function normalizeCaptionPlatform(platform) {
-          return platform === 'tiktok' || platform === 'shorts' ? platform : 'instagram';
-        }
-
-        function getCaptionPlatformTagCount(platform) {
-          var p = normalizeCaptionPlatform(platform);
-          if (p === 'tiktok') return 5;
-          if (p === 'shorts') return 3;
-          return 7;
         }
 
         function buildPostingCaption(sourceSnap, langOverride, platform) {

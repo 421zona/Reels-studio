@@ -269,7 +269,7 @@ function runBrowserChecks() {
         mark('dom');
         let dom = null;
         for (let i = 0; i < 80 && !dom; i += 1) {
-          const probe = await send('Runtime.evaluate', {expression: DOM_PROBE_EXPRESSION, returnByValue: true}, sessionId);
+          const probe = await send('Runtime.evaluate', {expression: DOM_PROBE_EXPRESSION, returnByValue: true}, sessionId, 15000);
           let parsed = null;
           try { parsed = JSON.parse(probe.result && probe.result.value); } catch { /* belum siap */ }
           if (parsed && parsed.hasSelect && parsed.options > 0) dom = parsed;
@@ -294,7 +294,7 @@ function runBrowserChecks() {
           const check = await send('Runtime.evaluate', {
             expression: "typeof window.__renderDebugFrame === 'function' && typeof window.__debugTimeline === 'function'",
             returnByValue: true,
-          }, sessionId);
+          }, sessionId, 15000);
           hookReady = !!(check.result && check.result.value);
           if (!hookReady) await sleep(250);
         }
@@ -302,7 +302,7 @@ function runBrowserChecks() {
           errors.push('hook ?debug=frame tidak tersedia');
         } else {
           mark('frames');
-          const timelineProbe = await send('Runtime.evaluate', {expression: TIMELINE_EXPRESSION, returnByValue: true}, sessionId);
+          const timelineProbe = await send('Runtime.evaluate', {expression: TIMELINE_EXPRESSION, returnByValue: true}, sessionId, 15000);
           let timeline = null;
           try { timeline = JSON.parse(timelineProbe.result && timelineProbe.result.value); } catch { /* ditangani di bawah */ }
           const scenes = (timeline && timeline.scenes) || [];
