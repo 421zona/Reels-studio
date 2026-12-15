@@ -375,8 +375,58 @@
             SCENES[i].endMs = i + 1 < SCENES.length ? Math.round(endFrac * total) : total;
             SCENES[i].timeRange = formatSecondsLabel(SCENES[i].startMs) + '\u2013' + formatSecondsLabel(SCENES[i].endMs) + ' dtk';
           }
+          // Tempo gerak di dalam adegan ikut melar, tapi dibatasi 1,5x supaya
+          // klip panjang tidak terasa seperti gerak lambat.
+          var beat = Math.max(1, Math.min(1.5, total / BASE_DURATION_MS));
+          if (typeof document !== 'undefined' && document.documentElement && document.documentElement.style) {
+            document.documentElement.style.setProperty('--beat-scale', beat.toFixed(3));
+          }
+          syncDurationHint(total);
           syncDurationLabels(total);
           return total;
+        }
+
+        function beatScale() {
+          return Math.max(1, Math.min(1.5, TOTAL_DURATION_MS / BASE_DURATION_MS));
+        }
+
+        function effectiveDurationMs() {
+          return durationOverrideMs > 0 ? durationOverrideMs : themeDurationMs(currentVisualStyle);
+        }
+
+        function syncDurationHint(totalMs) {
+          if (!durationHintEl) return;
+          var total = totalMs || TOTAL_DURATION_MS;
+          var themeName = (VISUAL_STYLES[currentVisualStyle] || {}).name || '';
+          durationHintEl.textContent = durationOverrideMs > 0
+            ? 'Manual ' + formatSecondsLabel(total) + ' dtk'
+            : 'Ikut tema' + (themeName ? ' (' + formatSecondsLabel(themeDurationMs(currentVisualStyle)) + ' dtk)' : '');
+        }
+
+        function setupDurationControl() {
+          durationSelectEl = document.getElementById('durationSelect');
+          durationHintEl = document.getElementById('durationHint');
+          try {
+            var saved = window.localStorage ? window.localStorage.getItem(DURATION_OVERRIDE_KEY) : null;
+            if (saved && saved !== 'auto') {
+              var savedMs = parseInt(saved, 10);
+              if (savedMs > 0) durationOverrideMs = savedMs;
+            }
+          } catch (_) {}
+          if (durationSelectEl) {
+            durationSelectEl.value = durationOverrideMs > 0 ? String(durationOverrideMs) : 'auto';
+            safeOn(durationSelectEl, 'change', function () {
+              var raw = durationSelectEl.value;
+              durationOverrideMs = raw === 'auto' ? 0 : (parseInt(raw, 10) || 0);
+              try {
+                if (window.localStorage) window.localStorage.setItem(DURATION_OVERRIDE_KEY, raw);
+              } catch (_) {}
+              applyTimeline(effectiveDurationMs());
+              if (elapsedMs > TOTAL_DURATION_MS) elapsedMs = 0;
+              refreshThemeMotionProfile();
+            });
+          }
+          syncDurationHint(TOTAL_DURATION_MS);
         }
 
         // Label durasi ada di dua tempat: daftar adegan (.scene-time) dan
@@ -2736,6 +2786,11 @@
         var recordDoneTimer = null;
         var currentHookIndex = 0;
         var currentVisualStyle = 'warm';
+        // Durasi pilihan pengguna. 0 berarti ikut tema.
+        var DURATION_OVERRIDE_KEY = 'mg_duration_override_v1';
+        var durationOverrideMs = 0;
+        var durationSelectEl = null;
+        var durationHintEl = null;
         var favoriteVisualStyle = 'warm';
         var visualShuffleBag = [];
         var visualFeedbackTimer = null;
@@ -5328,7 +5383,7 @@
 
           // 8. Scene 5 Storytelling Anchor: Tilted Stamp Scale-Slam (-7deg)
           if (idx === 4 && scene5Stamp) {
-            setClassState(scene5Stamp, 'is-slammed', localSceneMs >= 580);
+            setClassState(scene5Stamp, 'is-slammed', localSceneMs >= 580 * beatScale());
           }
 
           // 9. Scene 6 CTA Camera Shutter Lock Badge
@@ -5453,7 +5508,7 @@
           }
           // Durasi video mengikuti tema: tema 20 dtk tetap 20 dtk, tema
           // panjang (mis. Blueprint) membagi ulang semua adegan.
-          var styleMs = applyTimeline(themeDurationMs(key));
+          var styleMs = applyTimeline(effectiveDurationMs());
           if (typeof elapsedMs === 'number' && elapsedMs > styleMs) elapsedMs = 0;
           // Daftar adegan & jam timeline dibangun saat init, jadi labelnya
           // disegarkan setelah DOM selesai (satu tick) agar tidak ditimpa
@@ -5710,7 +5765,7 @@
               wSpan.className = 'kw-word';
               wSpan.textContent = word;
               // Jeda masuk 60 ms per kata, sama dengan tempo render ekspor.
-              wSpan.style.setProperty('--word-in-delay', (wordCounter * 60) + 'ms');
+              wSpan.style.setProperty('--word-in-delay', Math.round(wordCounter * 60 * beatScale()) + 'ms');
               wordCounter += 1;
               container.appendChild(wSpan);
             });
@@ -7581,7 +7636,7 @@
             leakEl.classList.add('is-on');
             setTimeout(function () {
               leakEl.classList.remove('is-on');
-            }, 420);
+            }, Math.round(420 * beatScale()));
           }
           // Kamera menyetel ulang tiap adegan baru: dorongan kecil yang mereda.
           var settleEl = document.getElementById('stageSettle');
@@ -7591,7 +7646,7 @@
             settleEl.classList.add('is-settle');
             setTimeout(function () {
               settleEl.classList.remove('is-settle');
-            }, 560);
+            }, Math.round(560 * beatScale()));
           }
           if (index === 4) {
             var shakeEl = document.getElementById('stageShake');
@@ -9974,7 +10029,7 @@
             ctx.restore();
           } else if (sceneIdx === 4) {
             // Scene 5: Tilted Stamp Scale-Slam (-7deg)
-            var slamP = Math.min(1, Math.max(0, (localMs - 520) / 280));
+            var slamP = Math.min(1, Math.max(0, (localMs - 520 * beatScale()) / (280 * beatScale())));
             if (slamP > 0) {
               var stampLabel = prof.stampText || t('stage.motionWidgets.default.stampText') || '1 LANGKAH SAJA';
               var stScale = 1.65 - 0.65 * easeOutBack(slamP);
@@ -9989,10 +10044,11 @@
               // Cahaya hangat yang menempel pada stempel saat mendarat: elips
               // lembut 0,7 dtk, bukan partikel di latar. Pasangan dari
               // @keyframes stampBloom di pratinjau.
-              var bloomMs = localMs - 520;
-              if (fxFlags.stampBloom !== false && bloomMs >= 0 && bloomMs < 700) {
+              var bloomMs = localMs - 520 * beatScale();
+              var bloomWindow = 700 * beatScale();
+              if (fxFlags.stampBloom !== false && bloomMs >= 0 && bloomMs < bloomWindow) {
                 if (typeof window !== 'undefined') window.__stampBloomHits = (window.__stampBloomHits || 0) + 1;
-                var bloomP = bloomMs / 700;
+                var bloomP = bloomMs / bloomWindow;
                 var bloomAlpha = Math.sin(Math.PI * Math.min(1, bloomP * 1.12)) * 0.30;
                 var bloomR = stW * (0.62 + bloomP * 0.48);
                 var bloomGrad = ctx.createRadialGradient(0, 0, 0, 0, 0, bloomR);
@@ -10186,8 +10242,8 @@
           // Hentakan kecil saat stempel CTA mendarat (adegan 5, sekitar 520 ms
           // setelah adegan mulai). Redup dalam 300 ms supaya tidak terasa goyang.
           var ctaSceneStart = SCENES[4] ? SCENES[4].startMs : -1;
-          var sinceStampMs = safeMs - (ctaSceneStart + 520);
-          if (fxFlags.shake !== false && ctaSceneStart >= 0 && sinceStampMs >= 0 && sinceStampMs < 300) {
+          var sinceStampMs = safeMs - (ctaSceneStart + 520 * beatScale());
+          if (fxFlags.shake !== false && ctaSceneStart >= 0 && sinceStampMs >= 0 && sinceStampMs < 300 * beatScale()) {
             var stampDecay = 1 - sinceStampMs / 300;
             var stampShake = Math.sin(sinceStampMs / 16) * 4 * stampDecay * stampDecay;
             camDx += stampShake;
@@ -10384,9 +10440,9 @@
           // gambar berganti, bukan kilatan.
           var sceneStartMs = scene && typeof scene.startMs === 'number' ? scene.startMs : 0;
           var leakLocalMs = safeMs - sceneStartMs;
-          if (fxFlags.leak !== false && leakLocalMs >= 0 && leakLocalMs < 420) {
+          if (fxFlags.leak !== false && leakLocalMs >= 0 && leakLocalMs < 420 * beatScale()) {
             if (typeof window !== 'undefined') window.__leakHits = (window.__leakHits || 0) + 1;
-            var leakP = leakLocalMs / 420;
+            var leakP = leakLocalMs / (420 * beatScale());
             var leakAlpha = Math.sin(Math.PI * leakP) * 0.20;
             var leakShift = leakP * 240;
             var leakGrad = ctx.createLinearGradient(0, 0, 760 + leakShift, 560 + leakShift * 0.5);
@@ -14270,6 +14326,7 @@
           hasInitialized = true;
           try {
             cacheDomRefs();
+            setupDurationControl();
             bindViewportScaling();
             updateStageScale();
             bindInspectorTabs();

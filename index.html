@@ -50,6 +50,9 @@
     </script>
     <style>
       :root {
+        /* Pengali tempo gerak di dalam adegan (1 = tempo 20 dtk). Diisi JS
+           mengikuti durasi video, dibatasi 1-1,5x. */
+        --beat-scale: 1;
         /* Style 1 (Default): Tenang & Hangat — kertas krem, ikon garis, gerakan lembut */
         --canvas-bg: #F6EFE2;
         --canvas-gradient: linear-gradient(172deg, #FBF7EF 0%, #F5EDE0 56%, #EDE2CE 100%);
@@ -1429,7 +1432,7 @@
       }
 
       .stage-settle.is-settle {
-        animation: stageSettlePush 520ms cubic-bezier(0.18, 0.86, 0.26, 1);
+        animation: stageSettlePush calc(520ms * var(--beat-scale, 1)) cubic-bezier(0.18, 0.86, 0.26, 1);
       }
 
       @keyframes stageSettlePush {
@@ -2286,7 +2289,7 @@
       }
 
       .scene-layer.is-active:not([data-scene-index="0"]) .kw-word {
-        animation: wordRiseIn 260ms cubic-bezier(0.22, 0.9, 0.28, 1) backwards;
+        animation: wordRiseIn calc(260ms * var(--beat-scale, 1)) cubic-bezier(0.22, 0.9, 0.28, 1) backwards;
         animation-delay: var(--word-in-delay, 0ms);
       }
 
@@ -2305,7 +2308,7 @@
 
       .scene-layer.is-active .kw-punch {
         display: inline-block;
-        animation: keywordScalePunch 440ms var(--spring-ease) 240ms both;
+        animation: keywordScalePunch calc(440ms * var(--beat-scale, 1)) var(--spring-ease) calc(240ms * var(--beat-scale, 1)) both;
       }
 
       /* Interactive UI Hook (Scene 1 Flat Minimalist Toggle Switch + Ripple Tap) */
@@ -2323,7 +2326,7 @@
       }
 
       .scene-layer.is-active .stage-motion-widget {
-        animation: springCardPop 420ms var(--spring-ease) 160ms forwards;
+        animation: springCardPop calc(420ms * var(--beat-scale, 1)) var(--spring-ease) calc(160ms * var(--beat-scale, 1)) forwards;
       }
 
       .stage-toggle-btn {
@@ -2423,7 +2426,7 @@
       }
 
       .scene-layer.is-active .scene-terminal-kicker {
-        animation: springCardPop 340ms var(--spring-ease) 40ms forwards;
+        animation: springCardPop calc(340ms * var(--beat-scale, 1)) var(--spring-ease) calc(40ms * var(--beat-scale, 1)) forwards;
       }
 
       .terminal-caret {
@@ -2579,7 +2582,7 @@
       }
 
       .scene-layer.is-active .scene-data-widget {
-        animation: springCardPop 420ms var(--spring-ease) 190ms forwards;
+        animation: springCardPop calc(420ms * var(--beat-scale, 1)) var(--spring-ease) calc(190ms * var(--beat-scale, 1)) forwards;
       }
 
       /* Scene 2: Strikethrough Wipe + Geometric Balance Scale */
@@ -2743,7 +2746,7 @@
         transform: rotate(-7deg) scale(1);
         /* Cahaya hangat menempel pada stempel saat mendarat, lalu padam.
            Tidak ada partikel di latar, jadi bidang tetap bersih. */
-        animation: stampBloom 700ms ease-out;
+        animation: stampBloom calc(700ms * var(--beat-scale, 1)) ease-out;
       }
 
       @keyframes stampBloom {
@@ -2917,23 +2920,23 @@
 
       /* Active Entrance Animations — Spring Physics & Light Gravity Drop */
       .scene-layer.is-active .scene-step-index {
-        animation: springCardPop 420ms var(--spring-ease) 40ms forwards;
+        animation: springCardPop calc(420ms * var(--beat-scale, 1)) var(--spring-ease) calc(40ms * var(--beat-scale, 1)) forwards;
       }
 
       .scene-layer.is-active .scene-icon-wrap {
-        animation: springCardPop 480ms var(--spring-ease) 70ms forwards;
+        animation: springCardPop calc(480ms * var(--beat-scale, 1)) var(--spring-ease) calc(70ms * var(--beat-scale, 1)) forwards;
       }
 
       .scene-layer.is-active .scene-icon-highlight {
-        animation: calmHighlightRing 520ms var(--spring-ease) 140ms forwards;
+        animation: calmHighlightRing calc(520ms * var(--beat-scale, 1)) var(--spring-ease) calc(140ms * var(--beat-scale, 1)) forwards;
       }
 
       .scene-layer.is-active .scene-icon-svg .draw-path {
-        animation: strokeDraw 820ms var(--snap-ease) 100ms forwards;
+        animation: strokeDraw calc(820ms * var(--beat-scale, 1)) var(--snap-ease) calc(100ms * var(--beat-scale, 1)) forwards;
       }
 
       .scene-layer.is-active .scene-icon-svg.is-lucide .draw-path {
-        animation: strokeDrawLucide 680ms var(--snap-ease) 90ms forwards;
+        animation: strokeDrawLucide calc(680ms * var(--beat-scale, 1)) var(--snap-ease) calc(90ms * var(--beat-scale, 1)) forwards;
       }
 
       .scene-layer.is-active .scene-rule {
@@ -5554,6 +5557,14 @@
         gap: 8px;
       }
 
+      .duration-hint {
+        font-size: 11px;
+        font-weight: 600;
+        letter-spacing: 0.02em;
+        color: var(--ink-muted);
+        white-space: nowrap;
+      }
+
       .field-label {
         font-size: 13px;
         font-weight: 600;
@@ -7407,6 +7418,21 @@
                 <select class="daily-theme-select" id="dailyThemeSelect" data-i18n-aria="daily.selectThemeAria" aria-label="Pilih tema Reels siap pakai">
                   <option value="">Pilih tema</option>
                   <option value="__surprise__">✨ Surprise tema</option>
+                </select>
+              </div>
+
+              <div class="field-group">
+                <div class="field-label-row">
+                  <label class="field-label" for="durationSelect" data-i18n="daily.durationLabel">Durasi video</label>
+                  <span class="duration-hint" id="durationHint">Ikut tema</span>
+                </div>
+                <select class="daily-theme-select" id="durationSelect" data-i18n-aria="daily.durationAria" aria-label="Pilih durasi video">
+                  <option value="auto" selected data-i18n="daily.durationAuto">Ikuti tema</option>
+                  <option value="15000">15 dtk</option>
+                  <option value="20000">20 dtk</option>
+                  <option value="30000">30 dtk</option>
+                  <option value="45000">45 dtk</option>
+                  <option value="60000">60 dtk</option>
                 </select>
               </div>
 
