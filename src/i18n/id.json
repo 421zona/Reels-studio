@@ -47,7 +47,6 @@
     "newVideo": "Buat Video Baru",
     "surpriseMe": "Surprise Me!",
     "makingVideo": "Membuat video…",
-    "weeklyQueue": "Antrean 7 Hari",
     "history": "Riwayat",
     "historyWithCount": "Riwayat ({count})",
     "advancedSettings": "Atur Lanjutan",
@@ -76,7 +75,6 @@
     "createVariation": "Buat Ulang Variasi",
     "redownload": "Unduh Ulang",
     "createVideo": "Buat Video",
-    "fillSevenRandom": "Isi 7 Tema Acak",
     "downloadPng": "Unduh PNG"
   },
   "chips": {
@@ -584,45 +582,6 @@
     },
     "redownloading": "Mengunduh ulang: {fileName}",
     "fileUnavailable": "File sudah tidak tersedia. Klik \"Buka\" lalu \"Unduh MP4\" untuk membuat ulang."
-  },
-  "queue": {
-    "title": "Antrean 7 Hari",
-    "subtitle": "Senin – Minggu · Siapkan konten harian",
-    "aria": "Antrean konten 7 hari",
-    "closeAria": "Tutup antrean 7 hari",
-    "listAria": "Daftar antrean konten Senin sampai Minggu",
-    "days": [
-      "Senin",
-      "Selasa",
-      "Rabu",
-      "Kamis",
-      "Jumat",
-      "Sabtu",
-      "Minggu"
-    ],
-    "statuses": {
-      "Kosong": "Kosong",
-      "Draft dibuat": "Draft dibuat",
-      "Siap posting": "Siap posting",
-      "Sudah diposting": "Sudah diposting"
-    },
-    "summaryReady": "{count} dari 7 video siap posting",
-    "summaryPostedSuffix": " · {count} sudah diposting",
-    "summaryEmpty": "{count} slot masih kosong",
-    "summaryDraftSuffix": " · {count} draft dibuat",
-    "badgeReady": "{count}/7 siap",
-    "badgeFilled": "{count}/7 terisi",
-    "waitExportFill": "Tunggu proses unduh video selesai terlebih dahulu.",
-    "allSevenFilled": "Semua 7 hari sudah memiliki video. Ganti tema manual pada hari yang ingin diubah.",
-    "filledAllSeven": "7 tema berbeda sudah diisi untuk Senin–Minggu. Klik \"Buat Video\" pada hari yang siap dibuat.",
-    "filledSomeSlots": "{count} slot kosong diisi tema unik tanpa duplikat.",
-    "waitExportCreate": "Tunggu proses unduh MP4 selesai sebelum membuat video baru.",
-    "pickThemeFirst": "Pilih tema dulu untuk hari {day}.",
-    "videoCreatedDraft": "Video {day} dibuat (Draft). Tinjau di pratinjau, lalu klik Unduh MP4 di bawah video.",
-    "markedStatus": "{day} ditandai \"{status}\".",
-    "captionCopiedForDay": "Caption disalin untuk {day}.",
-    "selectThemeForDayAria": "Pilih tema untuk hari {day}",
-    "changeStatusForDayAria": "Ubah status konten {day}"
   },
   "sharia": {
     "accordionTitle": "Laporan QC Syariat",

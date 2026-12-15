@@ -153,17 +153,6 @@
           return tr || canonicalStatus;
         }
 
-        function getLocalizedQueueStatus(canonicalStatus, langOverride) {
-          var tr = t('queue.statuses.' + canonicalStatus, null, langOverride);
-          return tr || canonicalStatus;
-        }
-
-        function getLocalizedQueueDay(dayIdx, langOverride) {
-          var days = getI18nValue(langOverride || currentLang, 'queue.days');
-          if (Array.isArray(days) && days[dayIdx]) return days[dayIdx];
-          return WEEKLY_QUEUE_DAYS[dayIdx] || '';
-        }
-
         function getShariaBlockMsg(langOverride) {
           return t('sharia.blockMsg', null, langOverride) || SHARIA_BLOCK_MSG;
         }
@@ -1736,15 +1725,6 @@
         var historyListEl = null;
         var historyEmptyState = null;
         var historyFeedbackEl = null;
-        var openQueueBtn = null;
-        var closeQueueBtn = null;
-        var queueBtnCount = null;
-        var queueReadySummary = null;
-        var queueEmptySummary = null;
-        var fillRandomQueueBtn = null;
-        var queueBody = null;
-        var queueListEl = null;
-        var queueFeedbackEl = null;
         var stageColumn = null;
         var videoFeedbackActions = null;
         var videoResultBody = null;
@@ -1775,7 +1755,6 @@
         var hasCreatedPreviewVideo = false;
         var isAdvancedOpen = false;
         var isHistoryOpen = false;
-        var isQueueOpen = false;
 
         function setPreviewPlaceholderVisible(visible) {
           var show = !!visible;
@@ -1927,15 +1906,6 @@
           historyListEl = document.getElementById('historyList');
           historyEmptyState = document.getElementById('historyEmptyState');
           historyFeedbackEl = document.getElementById('historyFeedback');
-          openQueueBtn = document.getElementById('openQueueBtn');
-          closeQueueBtn = document.getElementById('closeQueueBtn');
-          queueBtnCount = document.getElementById('queueBtnCount');
-          queueReadySummary = document.getElementById('queueReadySummary');
-          queueEmptySummary = document.getElementById('queueEmptySummary');
-          fillRandomQueueBtn = document.getElementById('fillRandomQueueBtn');
-          queueBody = document.getElementById('queueBody');
-          queueListEl = document.getElementById('queueList');
-          queueFeedbackEl = document.getElementById('queueFeedback');
           stageColumn = document.getElementById('stageColumn');
           videoFeedbackActions = document.getElementById('videoFeedbackActions');
           videoResultBody = document.getElementById('videoResultBody');
@@ -3839,11 +3809,6 @@
             if (inspectorColumn) setClassState(inspectorColumn, 'is-history-open', false);
             if (openHistoryBtn) openHistoryBtn.setAttribute('aria-expanded', 'false');
           }
-          if (isAdvancedOpen && isQueueOpen) {
-            isQueueOpen = false;
-            if (inspectorColumn) setClassState(inspectorColumn, 'is-queue-open', false);
-            if (openQueueBtn) openQueueBtn.setAttribute('aria-expanded', 'false');
-          }
           if (inspectorColumn) {
             setClassState(inspectorColumn, 'is-advanced-open', isAdvancedOpen);
           }
@@ -3862,11 +3827,6 @@
             if (inspectorColumn) setClassState(inspectorColumn, 'is-advanced-open', false);
             if (openAdvancedBtn) openAdvancedBtn.setAttribute('aria-expanded', 'false');
           }
-          if (isHistoryOpen && isQueueOpen) {
-            isQueueOpen = false;
-            if (inspectorColumn) setClassState(inspectorColumn, 'is-queue-open', false);
-            if (openQueueBtn) openQueueBtn.setAttribute('aria-expanded', 'false');
-          }
           if (inspectorColumn) {
             setClassState(inspectorColumn, 'is-history-open', isHistoryOpen);
           }
@@ -3876,30 +3836,6 @@
           if (isHistoryOpen) {
             if (typeof renderVideoHistory === 'function') renderVideoHistory();
             if (historyBody) historyBody.scrollTop = 0;
-          }
-        }
-
-        function setQueuePanelOpen(nextOpen) {
-          isQueueOpen = !!nextOpen;
-          if (isQueueOpen && isAdvancedOpen) {
-            isAdvancedOpen = false;
-            if (inspectorColumn) setClassState(inspectorColumn, 'is-advanced-open', false);
-            if (openAdvancedBtn) openAdvancedBtn.setAttribute('aria-expanded', 'false');
-          }
-          if (isQueueOpen && isHistoryOpen) {
-            isHistoryOpen = false;
-            if (inspectorColumn) setClassState(inspectorColumn, 'is-history-open', false);
-            if (openHistoryBtn) openHistoryBtn.setAttribute('aria-expanded', 'false');
-          }
-          if (inspectorColumn) {
-            setClassState(inspectorColumn, 'is-queue-open', isQueueOpen);
-          }
-          if (openQueueBtn) {
-            openQueueBtn.setAttribute('aria-expanded', isQueueOpen ? 'true' : 'false');
-          }
-          if (isQueueOpen) {
-            if (typeof renderWeeklyQueue === 'function') renderWeeklyQueue();
-            if (queueBody) queueBody.scrollTop = 0;
           }
         }
 
@@ -3926,12 +3862,6 @@
           });
           safeOn(closeHistoryBtn, 'click', function () {
             setHistoryPanelOpen(false);
-          });
-          safeOn(openQueueBtn, 'click', function () {
-            setQueuePanelOpen(true);
-          });
-          safeOn(closeQueueBtn, 'click', function () {
-            setQueuePanelOpen(false);
           });
         }
 
@@ -11706,46 +11636,6 @@
         function saveVideoToHistory(blob, fileName, ext) {
           var snap = captureCurrentContentSnapshot();
 
-          // If exporting an MP4 for a draft already created from Antrean 7 Hari, attach the blob to that entry cleanly
-          if (blob && activeQueueDayIndex !== null && weeklyQueue[activeQueueDayIndex] && weeklyQueue[activeQueueDayIndex].historyId) {
-            var linkedId = weeklyQueue[activeQueueDayIndex].historyId;
-            for (var q = 0; q < videoHistoryList.length; q++) {
-              var existing = videoHistoryList[q];
-              if (existing && existing.id === linkedId && existing.title === snap.title && !historyBlobMemory[linkedId] && !historyBlobAvailableIds[linkedId]) {
-                existing.themeId = snap.themeId;
-                existing.isCustomText = snap.isCustomText;
-                existing.lang = snap.lang;
-                existing.hook = snap.hook;
-                existing.mainMessage = snap.mainMessage;
-                existing.steps = snap.steps;
-                existing.cta = snap.cta;
-                existing.vibe = snap.vibe;
-                existing.moodSetting = snap.moodSetting;
-                existing.soundKit = snap.soundKit;
-                existing.soundKitSetting = snap.soundKitSetting;
-                existing.soundVariationSeed = snap.soundVariationSeed;
-                existing.palette = snap.palette;
-                existing.icons = snap.icons;
-                existing.createdAt = Date.now();
-                existing.fileName = String(fileName || existing.fileName || 'motion-graphic.mp4');
-                existing.ext = ext === 'webm' ? 'webm' : 'mp4';
-
-                historyBlobMemory[linkedId] = blob;
-                historyBlobAvailableIds[linkedId] = true;
-                VideoBlobStore.put(linkedId, blob).then(function () {
-                  var keepIds = videoHistoryList.map(function (it) { return it.id; });
-                  VideoBlobStore.prune(keepIds);
-                });
-
-                persistVideoHistory();
-                if (isHistoryOpen) {
-                  renderVideoHistory();
-                }
-                return existing;
-              }
-            }
-          }
-
           var entryId = 'vid-' + Date.now() + '-' + Math.floor(Math.random() * 1000);
           var entry = {
             id: entryId,
@@ -11789,21 +11679,6 @@
             });
           }
 
-          // Link newly exported video to active queue day if matching
-          if (blob && activeQueueDayIndex !== null && weeklyQueue[activeQueueDayIndex]) {
-            var activeSlot = weeklyQueue[activeQueueDayIndex];
-            var slotTheme = getLocalizedThemeById(activeSlot.themeId);
-            var rawSlotTheme = findThemeBankItemById(activeSlot.themeId);
-            if ((slotTheme && slotTheme.title === snap.title) || (rawSlotTheme && rawSlotTheme.title === snap.title) || (activeSlot.themeId && activeSlot.themeId === snap.themeId)) {
-              activeSlot.historyId = entryId;
-              if (activeSlot.status === QUEUE_STATUS_EMPTY) {
-                activeSlot.status = QUEUE_STATUS_DRAFT;
-              }
-              persistWeeklyQueue();
-              renderWeeklyQueue();
-            }
-          }
-
           persistVideoHistory();
           if (isHistoryOpen) {
             renderVideoHistory();
@@ -11811,7 +11686,7 @@
           return entry;
         }
 
-        function updateHistoryStatus(entryId, nextStatus, skipQueueSync) {
+        function updateHistoryStatus(entryId, nextStatus) {
           if (CONTENT_STATUS_OPTIONS.indexOf(nextStatus) === -1) return;
           for (var i = 0; i < videoHistoryList.length; i++) {
             if (videoHistoryList[i].id === entryId) {
@@ -11822,9 +11697,6 @@
           persistVideoHistory();
           if (isHistoryOpen) {
             renderVideoHistory();
-          }
-          if (!skipQueueSync && typeof syncQueueStatusFromHistory === 'function') {
-            syncQueueStatusFromHistory(entryId, nextStatus);
           }
         }
 
@@ -12668,32 +12540,6 @@
           showExportCheckBanner(check.issues, mode, check.fixTab);
         }
 
-        // Antrean 7 Hari (Senin - Minggu / Mon - Sun): Canonical storage, localized display
-        var WEEKLY_QUEUE_STORAGE_KEY = 'mg_weekly_queue_v1';
-        var WEEKLY_QUEUE_DAYS = ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu', 'Minggu'];
-        var QUEUE_STATUS_EMPTY = 'Kosong';
-        var QUEUE_STATUS_DRAFT = 'Draft dibuat';
-        var QUEUE_STATUS_READY = 'Siap posting';
-        var QUEUE_STATUS_POSTED = 'Sudah diposting';
-        var VALID_QUEUE_STATUSES = [QUEUE_STATUS_EMPTY, QUEUE_STATUS_DRAFT, QUEUE_STATUS_READY, QUEUE_STATUS_POSTED];
-
-        var weeklyQueue = [];
-        var activeQueueDayIndex = null;
-        var queueFeedbackTimer = null;
-
-        function createDefaultWeeklyQueue() {
-          var arr = [];
-          for (var i = 0; i < WEEKLY_QUEUE_DAYS.length; i++) {
-            arr.push({
-              day: WEEKLY_QUEUE_DAYS[i],
-              themeId: '',
-              status: QUEUE_STATUS_EMPTY,
-              historyId: ''
-            });
-          }
-          return arr;
-        }
-
         function findThemeBankItemById(themeId) {
           if (!themeId) return null;
           for (var i = 0; i < THEME_BANK.length; i++) {
@@ -12702,445 +12548,10 @@
           return null;
         }
 
-        function showQueueFeedback(msg, isWarn) {
-          if (!queueFeedbackEl) return;
-          queueFeedbackEl.textContent = msg;
-          setClassState(queueFeedbackEl, 'is-warn', !!isWarn);
-          queueFeedbackEl.classList.add('is-visible');
-          if (queueFeedbackTimer) clearTimeout(queueFeedbackTimer);
-          queueFeedbackTimer = setTimeout(function () {
-            if (queueFeedbackEl) queueFeedbackEl.classList.remove('is-visible');
-            queueFeedbackTimer = null;
-          }, 4200);
-        }
-
-        function persistWeeklyQueue() {
-          try {
-            if (typeof window !== 'undefined' && window.localStorage) {
-              window.localStorage.setItem(WEEKLY_QUEUE_STORAGE_KEY, JSON.stringify(weeklyQueue));
-            }
-          } catch (_) {}
-          updateWeeklyQueueSummary();
-        }
-
-        function loadWeeklyQueue() {
-          weeklyQueue = createDefaultWeeklyQueue();
-          try {
-            if (typeof window !== 'undefined' && window.localStorage) {
-              var raw = window.localStorage.getItem(WEEKLY_QUEUE_STORAGE_KEY);
-              if (raw) {
-                var parsed = JSON.parse(raw);
-                if (Array.isArray(parsed)) {
-                  for (var i = 0; i < WEEKLY_QUEUE_DAYS.length; i++) {
-                    var item = parsed[i];
-                    if (!item || typeof item !== 'object') continue;
-                    var tId = item.themeId && findThemeBankItemById(item.themeId) ? item.themeId : '';
-                    var st = VALID_QUEUE_STATUSES.indexOf(item.status) !== -1 ? item.status : QUEUE_STATUS_EMPTY;
-                    if (!tId) st = QUEUE_STATUS_EMPTY;
-                    weeklyQueue[i] = {
-                      day: WEEKLY_QUEUE_DAYS[i],
-                      themeId: tId,
-                      status: st,
-                      historyId: typeof item.historyId === 'string' ? item.historyId : ''
-                    };
-                  }
-                }
-              }
-            }
-          } catch (_) {
-            weeklyQueue = createDefaultWeeklyQueue();
-          }
-          updateWeeklyQueueSummary();
-        }
-
-        function mapQueueStatusToHistory(qStatus) {
-          if (qStatus === QUEUE_STATUS_READY) return 'Siap Posting';
-          if (qStatus === QUEUE_STATUS_POSTED) return 'Sudah Diposting';
-          return 'Draft';
-        }
-
-        function mapHistoryStatusToQueue(hStatus) {
-          if (hStatus === 'Siap Posting') return QUEUE_STATUS_READY;
-          if (hStatus === 'Sudah Diposting') return QUEUE_STATUS_POSTED;
-          return QUEUE_STATUS_DRAFT;
-        }
-
-        function syncQueueStatusFromHistory(entryId, historyStatus) {
-          if (!entryId || !weeklyQueue.length) return;
-          var changed = false;
-          var mapped = mapHistoryStatusToQueue(historyStatus);
-          for (var i = 0; i < weeklyQueue.length; i++) {
-            if (weeklyQueue[i].historyId === entryId && weeklyQueue[i].status !== mapped) {
-              weeklyQueue[i].status = mapped;
-              changed = true;
-            }
-          }
-          if (changed) {
-            persistWeeklyQueue();
-            renderWeeklyQueue();
-          }
-        }
-
-        function updateWeeklyQueueSummary() {
-          var readyCount = 0;
-          var postedCount = 0;
-          var draftCount = 0;
-          var emptyCount = 0;
-
-          for (var i = 0; i < weeklyQueue.length; i++) {
-            var st = weeklyQueue[i].status;
-            if (st === QUEUE_STATUS_READY) readyCount++;
-            else if (st === QUEUE_STATUS_POSTED) postedCount++;
-            else if (st === QUEUE_STATUS_DRAFT) draftCount++;
-            else emptyCount++;
-          }
-
-          if (queueReadySummary) {
-            var line1 = t('queue.summaryReady', { count: readyCount }) || (readyCount + ' dari 7 video siap posting');
-            if (postedCount > 0) {
-              line1 += t('queue.summaryPostedSuffix', { count: postedCount }) || (' \u00B7 ' + postedCount + ' sudah diposting');
-            }
-            queueReadySummary.textContent = line1;
-          }
-
-          if (queueEmptySummary) {
-            var line2 = t('queue.summaryEmpty', { count: emptyCount }) || (emptyCount + ' slot masih kosong');
-            if (draftCount > 0) {
-              line2 += t('queue.summaryDraftSuffix', { count: draftCount }) || (' \u00B7 ' + draftCount + ' draft dibuat');
-            }
-            queueEmptySummary.textContent = line2;
-          }
-
-          if (queueBtnCount) {
-            var createdTotal = readyCount + postedCount + draftCount;
-            if (readyCount > 0) {
-              queueBtnCount.textContent = t('queue.badgeReady', { count: readyCount }) || (readyCount + '/7 siap');
-              setClassState(queueBtnCount, 'has-ready', true);
-            } else if (createdTotal > 0) {
-              queueBtnCount.textContent = t('queue.badgeFilled', { count: createdTotal }) || (createdTotal + '/7 terisi');
-              setClassState(queueBtnCount, 'has-ready', false);
-            } else {
-              queueBtnCount.textContent = '';
-              setClassState(queueBtnCount, 'has-ready', false);
-            }
-          }
-        }
-
-        function populateQueueThemeSelect(selectEl, selectedThemeId) {
-          if (!selectEl) return;
-          while (selectEl.firstChild) {
-            selectEl.removeChild(selectEl.firstChild);
-          }
-          var defaultOpt = document.createElement('option');
-          defaultOpt.value = '';
-          defaultOpt.textContent = t('daily.selectThemePlaceholder') || 'Pilih tema';
-          selectEl.appendChild(defaultOpt);
-
-          for (var g = 0; g < THEME_GROUPS.length; g++) {
-            var grp = THEME_GROUPS[g];
-            var optgroup = document.createElement('optgroup');
-            optgroup.label = getThemeGroupLabel(grp.id);
-            for (var ti = 0; ti < THEME_BANK.length; ti++) {
-              if (THEME_BANK[ti].group !== grp.id) continue;
-              var locTh = getLocalizedThemeById(THEME_BANK[ti].id) || THEME_BANK[ti];
-              var opt = document.createElement('option');
-              opt.value = THEME_BANK[ti].id;
-              opt.textContent = locTh.title;
-              optgroup.appendChild(opt);
-            }
-            if (optgroup.children.length > 0) {
-              selectEl.appendChild(optgroup);
-            }
-          }
-          selectEl.value = selectedThemeId || '';
-        }
-
-        function fillSevenRandomThemes() {
-          if (isExportingVideo) {
-            showQueueFeedback(t('queue.waitExportFill') || 'Tunggu proses unduh video selesai terlebih dahulu.', true);
-            return;
-          }
-
-          var lockedIds = {};
-          var slotsToFill = [];
-          for (var i = 0; i < weeklyQueue.length; i++) {
-            var slot = weeklyQueue[i];
-            if (slot.status !== QUEUE_STATUS_EMPTY && slot.themeId) {
-              lockedIds[slot.themeId] = true;
-            } else {
-              slotsToFill.push(i);
-            }
-          }
-
-          if (!slotsToFill.length) {
-            showQueueFeedback(t('queue.allSevenFilled') || 'Semua 7 hari sudah memiliki video. Ganti tema manual pada hari yang ingin diubah.', false);
-            return;
-          }
-
-          // Collect all available unique themes not already locked by created videos
-          var available = [];
-          for (var ti = 0; ti < THEME_BANK.length; ti++) {
-            if (!lockedIds[THEME_BANK[ti].id]) {
-              available.push(THEME_BANK[ti].id);
-            }
-          }
-
-          // Fisher-Yates shuffle to guarantee strictly zero duplicate themes across the week
-          for (var k = available.length - 1; k > 0; k--) {
-            var r = Math.floor(Math.random() * (k + 1));
-            var tmp = available[k];
-            available[k] = available[r];
-            available[r] = tmp;
-          }
-
-          for (var s = 0; s < slotsToFill.length; s++) {
-            var dayIdx = slotsToFill[s];
-            if (s < available.length) {
-              weeklyQueue[dayIdx].themeId = available[s];
-              weeklyQueue[dayIdx].status = QUEUE_STATUS_EMPTY;
-              weeklyQueue[dayIdx].historyId = '';
-            }
-          }
-
-          persistWeeklyQueue();
-          renderWeeklyQueue();
-          SoundEngine.unlock();
-          SoundEngine.play('click', false);
-
-          if (slotsToFill.length === WEEKLY_QUEUE_DAYS.length) {
-            showQueueFeedback(t('queue.filledAllSeven') || '7 tema berbeda sudah diisi untuk Senin–Minggu. Klik "Buat Video" pada hari yang siap dibuat.', false);
-          } else {
-            showQueueFeedback(t('queue.filledSomeSlots', { count: slotsToFill.length }) || (slotsToFill.length + ' slot kosong diisi tema unik tanpa duplikat.'), false);
-          }
-        }
-
-        function createVideoForQueueDay(dayIndex, triggerBtn) {
-          if (isExportingVideo) {
-            showQueueFeedback(t('queue.waitExportCreate') || 'Tunggu proses unduh MP4 selesai sebelum membuat video baru.', true);
-            return;
-          }
-          if (isGeneratingVideo) return;
-          var slot = weeklyQueue[dayIndex];
-          if (!slot) return;
-          var dayName = getLocalizedQueueDay(dayIndex);
-          var themeObj = getLocalizedThemeById(slot.themeId);
-          if (!themeObj) {
-            showQueueFeedback(t('queue.pickThemeFirst', { day: dayName }) || ('Pilih tema dulu untuk hari ' + dayName + '.'), true);
-            return;
-          }
-
-          runVideoGenerationFlow({
-            button: triggerBtn || null,
-            audioTag: 'Antrean:BuatVideo',
-            build: function () {
-              hideVideoFeedback();
-              hideExportCheckBanner();
-
-              var grpLabel = getThemeGroupLabel(themeObj.group);
-              persistMotionMoodSetting('auto');
-              persistSoundKitSetting('auto');
-              currentThemeMetaState = { type: 'queue', group: themeObj.group, dayIndex: dayIndex };
-              applyThemeToScenes(themeObj, themeObj.duration + ' \u00B7 ' + grpLabel + ' \u00B7 ' + dayName, true);
-              if (customThemeInput) customThemeInput.value = '';
-              syncDailyThemeSelectValue(themeObj.id);
-              refreshThemeMotionProfile();
-
-              // Save newly created draft to Riwayat Video & mark queue day as Draft dibuat
-              activeQueueDayIndex = dayIndex;
-              slot.status = QUEUE_STATUS_DRAFT;
-              var savedDraft = saveVideoToHistory(null, buildVideoFileName('mp4'), 'mp4');
-              slot.historyId = savedDraft ? savedDraft.id : '';
-              lastExportedCaptionSnapshot = savedDraft || captureCurrentContentSnapshot();
-
-              persistWeeklyQueue();
-              renderWeeklyQueue();
-              showThemeFeedback(buildVariationIndicatorText(), false, 6000);
-              showQueueFeedback(t('queue.videoCreatedDraft', { day: dayName }) || ('Video ' + dayName + ' dibuat (Draft). Tinjau di pratinjau, lalu klik Unduh MP4 di bawah video.'), false);
-              return true;
-            }
-          });
-        }
-
-        function setQueueDayStatus(dayIndex, nextStatus) {
-          var slot = weeklyQueue[dayIndex];
-          if (!slot || VALID_QUEUE_STATUSES.indexOf(nextStatus) === -1) return;
-          slot.status = nextStatus;
-
-          if (slot.historyId) {
-            updateHistoryStatus(slot.historyId, mapQueueStatusToHistory(nextStatus), true);
-          }
-
-          persistWeeklyQueue();
-          renderWeeklyQueue();
-          SoundEngine.unlock();
-          SoundEngine.play('click', false);
-          var dayName = getLocalizedQueueDay(dayIndex);
-          showQueueFeedback(t('queue.markedStatus', { day: dayName, status: getLocalizedQueueStatus(nextStatus) }) || (dayName + ' ditandai "' + getLocalizedQueueStatus(nextStatus) + '".'), false);
-        }
-
-        function copyCaptionForQueueDay(dayIndex, btnEl) {
-          var slot = weeklyQueue[dayIndex];
-          if (!slot) return;
-          var dayName = getLocalizedQueueDay(dayIndex);
-          var sourceSnap = null;
-          if (slot.historyId) {
-            for (var i = 0; i < videoHistoryList.length; i++) {
-              if (videoHistoryList[i].id === slot.historyId) {
-                sourceSnap = videoHistoryList[i];
-                break;
-              }
-            }
-          }
-          if (!sourceSnap && slot.themeId) {
-            var themeObj = getLocalizedThemeById(slot.themeId);
-            if (themeObj) {
-              sourceSnap = {
-                themeId: themeObj.id,
-                isCustomText: false,
-                title: themeObj.title,
-                hook: themeObj.hook,
-                mainMessage: themeObj.mainMessage,
-                steps: themeObj.steps,
-                cta: themeObj.cta
-              };
-            }
-          }
-          var captionText = buildPostingCaption(sourceSnap || captureCurrentContentSnapshot());
-          copyTextToClipboard(captionText).then(function (ok) {
-            if (btnEl) {
-              btnEl.textContent = ok
-                ? (t('buttons.copiedShort') || 'Disalin')
-                : (t('buttons.failedShort') || 'Gagal');
-              setTimeout(function () {
-                btnEl.textContent = t('buttons.copyCaptionShort') || 'Salin Caption';
-              }, 2200);
-            }
-            if (ok) {
-              showQueueFeedback(t('queue.captionCopiedForDay', { day: dayName }) || ('Caption disalin untuk ' + dayName + '.'), false);
-            }
-          });
-        }
-
-        function renderWeeklyQueue() {
-          updateWeeklyQueueSummary();
-          if (!queueListEl) return;
-          while (queueListEl.firstChild) {
-            queueListEl.removeChild(queueListEl.firstChild);
-          }
-
-          for (var i = 0; i < weeklyQueue.length; i++) {
-            (function (idx, slot) {
-              var dayName = getLocalizedQueueDay(idx);
-              var li = document.createElement('li');
-              li.className = 'queue-day-card' + (activeQueueDayIndex === idx ? ' is-active-day' : '');
-
-              // Top Row: Day label + Status badge
-              var topRow = document.createElement('div');
-              topRow.className = 'queue-day-top';
-
-              var dayTitle = document.createElement('h3');
-              dayTitle.className = 'queue-day-name';
-              dayTitle.textContent = dayName;
-
-              var badge = document.createElement('span');
-              badge.className = 'queue-status-badge';
-              badge.setAttribute('data-queue-status', slot.status);
-              badge.textContent = getLocalizedQueueStatus(slot.status);
-
-              topRow.appendChild(dayTitle);
-              topRow.appendChild(badge);
-              li.appendChild(topRow);
-
-              // Theme dropdown from ready-to-use theme bank
-              var selectEl = document.createElement('select');
-              selectEl.className = 'queue-theme-select';
-              selectEl.setAttribute('aria-label', t('queue.selectThemeForDayAria', { day: dayName }) || ('Pilih tema untuk hari ' + dayName));
-              populateQueueThemeSelect(selectEl, slot.themeId);
-
-              safeOn(selectEl, 'change', function () {
-                var chosenId = String(selectEl.value || '');
-                if (chosenId !== slot.themeId) {
-                  slot.themeId = chosenId;
-                  slot.status = QUEUE_STATUS_EMPTY;
-                  slot.historyId = '';
-                  if (activeQueueDayIndex === idx) {
-                    activeQueueDayIndex = null;
-                  }
-                  persistWeeklyQueue();
-                  renderWeeklyQueue();
-                }
-              });
-              li.appendChild(selectEl);
-
-              // Primary Action Row: Buat Video (+ Salin Caption when draft exists)
-              var actRow = document.createElement('div');
-              actRow.className = 'queue-day-actions';
-
-              var createBtn = document.createElement('button');
-              createBtn.type = 'button';
-              createBtn.className = 'btn ' + (slot.status === QUEUE_STATUS_EMPTY ? 'btn-primary' : 'btn-secondary') + ' btn-queue-create';
-              createBtn.textContent = t('buttons.createVideo') || 'Buat Video';
-              createBtn.disabled = !slot.themeId;
-              safeOn(createBtn, 'click', function () {
-                createVideoForQueueDay(idx, createBtn);
-              });
-              actRow.appendChild(createBtn);
-
-              if (slot.status !== QUEUE_STATUS_EMPTY) {
-                var capBtn = document.createElement('button');
-                capBtn.type = 'button';
-                capBtn.className = 'btn btn-secondary btn-queue-caption';
-                capBtn.textContent = t('buttons.copyCaptionShort') || 'Salin Caption';
-                safeOn(capBtn, 'click', function () {
-                  copyCaptionForQueueDay(idx, capBtn);
-                });
-                actRow.appendChild(capBtn);
-              }
-              li.appendChild(actRow);
-
-              // Status Progression Buttons (visible once video draft has been created)
-              if (slot.status !== QUEUE_STATUS_EMPTY) {
-                var statusRow = document.createElement('div');
-                statusRow.className = 'queue-status-actions';
-                statusRow.setAttribute('role', 'group');
-                statusRow.setAttribute('aria-label', t('queue.changeStatusForDayAria', { day: dayName }) || ('Ubah status konten ' + dayName));
-
-                var readyBtn = document.createElement('button');
-                readyBtn.type = 'button';
-                readyBtn.className = 'btn-queue-status' + (slot.status === QUEUE_STATUS_READY ? ' is-active' : '');
-                readyBtn.setAttribute('data-queue-target', QUEUE_STATUS_READY);
-                readyBtn.setAttribute('aria-pressed', slot.status === QUEUE_STATUS_READY ? 'true' : 'false');
-                readyBtn.textContent = getLocalizedQueueStatus(QUEUE_STATUS_READY);
-                safeOn(readyBtn, 'click', function () {
-                  setQueueDayStatus(idx, QUEUE_STATUS_READY);
-                });
-
-                var postedBtn = document.createElement('button');
-                postedBtn.type = 'button';
-                postedBtn.className = 'btn-queue-status' + (slot.status === QUEUE_STATUS_POSTED ? ' is-active' : '');
-                postedBtn.setAttribute('data-queue-target', QUEUE_STATUS_POSTED);
-                postedBtn.setAttribute('aria-pressed', slot.status === QUEUE_STATUS_POSTED ? 'true' : 'false');
-                postedBtn.textContent = getLocalizedQueueStatus(QUEUE_STATUS_POSTED);
-                safeOn(postedBtn, 'click', function () {
-                  setQueueDayStatus(idx, QUEUE_STATUS_POSTED);
-                });
-
-                statusRow.appendChild(readyBtn);
-                statusRow.appendChild(postedBtn);
-                li.appendChild(statusRow);
-              }
-
-              queueListEl.appendChild(li);
-            })(i, weeklyQueue[i]);
-          }
-        }
-
         function handleCreateNewVideo() {
           // Return to Mode Harian with reset theme picker without deleting video, caption, or history
           setAdvancedPanelOpen(false);
           setHistoryPanelOpen(false);
-          setQueuePanelOpen(false);
-          activeQueueDayIndex = null;
           hideVideoFeedback();
           hideExportCheckBanner();
           if (customThemeInput) {
@@ -14213,7 +13624,6 @@
           evaluateQualityChecklist();
           renderShariaQcReport();
           renderVideoHistory();
-          renderWeeklyQueue();
           renderPwaStatusBanner();
 
           // If a result card is currently visible, refresh its localized labels & theme title
@@ -14273,11 +13683,8 @@
         function bindProductionFeatures() {
           loadVideoHistory();
           renderVideoHistory();
-          loadWeeklyQueue();
-          renderWeeklyQueue();
           renderShariaQcReport();
 
-          safeOn(fillRandomQueueBtn, 'click', fillSevenRandomThemes);
           safeOn(copyCaptionBtn, 'click', handleCopyCaptionClick);
           captionPlatformBtns.forEach(function (chip) {
             safeOn(chip, 'click', function () {

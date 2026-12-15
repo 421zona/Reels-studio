@@ -47,7 +47,6 @@
     "newVideo": "Create New Video",
     "surpriseMe": "Surprise Me!",
     "makingVideo": "Creating video…",
-    "weeklyQueue": "7-Day Queue",
     "history": "History",
     "historyWithCount": "History ({count})",
     "advancedSettings": "Advanced",
@@ -76,7 +75,6 @@
     "createVariation": "Make Variation",
     "redownload": "Download Again",
     "createVideo": "Create Video",
-    "fillSevenRandom": "Fill 7 Random Themes",
     "downloadPng": "Download PNG"
   },
   "chips": {
@@ -584,45 +582,6 @@
     },
     "redownloading": "Downloading again: {fileName}",
     "fileUnavailable": "File is no longer cached. Tap \"Open\" then \"Download MP4\" to export again."
-  },
-  "queue": {
-    "title": "7-Day Queue",
-    "subtitle": "Monday – Sunday · Plan daily Reels",
-    "aria": "7-day content queue",
-    "closeAria": "Close 7-day queue",
-    "listAria": "Monday to Sunday content queue",
-    "days": [
-      "Monday",
-      "Tuesday",
-      "Wednesday",
-      "Thursday",
-      "Friday",
-      "Saturday",
-      "Sunday"
-    ],
-    "statuses": {
-      "Kosong": "Empty",
-      "Draft dibuat": "Draft Created",
-      "Siap posting": "Ready to Post",
-      "Sudah diposting": "Posted"
-    },
-    "summaryReady": "{count} of 7 videos ready to post",
-    "summaryPostedSuffix": " · {count} posted",
-    "summaryEmpty": "{count} slots still empty",
-    "summaryDraftSuffix": " · {count} drafts created",
-    "badgeReady": "{count}/7 ready",
-    "badgeFilled": "{count}/7 planned",
-    "waitExportFill": "Please wait until the current video export finishes.",
-    "allSevenFilled": "All 7 days already have videos. Change any day manually if needed.",
-    "filledAllSeven": "7 unique themes filled for Monday–Sunday. Tap \"Create Video\" on any day to start.",
-    "filledSomeSlots": "{count} empty slots filled with unique themes.",
-    "waitExportCreate": "Please wait for the MP4 download to finish before creating a new video.",
-    "pickThemeFirst": "Choose a theme for {day} first.",
-    "videoCreatedDraft": "{day} video created (Draft). Preview it above, then tap Download MP4.",
-    "markedStatus": "{day} marked as \"{status}\".",
-    "captionCopiedForDay": "Caption copied for {day}.",
-    "selectThemeForDayAria": "Choose theme for {day}",
-    "changeStatusForDayAria": "Update content status for {day}"
   },
   "sharia": {
     "accordionTitle": "Sharia Compliance QC",

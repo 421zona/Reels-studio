@@ -3995,35 +3995,6 @@
         border-top: 1px solid var(--border-subtle);
       }
 
-      .daily-advanced-row .btn-open-queue {
-        flex: 1 1 100%;
-        width: 100%;
-        min-height: 42px;
-        padding: 8px 14px;
-        border-radius: 11px;
-        font-size: 13px;
-        font-weight: 600;
-        gap: 7px;
-        justify-content: space-between;
-        white-space: nowrap;
-      }
-
-      .btn-open-queue-left {
-        display: inline-flex;
-        align-items: center;
-        gap: 7px;
-      }
-
-      .queue-btn-count {
-        font-size: 11.5px;
-        font-weight: 600;
-        color: var(--ink-muted);
-      }
-
-      .queue-btn-count.has-ready {
-        color: var(--terracotta);
-      }
-
       .daily-advanced-row .btn-open-history,
       .daily-advanced-row .btn-open-advanced {
         flex: 1 1 calc(50% - 4px);
@@ -4038,19 +4009,13 @@
       }
 
       .inspector-column.is-history-open .daily-mode-view,
-      .inspector-column.is-history-open .advanced-studio-sheet,
-      .inspector-column.is-history-open .queue-studio-sheet,
-      .inspector-column.is-queue-open .daily-mode-view,
-      .inspector-column.is-queue-open .advanced-studio-sheet,
-      .inspector-column.is-queue-open .history-studio-sheet,
-      .inspector-column.is-advanced-open .queue-studio-sheet {
+      .inspector-column.is-history-open .advanced-studio-sheet {
         display: none;
       }
 
-      /* Atur Lanjutan, Riwayat & Antrean 7 Hari (Sheets Inside Right Column) */
+      /* Atur Lanjutan & Riwayat (Sheets Inside Right Column) */
       .advanced-studio-sheet,
-      .history-studio-sheet,
-      .queue-studio-sheet {
+      .history-studio-sheet {
         display: none;
         flex-direction: column;
         height: 100%;
@@ -4059,8 +4024,7 @@
       }
 
       .inspector-column.is-advanced-open .advanced-studio-sheet,
-      .inspector-column.is-history-open .history-studio-sheet,
-      .inspector-column.is-queue-open .queue-studio-sheet {
+      .inspector-column.is-history-open .history-studio-sheet {
         display: flex;
         animation: studioSheetEnter 180ms ease-out;
       }
@@ -4263,249 +4227,6 @@
 
       .history-feedback.is-visible {
         display: block;
-      }
-
-      /* Antrean 7 Hari Panel & Day Cards */
-      .queue-summary-bar {
-        display: flex;
-        flex-direction: column;
-        gap: 9px;
-        padding: 11px 12px;
-        border-radius: 12px;
-        background-color: var(--canvas-soft);
-        border: 1px solid var(--border-subtle);
-      }
-
-      .queue-summary-stats {
-        display: flex;
-        flex-direction: column;
-        gap: 2px;
-      }
-
-      .queue-summary-primary {
-        margin: 0;
-        font-size: 13.5px;
-        font-weight: 700;
-        color: var(--ink);
-        line-height: 1.3;
-      }
-
-      .queue-summary-secondary {
-        margin: 0;
-        font-size: 12px;
-        font-weight: 500;
-        color: var(--ink-muted);
-        line-height: 1.35;
-      }
-
-      .btn-fill-random-queue {
-        width: 100%;
-        min-height: 38px;
-        padding: 7px 12px;
-        border-radius: 10px;
-        font-size: 12.5px;
-        font-weight: 600;
-        gap: 7px;
-      }
-
-      .queue-body {
-        flex: 1 1 auto;
-        min-height: 0;
-        overflow-y: auto;
-        -webkit-overflow-scrolling: touch;
-        padding: 14px 18px 22px;
-        display: flex;
-        flex-direction: column;
-        gap: 11px;
-      }
-
-      .queue-feedback {
-        display: none;
-        margin: 0;
-        padding: 9px 12px;
-        border-radius: 10px;
-        background-color: var(--sage-soft);
-        border: 1px solid var(--border-subtle);
-        color: var(--ink);
-        font-size: 12px;
-        font-weight: 500;
-        line-height: 1.4;
-      }
-
-      .queue-feedback.is-visible {
-        display: block;
-      }
-
-      .queue-feedback.is-warn {
-        background-color: var(--brown-soft);
-      }
-
-      .queue-list {
-        list-style: none;
-        margin: 0;
-        padding: 0;
-        display: flex;
-        flex-direction: column;
-        gap: 10px;
-      }
-
-      .queue-day-card {
-        padding: 12px 13px;
-        border-radius: 13px;
-        border: 1px solid var(--border);
-        background-color: var(--panel-bg);
-        display: flex;
-        flex-direction: column;
-        gap: 9px;
-        transition: border-color 140ms ease, box-shadow 140ms ease;
-      }
-
-      .queue-day-card.is-active-day {
-        border-color: var(--terracotta);
-        box-shadow: 0 0 0 1px var(--terracotta);
-      }
-
-      .queue-day-top {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 8px;
-      }
-
-      .queue-day-name {
-        margin: 0;
-        font-size: 13.5px;
-        font-weight: 700;
-        color: var(--ink);
-        letter-spacing: -0.01em;
-      }
-
-      .queue-status-badge {
-        display: inline-flex;
-        align-items: center;
-        padding: 3px 9px;
-        border-radius: 999px;
-        font-size: 11px;
-        font-weight: 700;
-        line-height: 1.25;
-        white-space: nowrap;
-        border: 1px solid var(--border);
-        background-color: var(--canvas-soft);
-        color: var(--ink-muted);
-      }
-
-      .queue-status-badge[data-queue-status="Draft dibuat"] {
-        background-color: var(--brown-soft);
-        border-color: var(--border);
-        color: var(--ink);
-      }
-
-      .queue-status-badge[data-queue-status="Siap posting"] {
-        background-color: var(--terracotta);
-        border-color: var(--terracotta);
-        color: var(--btn-primary-ink);
-      }
-
-      .queue-status-badge[data-queue-status="Sudah diposting"] {
-        background-color: var(--sage-action);
-        border-color: var(--sage-action);
-        color: var(--btn-primary-ink);
-      }
-
-      .queue-theme-select {
-        width: 100%;
-        min-height: 38px;
-        padding: 7px 32px 7px 11px;
-        border-radius: 10px;
-        border: 1px solid var(--border);
-        background-color: var(--canvas-soft);
-        color: var(--ink);
-        font-family: inherit;
-        font-size: 12.5px;
-        font-weight: 500;
-        line-height: 1.3;
-        cursor: pointer;
-        appearance: none;
-        -webkit-appearance: none;
-        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%236b645c' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
-        background-repeat: no-repeat;
-        background-position: right 9px center;
-        background-size: 15px 15px;
-        text-overflow: ellipsis;
-      }
-
-      .queue-theme-select:focus {
-        outline: none;
-        border-color: var(--terracotta);
-      }
-
-      .queue-day-actions {
-        display: flex;
-        align-items: center;
-        gap: 7px;
-      }
-
-      .queue-day-actions .btn-queue-create {
-        flex: 1 1 auto;
-        width: auto;
-        min-height: 36px;
-        padding: 6px 11px;
-        border-radius: 9px;
-        font-size: 12px;
-        font-weight: 600;
-        white-space: nowrap;
-      }
-
-      .queue-day-actions .btn-queue-caption {
-        flex: 0 0 auto;
-        width: auto;
-        min-height: 36px;
-        padding: 6px 10px;
-        border-radius: 9px;
-        font-size: 11.5px;
-        font-weight: 600;
-        white-space: nowrap;
-      }
-
-      .queue-status-actions {
-        display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 6px;
-      }
-
-      .btn-queue-status {
-        appearance: none;
-        -webkit-appearance: none;
-        min-height: 32px;
-        padding: 5px 8px;
-        border-radius: 8px;
-        border: 1px solid var(--border);
-        background-color: var(--canvas-soft);
-        color: var(--ink-muted);
-        font-family: inherit;
-        font-size: 11.5px;
-        font-weight: 600;
-        line-height: 1.2;
-        white-space: nowrap;
-        cursor: pointer;
-        transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
-      }
-
-      .btn-queue-status:hover {
-        border-color: var(--sage);
-        color: var(--ink);
-      }
-
-      .btn-queue-status.is-active[data-queue-target="Siap posting"] {
-        background-color: var(--terracotta);
-        border-color: var(--terracotta);
-        color: var(--btn-primary-ink);
-      }
-
-      .btn-queue-status.is-active[data-queue-target="Sudah diposting"] {
-        background-color: var(--sage-action);
-        border-color: var(--sage-action);
-        color: var(--btn-primary-ink);
       }
 
       .inspector-top {
@@ -7496,19 +7217,6 @@
             </div>
 
             <div class="daily-advanced-row">
-              <button type="button" class="btn btn-secondary btn-open-queue" id="openQueueBtn" aria-expanded="false" aria-controls="queueStudioSheet">
-                <span class="btn-open-queue-left">
-                  <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <rect x="3" y="4" width="18" height="17" rx="2" />
-                    <line x1="8" y1="2" x2="8" y2="6" />
-                    <line x1="16" y1="2" x2="16" y2="6" />
-                    <line x1="3" y1="10" x2="21" y2="10" />
-                    <polyline points="9 15 11 17 15 13" />
-                  </svg>
-                  <span data-i18n="buttons.weeklyQueue">Antrean 7 Hari</span>
-                </span>
-                <span class="queue-btn-count" id="queueBtnCount"></span>
-              </button>
               <button type="button" class="btn btn-secondary btn-open-history" id="openHistoryBtn" aria-expanded="false" aria-controls="historyStudioSheet">
                 <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                   <circle cx="12" cy="12" r="9" />
@@ -8347,51 +8055,6 @@
             </div>
           </div>
 
-          <!-- ANTREAN 7 HARI (SENIN - MINGGU — TERSEMBUNYI SECARA DEFAULT) -->
-          <div class="queue-studio-sheet" id="queueStudioSheet" data-i18n-aria="queue.aria" aria-label="Antrean konten 7 hari">
-            <div class="inspector-top">
-              <div class="advanced-sheet-header">
-                <div>
-                  <h2 class="inspector-title" data-i18n="queue.title">Antrean 7 Hari</h2>
-                  <p class="inspector-meta" data-i18n="queue.subtitle">Senin – Minggu · Siapkan konten harian</p>
-                </div>
-                <div class="sheet-header-actions">
-                  <div class="lang-toggle" role="group" data-i18n-aria="lang.switcherAria" aria-label="Pilih bahasa aplikasi">
-                    <button type="button" class="lang-toggle-btn is-active" data-lang-btn="id" aria-pressed="true" data-i18n="lang.idLabel">ID</button>
-                    <span class="lang-toggle-sep" aria-hidden="true">|</span>
-                    <button type="button" class="lang-toggle-btn" data-lang-btn="en" aria-pressed="false" data-i18n="lang.enLabel">EN</button>
-                  </div>
-                  <button type="button" class="btn btn-secondary btn-close-advanced" id="closeQueueBtn" data-i18n-aria="queue.closeAria" aria-label="Tutup antrean 7 hari">
-                    <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                      <line x1="18" y1="6" x2="6" y2="18" />
-                      <line x1="6" y1="6" x2="18" y2="18" />
-                    </svg>
-                    <span data-i18n="buttons.close">Tutup</span>
-                  </button>
-                </div>
-              </div>
-              <div class="queue-summary-bar" aria-live="polite">
-                <div class="queue-summary-stats">
-                  <p class="queue-summary-primary" id="queueReadySummary">0 dari 7 video siap posting</p>
-                  <p class="queue-summary-secondary" id="queueEmptySummary">7 slot masih kosong</p>
-                </div>
-                <button type="button" class="btn btn-primary btn-fill-random-queue" id="fillRandomQueueBtn">
-                  <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <path d="M16 3h5v5" />
-                    <path d="M4 20L21 3" />
-                    <path d="M21 16v5h-5" />
-                    <path d="M15 15l6 6" />
-                    <path d="M4 4l5 5" />
-                  </svg>
-                  <span data-i18n="buttons.fillSevenRandom">Isi 7 Tema Acak</span>
-                </button>
-              </div>
-            </div>
-            <div class="queue-body" id="queueBody">
-              <p class="queue-feedback" id="queueFeedback" role="status" aria-live="polite"></p>
-              <ul class="queue-list" id="queueList" data-i18n-aria="queue.listAria" aria-label="Daftar antrean konten Senin sampai Minggu"></ul>
-            </div>
-          </div>
         </aside>
       </div>
     </main>
