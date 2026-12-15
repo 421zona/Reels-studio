@@ -1,5 +1,11 @@
-// Smoke test runtime against the built dist/ using a headless browser.
+// Smoke test runtime against the built dist/ in a headless browser.
 // Complements scripts/verify-build.mjs, which only checks static artifacts.
+//
+// Semua pemeriksaan berjalan lewat satu sesi CDP di atas pipe
+// (--remote-debugging-pipe), bukan --dump-dom + --virtual-time-budget:
+// halaman ini punya loop animasi, jadi dump-dom di VPS kadang menggantung
+// atau membuang DOM sebelum render selesai (flaky). Dengan CDP kita bisa
+// menunggu halaman siap, membaca DOM, lalu memanggil hook ?debug=frame.
 import {spawn, spawnSync} from 'node:child_process';
 import fs from 'node:fs';
 import http from 'node:http';
@@ -76,7 +82,7 @@ await new Promise((resolve, reject) => {
   preview.listen(0, '127.0.0.1', resolve);
 });
 const port = String(preview.address().port);
-const url = `http://127.0.0.1:${port}/`;
+const baseUrl = `http://127.0.0.1:${port}/`;
 let finished = false;
 function cleanup() {
   if (!finished && preview.listening) {
@@ -90,7 +96,7 @@ process.on('SIGTERM', () => { cleanup(); process.exit(143); });
 async function waitForServer() {
   for (let i = 0; i < 40; i += 1) {
     try {
-      const response = await fetch(url, {signal: AbortSignal.timeout(3000)});
+      const response = await fetch(baseUrl, {signal: AbortSignal.timeout(3000)});
       if (response.ok) return true;
     } catch {
       // server belum siap
@@ -100,8 +106,44 @@ async function waitForServer() {
   return false;
 }
 
-function runChrome(profileDir) {
+// Satu frame ekspor per panggilan evaluate: render 1080x1920 lalu encode PNG
+// butuh beberapa ratus ms; memanggil satu per satu membuat tiap jawaban pendek
+// dan tidak terganggu batas waktu satu request.
+function frameExpression(ms) {
+  return `(() => {
+    try {
+      const u = window.__renderDebugFrame(${ms});
+      return JSON.stringify({ok: true, len: (u && u.length) || 0});
+    } catch (e) {
+      return JSON.stringify({ok: false, error: String((e && (e.name + ': ' + e.message)) || e)});
+    }
+  })()`;
+}
+
+const TIMELINE_EXPRESSION = `JSON.stringify((() => {
+  if (typeof window.__debugTimeline !== 'function') return {error: 'hook ?debug=frame tidak tersedia'};
+  const tl = window.__debugTimeline();
+  return {totalMs: tl.totalMs, scenes: tl.scenes || []};
+})())`;
+
+const DOM_PROBE_EXPRESSION = `JSON.stringify({
+  title: document.title,
+  hasSelect: !!document.getElementById('dailyThemeSelect'),
+  options: document.querySelectorAll('#dailyThemeSelect option').length
+})`;
+
+function newProfile() {
+  // Profil unik menghindari Chrome meneruskan URL ke instance lain yang sudah jalan.
+  return fs.mkdtempSync(path.join(os.tmpdir(), 'reels-smoke-'));
+}
+
+function removeProfile(profileDir) {
+  try { fs.rmSync(profileDir, {recursive: true, force: true}); } catch { /* best effort */ }
+}
+
+function runBrowserChecks() {
   return new Promise((resolve) => {
+    const profileDir = newProfile();
     const args = [
       '--headless=new',
       // Default off untuk CI/root; pakai SMOKE_SANDBOX=1 untuk menyalakan sandbox di lokal.
@@ -109,68 +151,209 @@ function runChrome(profileDir) {
       '--disable-gpu',
       '--disable-dev-shm-usage',
       `--user-data-dir=${profileDir}`,
-      // 12 dtk cukup untuk boot penuh; 30 dtk justru membuat Chrome tidak
-      // pernah selesai karena halaman menjadwalkan animasi tanpa henti.
-      '--virtual-time-budget=12000',
-      '--dump-dom',
-      url,
+      '--remote-debugging-pipe',
+      'about:blank',
     ];
-    const child = spawn(chrome, args, {cwd: root});
-    child.unref(); // jangan biarkan anak Chrome menahan event loop setelah close
-    let stdout = '';
+    const child = spawn(chrome, args, {cwd: root, stdio: ['ignore', 'ignore', 'pipe', 'pipe', 'pipe']});
+    const toChrome = child.stdio[3]; // browser membaca fd 3
+    const fromChrome = child.stdio[4]; // browser menulis fd 4
+    let buffer = '';
     let stderr = '';
-    child.stdout.on('data', (chunk) => { stdout += chunk; });
+    let nextId = 1;
+    const pending = new Map();
+    const pageErrors = [];
+    const eventWaiters = new Map();
+    let settled = false;
+    let stage = 'spawn';
+    const debug = process.env.SMOKE_DEBUG === '1';
+    const mark = (next) => { stage = next; if (debug) console.error('[smoke] ' + next); };
+
+    const finish = (report) => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(hardTimer);
+      try { child.kill('SIGKILL'); } catch { /* sudah mati */ }
+      setTimeout(() => { removeProfile(profileDir); resolve(report); }, 50);
+    };
+    const hardTimer = setTimeout(() => {
+      finish({errors: [`smoke: waktu habis 150 dtk di tahap ${stage}`], optionCount: 0, frameCount: 0});
+    }, 150000);
+
     child.stderr.on('data', (chunk) => { stderr += chunk; });
-    const timer = setTimeout(() => child.kill('SIGKILL'), 60000);
-    child.on('error', (error) => { clearTimeout(timer); resolve({stdout, stderr: stderr + String(error)}); });
-    child.on('close', () => { clearTimeout(timer); child.stdout.destroy(); child.stderr.destroy(); if (child.stdin) child.stdin.destroy(); resolve({stdout, stderr}); });
+    fromChrome.setEncoding('utf8');
+    fromChrome.on('data', (chunk) => {
+      buffer += chunk;
+      let idx;
+      while ((idx = buffer.indexOf('\0')) !== -1) {
+        const raw = buffer.slice(0, idx);
+        buffer = buffer.slice(idx + 1);
+        if (!raw) continue;
+        let message;
+        try { message = JSON.parse(raw); } catch { continue; }
+        if (message.method) {
+          if (message.method === 'Runtime.exceptionThrown') {
+            const detail = message.params && message.params.exceptionDetails;
+            const text = detail && detail.exception ? (detail.exception.description || detail.text) : 'exception';
+            pageErrors.push(String(text).split('\n')[0]);
+          }
+          const waiter = eventWaiters.get(message.method);
+          if (waiter) {
+            eventWaiters.delete(message.method);
+            waiter();
+          }
+          continue;
+        }
+        if (message.id && pending.has(message.id)) {
+          const handlers = pending.get(message.id);
+          pending.delete(message.id);
+          if (message.error) handlers.reject(new Error(message.error.message || JSON.stringify(message.error)));
+          else handlers.resolve(message.result || {});
+        }
+      }
+    });
+
+    const send = (method, params = {}, sessionId) => {
+      const id = nextId++;
+      const payload = JSON.stringify(sessionId ? {id, method, params, sessionId} : {id, method, params});
+      if (debug) console.error(`[smoke] -> ${id} ${method}`);
+      return new Promise((res, rej) => {
+        pending.set(id, {resolve: res, reject: rej});
+        toChrome.write(payload + '\0');
+      });
+    };
+    const waitEvent = (method, timeoutMs) => new Promise((resolveWait) => {
+      const timer = setTimeout(() => { eventWaiters.delete(method); resolveWait(false); }, timeoutMs);
+      eventWaiters.set(method, () => { clearTimeout(timer); resolveWait(true); });
+    });
+    const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+    (async () => {
+      const errors = [];
+      let optionCount = 0;
+      let frameCount = 0;
+      try {
+        mark('attach');
+        const created = await send('Target.createTarget', {url: 'about:blank'});
+        const attached = await send('Target.attachToTarget', {targetId: created.targetId, flatten: true});
+        const sessionId = attached.sessionId;
+        await send('Page.enable', {}, sessionId);
+        await send('Runtime.enable', {}, sessionId);
+        // Profil baru memasang service worker lalu memicu controllerchange ->
+        // location.reload() di tengah pemeriksaan. Matikan registrasinya untuk
+        // sesi uji ini saja; yang diuji DOM dan render ekspornya.
+        await send('Page.addScriptToEvaluateOnNewDocument', {
+          source: "try { navigator.serviceWorker.register = function () { return Promise.resolve(null); }; navigator.serviceWorker.addEventListener = function () {}; } catch (e) {}",
+        }, sessionId);
+
+        // --- Fase 1: halaman utama ---
+        mark('navigate');
+        const loadedHome = waitEvent('Page.loadEventFired', 30000);
+        await send('Page.navigate', {url: baseUrl}, sessionId);
+        await loadedHome;
+        mark('dom');
+        let dom = null;
+        for (let i = 0; i < 80 && !dom; i += 1) {
+          const probe = await send('Runtime.evaluate', {expression: DOM_PROBE_EXPRESSION, returnByValue: true}, sessionId);
+          let parsed = null;
+          try { parsed = JSON.parse(probe.result && probe.result.value); } catch { /* belum siap */ }
+          if (parsed && parsed.hasSelect && parsed.options > 0) dom = parsed;
+          else await sleep(250);
+        }
+        if (!dom) {
+          errors.push('UI tidak siap: judul/DOM aplikasi tidak render');
+        } else {
+          if (!String(dom.title).includes('Reel Studio')) errors.push('judul aplikasi tidak render');
+          if (!dom.hasSelect) errors.push('UI tema tidak render');
+          optionCount = dom.options;
+          if (optionCount < 20) errors.push(`terlalu sedikit opsi tema (${optionCount})`);
+        }
+
+        // --- Fase 2: render frame ekspor di tiap adegan (?debug=frame) ---
+        mark('navigate-debug');
+        const loadedDebug = waitEvent('Page.loadEventFired', 30000);
+        await send('Page.navigate', {url: `${baseUrl}?debug=frame`}, sessionId);
+        await loadedDebug;
+        let hookReady = false;
+        for (let i = 0; i < 80 && !hookReady; i += 1) {
+          const check = await send('Runtime.evaluate', {
+            expression: "typeof window.__renderDebugFrame === 'function' && typeof window.__debugTimeline === 'function'",
+            returnByValue: true,
+          }, sessionId);
+          hookReady = !!(check.result && check.result.value);
+          if (!hookReady) await sleep(250);
+        }
+        if (!hookReady) {
+          errors.push('hook ?debug=frame tidak tersedia');
+        } else {
+          mark('frames');
+          const timelineProbe = await send('Runtime.evaluate', {expression: TIMELINE_EXPRESSION, returnByValue: true}, sessionId);
+          let timeline = null;
+          try { timeline = JSON.parse(timelineProbe.result && timelineProbe.result.value); } catch { /* ditangani di bawah */ }
+          const scenes = (timeline && timeline.scenes) || [];
+          if (!timeline || timeline.error) {
+            errors.push('probe frame ekspor: ' + ((timeline && timeline.error) || 'timeline tidak terbaca'));
+          } else if (!scenes.length) {
+            errors.push('probe frame ekspor: tidak ada adegan di timeline');
+          } else {
+            // Dua titik per adegan: jendela efek (700 ms setelah potong) dan
+            // tengah adegan. Tiap frame satu evaluate supaya jawabannya pendek.
+            for (const scene of scenes) {
+              const span = Math.max(0, scene.endMs - scene.startMs);
+              const offsets = [Math.min(span - 1, 700), Math.floor(span / 2)];
+              for (const off of offsets) {
+                const ms = scene.startMs + Math.max(0, off);
+                mark(`frame ${scene.id} @${ms}`);
+                let rec = null;
+                try {
+                  const one = await send('Runtime.evaluate', {expression: frameExpression(ms), returnByValue: true}, sessionId);
+                  rec = JSON.parse(one.result && one.result.value);
+                } catch (error) {
+                  rec = {ok: false, error: String(error.message || error)};
+                }
+                if (!rec || !rec.ok) {
+                  errors.push(`frame ekspor adegan ${scene.id} @${ms} ms: ${(rec && rec.error) || 'tanpa pesan'}`);
+                } else if (!rec.len) {
+                  errors.push(`frame ekspor adegan ${scene.id} @${ms} ms: data URL kosong`);
+                }
+                frameCount += 1;
+                if (errors.length > 8) break;
+              }
+              if (errors.length > 8) break;
+            }
+          }
+        }
+        if (pageErrors.length) {
+          for (const text of pageErrors.slice(0, 5)) errors.push('error JS: ' + text);
+        }
+      } catch (error) {
+        errors.push('smoke: ' + String(error.message || error));
+      }
+      finish({errors, optionCount, frameCount});
+    })();
   });
 }
 
-async function tryRender() {
-  // Profil unik menghindari Chrome meneruskan URL ke instance lain yang sudah jalan.
-  const profileDir = fs.mkdtempSync(path.join(os.tmpdir(), 'reels-smoke-'));
-  try {
-    return await runChrome(profileDir);
-  } finally {
-    try { fs.rmSync(profileDir, {recursive: true, force: true}); } catch { /* best effort */ }
-  }
-}
-
-function evaluate(stdout, stderr) {
-  const errors = [];
-  if (!stdout.includes('Reel Studio')) errors.push('judul aplikasi tidak render');
-  if (!stdout.includes('id="dailyThemeSelect"')) errors.push('UI tema tidak render');
-  const selectMatch = stdout.match(/<select[^>]*id="dailyThemeSelect"[^>]*>([\s\S]*?)<\/select>/);
-  const optionCount = selectMatch ? (selectMatch[1].match(/<option\b/g) || []).length : 0;
-  if (optionCount < 20) errors.push(`terlalu sedikit opsi tema (${optionCount})`);
-  const browserErrors = stderr.match(/(Content Security Policy|Refused to|Uncaught)[^\n]*/gi) || [];
-  if (browserErrors.length) errors.push(...browserErrors.slice(0, 5));
-  return {errors, optionCount};
-}
-
 try {
-  if (!(await waitForServer())) throw new Error('preview server tidak merespons di ' + url);
+  if (!(await waitForServer())) throw new Error('preview server tidak merespons di ' + baseUrl);
   let result = null;
   for (let attempt = 1; attempt <= 2; attempt += 1) {
-    const rendered = await tryRender();
-    const evaluated = evaluate(rendered.stdout, rendered.stderr);
-    if (evaluated.errors.length === 0) {
-      result = evaluated;
+    const checked = await runBrowserChecks();
+    if (checked.errors.length === 0) {
+      result = checked;
       break;
     }
     if (attempt < 2) {
       console.error(`smoke-test: percobaan ${attempt} gagal, mencoba ulang:`);
-      for (const error of evaluated.errors) console.error(' -', error);
+      for (const error of checked.errors) console.error(' -', error);
     }
     if (attempt === 2) {
       console.error('smoke-test: GAGAL');
-      for (const error of evaluated.errors) console.error(' -', error);
+      for (const error of checked.errors) console.error(' -', error);
       process.exitCode = 1;
     }
   }
   if (result) {
-    console.log(`smoke-test: OK (DOM render, ${result.optionCount} opsi, tanpa error CSP/uncaught)`);
+    console.log(`smoke-test: OK (DOM render, ${result.optionCount} opsi, ${result.frameCount} frame ekspor, tanpa error CSP/uncaught)`);
   }
 } catch (error) {
   console.error('smoke-test: GAGAL —', error.message);
