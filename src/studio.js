@@ -2,7 +2,10 @@
       (function () {
         'use strict';
 
-        var TOTAL_DURATION_MS = 20000;
+        // Durasi dasar yang dipakai semua penulisan waktu (cue audio, label
+        // adegan). Tema boleh lebih panjang; applyTimeline() yang menyesuaikan.
+        var BASE_DURATION_MS = 20000;
+        var TOTAL_DURATION_MS = BASE_DURATION_MS;
 
         // =========================================================================
         // BILINGUAL i18n ENGINE (Bahasa Indonesia default 'id' | English 'en')
@@ -347,6 +350,62 @@
             fileName: 'scene-6.png'
           }
         ];
+
+        // Proporsi tiap adegan terhadap total. Diambil dari timeline 20 dtk
+        // yang lama supaya tema 20 dtk tidak berubah sepeser pun.
+        var SCENE_FRACTIONS = [0, 0.15, 0.35, 0.51665, 0.68335, 0.85, 1];
+
+        function formatSecondsLabel(ms) {
+          var sec = Math.round(ms / 100) / 10;
+          return (Math.abs(sec - Math.round(sec)) < 0.05 ? String(Math.round(sec)) : sec.toFixed(1).replace('.', ','));
+        }
+
+        // Durasi video mengikuti tema: adegan dibagi ulang menurut proporsi,
+        // label waktu ikut diperbarui, dan cue audio diskalakan saat dibangun.
+        function applyTimeline(durationMs) {
+          var total = Math.round(Number(durationMs) || BASE_DURATION_MS);
+          // Batas aman: di bawah 8 dtk tidak ada ruang untuk 6 adegan.
+          if (total < 8000) total = 8000;
+          if (total > 120000) total = 120000;
+          TOTAL_DURATION_MS = total;
+          for (var i = 0; i < SCENES.length; i++) {
+            var startFrac = SCENE_FRACTIONS[i];
+            var endFrac = SCENE_FRACTIONS[i + 1] !== undefined ? SCENE_FRACTIONS[i + 1] : 1;
+            SCENES[i].startMs = Math.round(startFrac * total);
+            SCENES[i].endMs = i + 1 < SCENES.length ? Math.round(endFrac * total) : total;
+            SCENES[i].timeRange = formatSecondsLabel(SCENES[i].startMs) + '\u2013' + formatSecondsLabel(SCENES[i].endMs) + ' dtk';
+          }
+          syncDurationLabels(total);
+          return total;
+        }
+
+        // Label durasi ada di dua tempat: daftar adegan (.scene-time) dan
+        // subjudul atas (.daily-subtitle). Keduanya harus ikut durasi tema.
+        function syncDurationLabels(totalMs) {
+          if (typeof document === 'undefined' || !document.querySelectorAll) return;
+          var total = totalMs || TOTAL_DURATION_MS;
+          var timeEls = document.querySelectorAll('.scene-time');
+          for (var t = 0; t < timeEls.length && t < SCENES.length; t++) {
+            timeEls[t].textContent = SCENES[t].timeRange;
+          }
+          var clockEl = document.getElementById('clockDisplay');
+          if (clockEl) {
+            var cur = (clockEl.textContent || '').match(/^\s*[\d.,]+/) || ['00.0'];
+            clockEl.textContent = cur[0].trim() + ' / ' + (total / 1000).toFixed(1) + ' dtk';
+          }
+          var subEl = document.querySelector('.daily-subtitle');
+          if (subEl) {
+            var txt = subEl.textContent || '';
+            var replaced = txt.replace(/^\s*\d+([.,]\d+)?\s*dtk/, formatSecondsLabel(total) + ' dtk');
+            if (replaced !== txt) subEl.textContent = replaced;
+          }
+        }
+
+        function themeDurationMs(styleId) {
+          var style = VISUAL_STYLES[styleId];
+          var ms = style && Number(style.durationMs);
+          return ms > 0 ? ms : BASE_DURATION_MS;
+        }
 
         // Flat Minimalist Lucide-Style 24x24 Line Icon Library (Consistent 2px stroke, zero living characters/faces)
         var ICON_CATEGORIES = [
@@ -2043,7 +2102,8 @@
           'warm-paper',
           'soft-retro',
           'night-calm',
-          'playful-clean'
+          'playful-clean',
+          'bluepr'
         ];
 
         var VISUAL_STYLES = {
@@ -2602,6 +2662,70 @@
             stepIdle: 'rgba(30, 107, 241, 0.18)',
             stepHeight: 20,
             stepRadius: 10
+          },
+          // Blueprint: biru teknik, grid putih tipis, garis & teks pucat, aksen
+          // kuning. Tidak jadi default — dipakai sebagai variasi tema.
+          bluepr: {
+            id: 'bluepr',
+            name: 'Blueprint',
+            desc: 'Biru teknik · grid · garis putih · aksen kuning',
+            swatches: ['#0E2A47', '#E8F1FA', '#F2C14E'],
+            canvasBg: '#0E2A47',
+            canvasGradStart: '#12375C',
+            canvasGradEnd: '#0A1E33',
+            layoutAlign: 'center',
+            ambientShape: 'circle',
+            ambientTop: 'rgba(30, 70, 110, 0.55)',
+            ambientBottom: 'rgba(242, 193, 78, 0.05)',
+            frameLine: 'rgba(226, 238, 250, 0.26)',
+            frameRadius: 10,
+            frameStyle: 'solid',
+            textureType: 'grid',
+            textureColor: 'rgba(226, 238, 250, 0.085)',
+            // Tema ini dipakai untuk materi yang butuh waktu lebih: 30 dtk.
+            durationMs: 30000,
+            progressTrack: 'rgba(226, 238, 250, 0.18)',
+            progressFill: '#F2C14E',
+            progressHeight: 4,
+            progressRadius: 2,
+            progressTick: 'rgba(14, 42, 71, 0.9)',
+            headlineFont: 'sans',
+            headlineScale: 1,
+            ink: '#EAF2FA',
+            primary: '#9CCBF0',
+            secondary: '#F2C14E',
+            iconWrapSize: 236,
+            iconSvgSize: 146,
+            iconWrapGap: 96,
+            iconPrimary: '#EAF2FA',
+            iconSecondary: '#F2C14E',
+            iconFillPrimary: 'rgba(156, 203, 240, 0.06)',
+            iconFillSecondary: 'rgba(242, 193, 78, 0.08)',
+            iconCap: 'round',
+            strokeScale: 0.9,
+            haloPrimaryBg: 'rgba(156, 203, 240, 0.08)',
+            haloPrimaryBorder: 'rgba(156, 203, 240, 0.32)',
+            haloWarmBg: 'rgba(242, 193, 78, 0.07)',
+            haloWarmBorder: 'rgba(242, 193, 78, 0.36)',
+            haloShape: 'double-circle',
+            haloOuterRing: 'rgba(156, 203, 240, 0.07)',
+            highlightRingColor: null,
+            highlightRingDashed: false,
+            highlightDotColor: null,
+            kwStyle: 'marker',
+            kwPrimaryColor: 'rgba(242, 193, 78, 0.30)',
+            kwSecondaryColor: 'rgba(242, 193, 78, 0.26)',
+            particleA: 'rgba(226, 238, 250, 0.30)',
+            particleB: 'rgba(242, 193, 78, 0.34)',
+            particleShape: 'square',
+            particleCount: 4,
+            ruleColor: 'rgba(226, 238, 250, 0.55)',
+            ruleWidth: 78,
+            ruleHeight: 2,
+            stepDone: 'rgba(242, 193, 78, 0.62)',
+            stepIdle: 'rgba(226, 238, 250, 0.2)',
+            stepHeight: 6,
+            stepRadius: 3
           }
         };
 
@@ -3291,7 +3415,8 @@
             if (!voice) continue;
 
             var jitterOffset = item.jitter > 0 ? Math.round((prng() * 2 - 1) * item.jitter) : 0;
-            var ms = item.ms + jitterOffset;
+            // Rencana cue ditulis untuk 20 dtk; tema lain menskalakan posisinya.
+            var ms = item.ms * (TOTAL_DURATION_MS / BASE_DURATION_MS) + jitterOffset;
 
             // Enforce 150-350ms minimum silence gap between foley accents so audio stays crisp & breathable
             var minGapMs = 185 + Math.round(prng() * 55);
@@ -5325,6 +5450,18 @@
             } else {
               document.documentElement.setAttribute('data-style', key);
             }
+          }
+          // Durasi video mengikuti tema: tema 20 dtk tetap 20 dtk, tema
+          // panjang (mis. Blueprint) membagi ulang semua adegan.
+          var styleMs = applyTimeline(themeDurationMs(key));
+          if (typeof elapsedMs === 'number' && elapsedMs > styleMs) elapsedMs = 0;
+          // Daftar adegan & jam timeline dibangun saat init, jadi labelnya
+          // disegarkan setelah DOM selesai (satu tick) agar tidak ditimpa
+          // nilai lama dari bootstrap.
+          if (typeof setTimeout === 'function') {
+            setTimeout(function () {
+              syncDurationLabels(TOTAL_DURATION_MS);
+            }, 0);
           }
           syncVisualFavoriteIndicators();
           refreshThemeMotionProfile();
@@ -7605,7 +7742,8 @@
             scrubberFill.style.transform = 'scaleX(' + ratio + ')';
           }
           if (clockDisplay) {
-            clockDisplay.textContent = t('studio.clockFormat', { current: formatSeconds(safeMs) }) || (formatSeconds(safeMs) + ' / 20.0 dtk');
+            var clockTotal = (TOTAL_DURATION_MS / 1000).toFixed(1);
+            clockDisplay.textContent = t('studio.clockFormat', { current: formatSeconds(safeMs), total: clockTotal }) || (formatSeconds(safeMs) + ' / ' + clockTotal + ' dtk');
           }
           if (scrubberBar) {
             scrubberBar.setAttribute('aria-valuenow', (safeMs / 1000).toFixed(1));
@@ -13831,7 +13969,9 @@
             if (Array.isArray(panelLabels) && panelLabels[i]) {
               SCENES[i].panelLabel = panelLabels[i];
             }
-            if (Array.isArray(timeRanges) && timeRanges[i]) {
+            // Label waktu hanya dipakai untuk durasi dasar. Tema yang lebih
+            // panjang dihitung ulang di bawah, jangan ditimpa string i18n.
+            if (Array.isArray(timeRanges) && timeRanges[i] && TOTAL_DURATION_MS === BASE_DURATION_MS) {
               SCENES[i].timeRange = timeRanges[i];
             }
             if (Array.isArray(defScenes) && defScenes[i]) {
@@ -13841,6 +13981,9 @@
               SCENES[0].defaultLines = HOOK_PRESETS[0].lines;
             }
           }
+          // Durasi bisa bukan 20 dtk (mis. Blueprint 30 dtk); hitung ulang
+          // label waktu supaya tidak kembali ke angka tema dasar.
+          applyTimeline(TOTAL_DURATION_MS);
 
           if (!shouldRefreshActiveContent) return;
 
@@ -13981,6 +14124,7 @@
 
           syncLanguageToggleButtons();
           applyStaticDomTranslations();
+          syncDurationLabels(TOTAL_DURATION_MS);
           syncLocalizedDefaultPresetsAndScenes(true);
 
           // Re-render all dynamic controls and panels in the newly selected language
@@ -14216,6 +14360,12 @@
             return { sampleRate: sr, durationSec: Math.round(buf.duration * 100) / 100, cues: out, ambience: ambience };
           };
 
+          window.__debugTimeline = function () {
+            return {
+              totalMs: TOTAL_DURATION_MS,
+              scenes: SCENES.map(function (s) { return { id: s.id, startMs: s.startMs, endMs: s.endMs }; })
+            };
+          };
           window.__renderDebugFrame = function (ms) {
             var theme = VISUAL_STYLES[currentVisualStyle] || VISUAL_STYLES.warm;
             var backdrop = buildVideoBackdropCanvas(theme);
