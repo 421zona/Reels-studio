@@ -390,6 +390,13 @@
           return Math.max(1, Math.min(1.5, TOTAL_DURATION_MS / BASE_DURATION_MS));
         }
 
+        // Saklar debug ekspor: window.__finishing = {grain:false} mematikan
+        // lapisan tertentu saat mengukur kontribusinya. Satu sumber untuk
+        // render frame maupun widget adegan (cahaya stempel di scene 5).
+        function getFxFlags() {
+          return (typeof window !== 'undefined' && window.__finishing) || {};
+        }
+
         function effectiveDurationMs() {
           return durationOverrideMs > 0 ? durationOverrideMs : themeDurationMs(currentVisualStyle);
         }
@@ -10046,7 +10053,7 @@
               // @keyframes stampBloom di pratinjau.
               var bloomMs = localMs - 520 * beatScale();
               var bloomWindow = 700 * beatScale();
-              if (fxFlags.stampBloom !== false && bloomMs >= 0 && bloomMs < bloomWindow) {
+              if (getFxFlags().stampBloom !== false && bloomMs >= 0 && bloomMs < bloomWindow) {
                 if (typeof window !== 'undefined') window.__stampBloomHits = (window.__stampBloomHits || 0) + 1;
                 var bloomP = bloomMs / bloomWindow;
                 var bloomAlpha = Math.sin(Math.PI * Math.min(1, bloomP * 1.12)) * 0.30;
@@ -10214,7 +10221,7 @@
           var safeMs = Math.max(0, Math.min(TOTAL_DURATION_MS, timeMs));
           // Saklar debug: window.__finishing = {grain:false} untuk mengukur
           // kontribusi tiap lapisan finishing secara terpisah.
-          var fxFlags = (typeof window !== 'undefined' && window.__finishing) || {};
+          var fxFlags = getFxFlags();
           ctx.clearRect(0, 0, 1080, 1920);
 
           // Kamera: dorongan pelan (1,018 + 1%) dan drift beberapa piksel.
