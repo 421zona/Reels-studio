@@ -86,6 +86,40 @@ function isStaticAssetRequest(request) {
   }
 }
 
+// Nama bundle ber-hash: /assets/index-BlfqNs46.js -> keluarga /assets/index.js.
+// Dipakai untuk membuang bundle lama dari STATIC_CACHE saat bundle baru masuk,
+// supaya tiap deploy tidak menumpuk ~650 kB di perangkat pengguna.
+function assetFamilyKey(pathname) {
+  var match = pathname.match(/^(.*\/)([^\/]*?)-[A-Za-z0-9_-]{8,}(\.[a-z0-9]+)$/i);
+  if (!match) return null;
+  return match[1] + match[2] + match[3];
+}
+
+function pruneOldAssetFamily(cache, requestUrl) {
+  var current;
+  try {
+    current = new URL(requestUrl, self.location.href);
+  } catch (_) {
+    return Promise.resolve();
+  }
+  if (current.pathname.indexOf('/assets/') === -1) return Promise.resolve();
+  var family = assetFamilyKey(current.pathname);
+  if (!family) return Promise.resolve();
+  return cache.keys().then(function (keys) {
+    return Promise.all(keys.map(function (key) {
+      var keyPath;
+      try {
+        keyPath = new URL(key.url, self.location.href).pathname;
+      } catch (_) {
+        return null;
+      }
+      if (keyPath === current.pathname) return null;
+      if (assetFamilyKey(keyPath) === family) return cache.delete(key);
+      return null;
+    }));
+  }).catch(function () {});
+}
+
 self.addEventListener('install', function (event) {
   event.waitUntil(
     caches.open(SHELL_CACHE).then(function (cache) {
@@ -160,7 +194,9 @@ self.addEventListener('fetch', function (event) {
           var fetchPromise = fetch(request)
             .then(function (networkResponse) {
               if (networkResponse && networkResponse.ok && networkResponse.type === 'basic') {
-                cache.put(request, networkResponse.clone()).catch(function () {});
+                cache.put(request, networkResponse.clone())
+                  .then(function () { return pruneOldAssetFamily(cache, request.url); })
+                  .catch(function () {});
               }
               return networkResponse;
             })

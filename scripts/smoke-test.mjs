@@ -311,11 +311,14 @@ function runBrowserChecks() {
           } else if (!scenes.length) {
             errors.push('probe frame ekspor: tidak ada adegan di timeline');
           } else {
-            // Dua titik per adegan: jendela efek (700 ms setelah potong) dan
-            // tengah adegan. Tiap frame satu evaluate supaya jawabannya pendek.
+            // Satu titik per adegan: 700 ms setelah potong, tepat di jendela
+            // efek (bloom stempel dll.). Cukup untuk menangkap error render,
+            // dan hemat memori: cgroup VPS 2 GB sempat membunuh renderer kalau
+            // 12 frame 1080x1920 dirender beruntun.
+            try { await send('HeapProfiler.enable', {}, sessionId); } catch { /* opsional */ }
             for (const scene of scenes) {
               const span = Math.max(0, scene.endMs - scene.startMs);
-              const offsets = [Math.min(span - 1, 700), Math.floor(span / 2)];
+              const offsets = [Math.min(span - 1, 700)];
               for (const off of offsets) {
                 const ms = scene.startMs + Math.max(0, off);
                 mark(`frame ${scene.id} @${ms}`);
@@ -332,6 +335,7 @@ function runBrowserChecks() {
                   errors.push(`frame ekspor adegan ${scene.id} @${ms} ms: data URL kosong`);
                 }
                 frameCount += 1;
+                try { await send('HeapProfiler.collectGarbage', {}, sessionId); } catch { /* opsional */ }
                 if (errors.length > 8) break;
               }
               if (errors.length > 8) break;
