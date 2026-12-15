@@ -30,9 +30,9 @@ Aplikasi studio motion graphic vertikal **9:16 (1080×1920)** untuk membuat Reel
 
 ## Proteksi Kode
 
-- Build produksi menggunakan **minifikasi penuh** (JS & CSS tanpa source map) dan **obfuscation JavaScript ringan** melalui plugin Vite. `javascript-obfuscator` dipin ke **`5.9.1`** agar rantai dependensinya bebas dari kerentanan `minimatch` (`npm audit` → 0 temuan).
-- Dependensi dipangkas hanya pada yang benar-benar dipakai: `mp4-muxer` dan `vite` untuk runtime/build, plus `typescript`, `esbuild`, `@types/node`, dan obfuscator untuk build. Tidak ada React, Tailwind, Express, dotenv, atau Gemini SDK yang tersisa.
-- **Catatan jujur:** Obfuscation hanya menyulitkan penyalinan atau pembacaan kode secara langsung, **bukan enkripsi penuh**. Karena aplikasi web dijalankan di sisi browser, kode tetap dapat dianalisis oleh pihak yang memiliki alat *reverse-engineering*.
+- Build produksi memakai **minifikasi penuh** (JS & CSS, tanpa source map). Tidak ada obfuscator: repo ini publik, jadi obfuscation tidak melindungi apa pun — dulu memakan ~93% waktu build (16-18 dtk dari ~19 dtk) dan membuat debug produksi sulit. Sekarang build selesai ~1-2 dtk dan bundle ~366 kB (sebelumnya ~656 kB setelah obfuscate).
+- Dependensi dipangkas hanya pada yang benar-benar dipakai: `mp4-muxer` untuk runtime; `vite`, `typescript`, `esbuild`, `@types/node` untuk build (semua di `devDependencies`). Tidak ada React, Tailwind, Express, dotenv, atau Gemini SDK.
+- **Catatan jujur:** kode yang dijalankan di browser selalu bisa dibaca siapa pun yang membuka DevTools. Satu-satunya yang benar-benar melindungi adalah kode yang tidak dikirim ke browser (server) atau lisensi — bukan minifikasi.
 
 ---
 
@@ -41,7 +41,7 @@ Aplikasi studio motion graphic vertikal **9:16 (1080×1920)** untuk membuat Reel
 ```text
 .
 ├── index.html                  # Shell HTML + CSS + bootstrap; logika ada di src/studio.js
-├── vite.config.ts              # Konfigurasi build Vite (base: './', minify & obfuscation ringan)
+├── vite.config.ts              # Konfigurasi build Vite (base: './', minify esbuild)
 ├── LICENSE                     # Hak cipta (421zona)
 ├── package.json
 ├── scripts/
@@ -77,7 +77,7 @@ dist/
 ├── offline.html
 ├── .nojekyll
 └── assets/
-    ├── index-*.js              # Bundle JS hasil build (minified & obfuscated ringan, path relatif ./)
+    ├── index-*.js              # Bundle JS hasil build (minified, path relatif ./)
     └── icons/
         ├── icon-192.png
         ├── icon-512.png

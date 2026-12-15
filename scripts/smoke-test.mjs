@@ -191,6 +191,9 @@ function runBrowserChecks() {
         let message;
         try { message = JSON.parse(raw); } catch { continue; }
         if (message.method) {
+          if (message.method === 'Inspector.targetCrashed') {
+            pageErrors.push('renderer crash');
+          }
           if (message.method === 'Runtime.exceptionThrown') {
             const detail = message.params && message.params.exceptionDetails;
             const text = detail && detail.exception ? (detail.exception.description || detail.text) : 'exception';
@@ -212,12 +215,24 @@ function runBrowserChecks() {
       }
     });
 
-    const send = (method, params = {}, sessionId) => {
+    const send = (method, params = {}, sessionId, timeoutMs = 0) => {
       const id = nextId++;
       const payload = JSON.stringify(sessionId ? {id, method, params, sessionId} : {id, method, params});
       if (debug) console.error(`[smoke] -> ${id} ${method}`);
       return new Promise((res, rej) => {
-        pending.set(id, {resolve: res, reject: rej});
+        let timer = null;
+        if (timeoutMs > 0) {
+          timer = setTimeout(() => {
+            if (pending.has(id)) {
+              pending.delete(id);
+              rej(new Error(`tidak dijawab dalam ${timeoutMs} ms`));
+            }
+          }, timeoutMs);
+        }
+        pending.set(id, {
+          resolve: (value) => { if (timer) clearTimeout(timer); res(value); },
+          reject: (error) => { if (timer) clearTimeout(timer); rej(error); },
+        });
         toChrome.write(payload + '\0');
       });
     };
@@ -238,6 +253,7 @@ function runBrowserChecks() {
         const sessionId = attached.sessionId;
         await send('Page.enable', {}, sessionId);
         await send('Runtime.enable', {}, sessionId);
+        try { await send('Inspector.enable', {}, sessionId); } catch { /* opsional */ }
         // Profil baru memasang service worker lalu memicu controllerchange ->
         // location.reload() di tengah pemeriksaan. Matikan registrasinya untuk
         // sesi uji ini saja; yang diuji DOM dan render ekspornya.
@@ -305,7 +321,7 @@ function runBrowserChecks() {
                 mark(`frame ${scene.id} @${ms}`);
                 let rec = null;
                 try {
-                  const one = await send('Runtime.evaluate', {expression: frameExpression(ms), returnByValue: true}, sessionId);
+                  const one = await send('Runtime.evaluate', {expression: frameExpression(ms), returnByValue: true}, sessionId, 20000);
                   rec = JSON.parse(one.result && one.result.value);
                 } catch (error) {
                   rec = {ok: false, error: String(error.message || error)};
