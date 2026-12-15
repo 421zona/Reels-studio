@@ -1,6 +1,9 @@
 import {buildAacAudioSpecificConfig, getMpeg4SampleRateIndex} from './lib/audio-config.js';
 import {drawRoundedRect, traceSvgPathToCanvas} from './lib/canvas-shapes.js';
 import {normalizeCaptionPlatform, getCaptionPlatformTagCount, mapThemeGroupToTagCategory} from './lib/caption.js';
+import {renderMixedVideoAudioBuffer as renderMixedExportAudio} from './export/audio-mix.js';
+import {exportVideoViaWebCodecs as exportVideoWebCodecs} from './export/webcodecs.js';
+import {exportVideoViaMediaRecorder as exportVideoRecorder} from './export/mediarecorder.js';
 import './styles.css';
 
       (function () {
@@ -10434,142 +10437,18 @@ import './styles.css';
 
         // Offline Non-Musical Stereo Audio Renderer (48000/44100 Hz, 2 Channels: Ambience + Ripple + 1-per-Transition Whoosh + Narration)
         function renderMixedVideoAudioBuffer(sampleRate) {
-          return new Promise(function (resolve) {
-            var OfflineCtx = window.OfflineAudioContext || window.webkitOfflineAudioContext;
-            if (typeof OfflineCtx !== 'function') {
-              resolve(null);
-              return;
-            }
-            try {
-              var sr = sampleRate === 44100 ? 44100 : 48000;
-              var durationSec = TOTAL_DURATION_MS / 1000;
-              var frameCount = Math.ceil(sr * durationSec);
-              var offline = new OfflineCtx(2, frameCount, sr);
-
-              // Build true 2-channel stereo noise buffers for non-musical ambience, ripple & 1-per-transition whoosh
-              var effectiveKitGain = getEffectiveSoundKitGain();
-              if (soundEnabled && effectiveKitGain > 0.001) {
-                var offKitGain = offline.createGain();
-                offKitGain.gain.setValueAtTime(effectiveKitGain, 0);
-                offKitGain.connect(offline.destination);
-
-                var noiseLen = Math.floor(sr * 2);
-                var whiteBuf = offline.createBuffer(2, noiseLen, sr);
-                var pinkBuf = offline.createBuffer(2, noiseLen, sr);
-                var wL = whiteBuf.getChannelData(0);
-                var wR = whiteBuf.numberOfChannels > 1 ? whiteBuf.getChannelData(1) : wL;
-                var pL = pinkBuf.getChannelData(0);
-                var pR = pinkBuf.numberOfChannels > 1 ? pinkBuf.getChannelData(1) : pL;
-                var b0 = 0, b1 = 0, b2 = 0, b3 = 0, b4 = 0, b5 = 0, b6 = 0;
-                for (var i = 0; i < noiseLen; i++) {
-                  var white = Math.random() * 2 - 1;
-                  wL[i] = white;
-                  if (wR !== wL) wR[i] = white;
-                  b0 = 0.99886 * b0 + white * 0.0555179;
-                  b1 = 0.99332 * b1 + white * 0.0750759;
-                  b2 = 0.96900 * b2 + white * 0.1538520;
-                  b3 = 0.86650 * b3 + white * 0.3104856;
-                  b4 = 0.55000 * b4 + white * 0.5329522;
-                  b5 = -0.7616 * b5 - white * 0.0168980;
-                  var pinkVal = Math.max(-0.98, Math.min(0.98, (b0 + b1 + b2 + b3 + b4 + b5 + b6 + white * 0.5362) * 0.14));
-                  pL[i] = pinkVal;
-                  if (pR !== pL) pR[i] = pinkVal;
-                  b6 = white * 0.115926;
-                }
-
-                // Kit-tailored room-air ambience around -28 dB (strictly non-musical)
-                var offAmbCfg = getActiveSoundKitConfig().ambience || { hp: 85, lp: 640, gain: 0.036 };
-                var ambSrc = offline.createBufferSource();
-                ambSrc.buffer = pinkBuf;
-                ambSrc.loop = true;
-                var hp = offline.createBiquadFilter();
-                hp.type = 'highpass';
-                hp.frequency.value = offAmbCfg.hp;
-                var lp = offline.createBiquadFilter();
-                lp.type = 'lowpass';
-                lp.frequency.setValueAtTime(offAmbCfg.lp * 0.62, 0);
-                lp.frequency.linearRampToValueAtTime(offAmbCfg.lp, 3.2);
-                lp.frequency.linearRampToValueAtTime(offAmbCfg.lp * 1.18, durationSec * 0.55);
-                lp.frequency.linearRampToValueAtTime(offAmbCfg.lp, durationSec * 0.8);
-                var ambGain = offline.createGain();
-                // Ambience bernapas: masuk pelan 1,4 dtk, menguat 16% di tengah,
-                // lalu menutup 1,1 dtk terakhir — tidak lagi datar sepanjang video.
-                var ambBase = offAmbCfg.gain;
-                var ambMid = durationSec * 0.52;
-                ambGain.gain.setValueAtTime(0.0001, 0);
-                ambGain.gain.linearRampToValueAtTime(ambBase * 0.55, 0.55);
-                ambGain.gain.linearRampToValueAtTime(ambBase, 1.4);
-                ambGain.gain.linearRampToValueAtTime(ambBase * 1.16, ambMid);
-                ambGain.gain.linearRampToValueAtTime(ambBase, Math.min(durationSec - 1.1, ambMid + 3.4));
-                ambGain.gain.setValueAtTime(ambBase, Math.max(0.5, durationSec - 1.1));
-                ambGain.gain.linearRampToValueAtTime(0.0001, durationSec);
-                ambSrc.connect(hp);
-                hp.connect(lp);
-                lp.connect(ambGain);
-                ambGain.connect(offKitGain);
-                ambSrc.start(0);
-                ambSrc.stop(durationSec);
-
-                // Schedule complete dynamic Sound Motion Kit foley suite (identical to MediaStreamDestination live mix)
-                var offlineCues = buildDynamicSfxTimeline();
-                for (var c = 0; c < offlineCues.length; c++) {
-                  var cueSec = offlineCues[c].ms / 1000;
-                  if (cueSec >= durationSec - 0.05) continue;
-                  scheduleFoleyOnContext(offline, offKitGain, whiteBuf, pinkBuf, offlineCues[c].sfx, cueSec, null, offlineCues[c]);
-                }
-              }
-
-              // Mix user-uploaded narration audio cleanly from t = 0
-              if (uploadedNarrationBuffer) {
-                var nSrc = offline.createBufferSource();
-                nSrc.buffer = uploadedNarrationBuffer;
-                var nGain = offline.createGain();
-                nGain.gain.setValueAtTime(0.95, 0);
-                if (uploadedNarrationBuffer.duration > durationSec - 0.2) {
-                  nGain.gain.setValueAtTime(0.95, Math.max(0.1, durationSec - 0.25));
-                  nGain.gain.linearRampToValueAtTime(0.0001, durationSec);
-                }
-                nSrc.connect(nGain);
-                nGain.connect(offline.destination);
-                nSrc.start(0, 0, durationSec);
-              }
-
-              // Mix optional Mode A recorded Voice Over from t = 0 with independent volume control
-              if (hasActiveRecordedVoiceOver() && recordedVoiceOverBuffer && voiceOverVolume > 0.001) {
-                var voSrc = offline.createBufferSource();
-                voSrc.buffer = recordedVoiceOverBuffer;
-                var voGain = offline.createGain();
-                voGain.gain.setValueAtTime(voiceOverVolume, 0);
-                if (recordedVoiceOverBuffer.duration > durationSec - 0.2) {
-                  voGain.gain.setValueAtTime(voiceOverVolume, Math.max(0.1, durationSec - 0.25));
-                  voGain.gain.linearRampToValueAtTime(0.0001, durationSec);
-                }
-                voSrc.connect(voGain);
-                voGain.connect(offline.destination);
-                voSrc.start(0, 0, durationSec);
-              }
-
-              var resolved = false;
-              offline.oncomplete = function (ev) {
-                if (resolved) return;
-                resolved = true;
-                resolve(ev && ev.renderedBuffer ? ev.renderedBuffer : null);
-              };
-              var p = offline.startRendering();
-              if (p && typeof p.then === 'function') {
-                p.then(function (buf) {
-                  if (resolved) return;
-                  resolved = true;
-                  resolve(buf);
-                }, function () {
-                  if (resolved) return;
-                  resolved = true;
-                  resolve(null);
-                });
-              }
-            } catch (_) {
-              resolve(null);
-            }
+          return renderMixedExportAudio({
+            sampleRate: sampleRate,
+            totalDurationMs: TOTAL_DURATION_MS,
+            soundEnabled: soundEnabled,
+            getEffectiveSoundKitGain: getEffectiveSoundKitGain,
+            getActiveSoundKitConfig: getActiveSoundKitConfig,
+            buildDynamicSfxTimeline: buildDynamicSfxTimeline,
+            scheduleFoleyOnContext: scheduleFoleyOnContext,
+            uploadedNarrationBuffer: uploadedNarrationBuffer,
+            hasActiveRecordedVoiceOver: hasActiveRecordedVoiceOver,
+            recordedVoiceOverBuffer: recordedVoiceOverBuffer,
+            voiceOverVolume: voiceOverVolume
           });
         }
 
@@ -10710,229 +10589,31 @@ import './styles.css';
         }
 
         function exportVideoViaWebCodecs(support) {
-          return new Promise(function (resolve, reject) {
-            var theme = VISUAL_STYLES[currentVisualStyle] || VISUAL_STYLES.warm;
-            var canvas = document.createElement('canvas');
-            canvas.width = 1080;
-            canvas.height = 1920;
-            var ctx = canvas.getContext('2d');
-            if (!ctx) {
-              reject(new Error('Canvas context unavailable'));
-              return;
+          return exportVideoWebCodecs({
+            support: support,
+            visualStyles: VISUAL_STYLES,
+            currentVisualStyle: currentVisualStyle,
+            totalDurationMs: TOTAL_DURATION_MS,
+            soundEnabled: soundEnabled,
+            uploadedNarrationBuffer: uploadedNarrationBuffer,
+            hasActiveRecordedVoiceOver: hasActiveRecordedVoiceOver,
+            recordedVoiceOverBuffer: recordedVoiceOverBuffer,
+            setVideoProgressUI: setVideoProgressUI,
+            t: t,
+            buildVideoBackdropCanvas: buildVideoBackdropCanvas,
+            renderVideoFrameAtTime: renderVideoFrameAtTime,
+            stripAdtsHeaderIfPresent: stripAdtsHeaderIfPresent,
+            isValidStereoAacAsc: isValidStereoAacAsc,
+            toUint8ArraySafe: toUint8ArraySafe,
+            verifyMp4HasValidStereoAudio: verifyMp4HasValidStereoAudio,
+            isCancelled: function () { return cancelVideoRequested; },
+            audioMix: {
+              getEffectiveSoundKitGain: getEffectiveSoundKitGain,
+              getActiveSoundKitConfig: getActiveSoundKitConfig,
+              buildDynamicSfxTimeline: buildDynamicSfxTimeline,
+              scheduleFoleyOnContext: scheduleFoleyOnContext,
+              voiceOverVolume: voiceOverVolume
             }
-
-            var backdropCanvas = buildVideoBackdropCanvas(theme);
-            var hasAudio = !!(support.audioConfig && (soundEnabled || uploadedNarrationBuffer || (hasActiveRecordedVoiceOver() && recordedVoiceOverBuffer)));
-            var targetSampleRate = support.audioConfig && support.audioConfig.sampleRate === 44100 ? 44100 : 48000;
-            var fps = 30;
-            var totalFrames = Math.round((TOTAL_DURATION_MS / 1000) * fps);
-
-            setVideoProgressUI(true, t('export.preparingAacMp4') || 'Menyiapkan audio stereo AAC & MP4...', 4);
-
-            var audioPromise = hasAudio ? renderMixedVideoAudioBuffer(targetSampleRate) : Promise.resolve(null);
-            audioPromise.then(function (audioBuffer) {
-              if (cancelVideoRequested) {
-                reject(new Error('CANCELLED'));
-                return;
-              }
-
-              var includeAudio = !!(hasAudio && audioBuffer);
-              var sr = includeAudio && (audioBuffer.sampleRate === 44100 || audioBuffer.sampleRate === 48000)
-                ? audioBuffer.sampleRate
-                : targetSampleRate;
-              var standardAsc = buildAacAudioSpecificConfig(sr, 2);
-
-              var target = new window.__Mp4Muxer.ArrayBufferTarget();
-              var muxerOpts = {
-                target: target,
-                video: {
-                  codec: 'avc',
-                  width: 1080,
-                  height: 1920
-                },
-                fastStart: 'in-memory',
-                firstTimestampBehavior: 'offset'
-              };
-              if (includeAudio) {
-                muxerOpts.audio = {
-                  codec: 'aac',
-                  numberOfChannels: 2,
-                  sampleRate: sr
-                };
-              }
-
-              var muxer = new window.__Mp4Muxer.Muxer(muxerOpts);
-              var encoderFailed = false;
-              var audioChunksMuxed = 0;
-
-              var videoEncoder = new window.VideoEncoder({
-                output: function (chunk, meta) {
-                  muxer.addVideoChunk(chunk, meta);
-                },
-                error: function (err) {
-                  encoderFailed = true;
-                  reject(err || new Error('VideoEncoder error'));
-                }
-              });
-              videoEncoder.configure(support.videoConfig);
-
-              var audioEncoder = null;
-              if (includeAudio) {
-                audioEncoder = new window.AudioEncoder({
-                  output: function (chunk, meta) {
-                    try {
-                      // Copy encoded bytes and strip accidental ADTS framing so MP4 contains pure raw AAC-LC frames
-                      var rawBytes = new Uint8Array(chunk.byteLength);
-                      chunk.copyTo(rawBytes);
-                      var cleanBytes = stripAdtsHeaderIfPresent(rawBytes);
-                      if (!cleanBytes || cleanBytes.byteLength === 0) return;
-
-                      // Sanitize decoderConfig so mp4-muxer NEVER writes 0-channel or empty esds AudioSpecificConfig
-                      var origDesc = meta && meta.decoderConfig ? meta.decoderConfig.description : null;
-                      var safeAsc = isValidStereoAacAsc(origDesc, sr) ? toUint8ArraySafe(origDesc) : standardAsc;
-                      var safeMeta = audioChunksMuxed === 0
-                        ? {
-                            decoderConfig: {
-                              codec: 'mp4a.40.2',
-                              sampleRate: sr,
-                              numberOfChannels: 2,
-                              description: safeAsc
-                            }
-                          }
-                        : undefined;
-                      var chunkDur = chunk.duration && chunk.duration > 0
-                        ? chunk.duration
-                        : Math.round((1024 / sr) * 1000000);
-
-                      if (typeof muxer.addAudioChunkRaw === 'function') {
-                        muxer.addAudioChunkRaw(cleanBytes, chunk.type || 'key', chunk.timestamp, chunkDur, safeMeta);
-                      } else {
-                        muxer.addAudioChunk(chunk, safeMeta);
-                      }
-                      audioChunksMuxed += 1;
-                    } catch (err) {
-                      encoderFailed = true;
-                      reject(err || new Error('AAC mux error'));
-                    }
-                  },
-                  error: function (err) {
-                    encoderFailed = true;
-                    reject(err || new Error('AudioEncoder error'));
-                  }
-                });
-
-                var aEncConfig = {
-                  codec: 'mp4a.40.2',
-                  sampleRate: sr,
-                  numberOfChannels: 2,
-                  bitrate: 128000
-                };
-                if (support.audioConfig && support.audioConfig.aac) {
-                  aEncConfig.aac = { format: 'aac' };
-                }
-                audioEncoder.configure(aEncConfig);
-
-                // Encode 20s stereo PCM (padded to exact 1024-sample AAC frames) into stereo AAC-LC
-                setVideoProgressUI(true, t('export.muxingAac') || 'Menggabungkan audio stereo AAC...', 12);
-                var ch0 = audioBuffer.getChannelData(0);
-                var ch1 = audioBuffer.numberOfChannels > 1 ? audioBuffer.getChannelData(1) : ch0;
-                var chunkFrames = 1024;
-                for (var offset = 0; offset < audioBuffer.length; offset += chunkFrames) {
-                  var copyLen = Math.min(chunkFrames, audioBuffer.length - offset);
-                  var planar = new Float32Array(chunkFrames * 2);
-                  planar.set(ch0.subarray(offset, offset + copyLen), 0);
-                  planar.set(ch1.subarray(offset, offset + copyLen), chunkFrames);
-                  var audioData = new window.AudioData({
-                    format: 'f32-planar',
-                    sampleRate: sr,
-                    numberOfFrames: chunkFrames,
-                    numberOfChannels: 2,
-                    timestamp: Math.round((offset / sr) * 1000000),
-                    data: planar
-                  });
-                  audioEncoder.encode(audioData);
-                  audioData.close();
-                }
-              }
-
-              var frameIdx = 0;
-              var encodeStartTs = 0;
-              // Satu frame per task: panggung tetap responsif, progress bar benar-benar bergerak,
-              // dan tombol Batal bisa ditekan. Sebelumnya 3 frame per task membuat UI membeku
-              // puluhan detik di perangkat tanpa GPU.
-              function encodeBatch() {
-                if (encoderFailed) return;
-                if (cancelVideoRequested) {
-                  try { videoEncoder.close(); } catch (_) {}
-                  if (audioEncoder) { try { audioEncoder.close(); } catch (_) {} }
-                  reject(new Error('CANCELLED'));
-                  return;
-                }
-
-                if (!encodeStartTs) encodeStartTs = Date.now();
-
-                if (videoEncoder.encodeQueueSize > 8) {
-                  setTimeout(encodeBatch, 14);
-                  return;
-                }
-
-                var batchEnd = Math.min(totalFrames, frameIdx + 1);
-                try {
-                  for (; frameIdx < batchEnd; frameIdx++) {
-                    var timeMs = (frameIdx / fps) * 1000;
-                    renderVideoFrameAtTime(ctx, timeMs, backdropCanvas, theme);
-                    var ts = Math.round((frameIdx * 1000000) / fps);
-                    var dur = Math.round(1000000 / fps);
-                    var vf = new window.VideoFrame(canvas, { timestamp: ts, duration: dur });
-                    videoEncoder.encode(vf, { keyFrame: frameIdx % 60 === 0 });
-                    vf.close();
-                  }
-                } catch (err) {
-                  reject(err);
-                  return;
-                }
-
-                var pct = 15 + Math.round((frameIdx / totalFrames) * 80);
-                var doneRatio = totalFrames ? frameIdx / totalFrames : 1;
-                var baseLabel = t('export.renderingMp4') || 'Merender video MP4 (1080\u00D71920)...';
-                if (doneRatio > 0 && doneRatio < 1) {
-                  var elapsedMs = Date.now() - encodeStartTs;
-                  var etaSec = Math.max(1, Math.round((elapsedMs / doneRatio - elapsedMs) / 1000));
-                  var etaLabel = t('export.etaRemaining', { sec: etaSec });
-                  if (etaLabel && etaLabel.indexOf('export.') !== 0) {
-                    baseLabel = baseLabel + ' \u00B7 ' + etaLabel;
-                  }
-                }
-                setVideoProgressUI(true, baseLabel, pct);
-
-                if (frameIdx < totalFrames) {
-                  setTimeout(encodeBatch, 0);
-                } else {
-                  setVideoProgressUI(true, t('export.verifyingMp4') || 'Memverifikasi audio & MP4...', 97);
-                  var flushes = [videoEncoder.flush()];
-                  if (audioEncoder) flushes.push(audioEncoder.flush());
-                  Promise.all(flushes).then(function () {
-                    try { videoEncoder.close(); } catch (_) {}
-                    if (audioEncoder) { try { audioEncoder.close(); } catch (_) {} }
-                    if (includeAudio && audioChunksMuxed === 0) {
-                      reject(new Error('EMPTY_AAC_TRACK'));
-                      return;
-                    }
-                    muxer.finalize();
-                    if (includeAudio && !verifyMp4HasValidStereoAudio(target.buffer)) {
-                      reject(new Error('INVALID_AAC_TRACK'));
-                      return;
-                    }
-                    var blob = new Blob([target.buffer], { type: 'video/mp4' });
-                    resolve({ blob: blob, ext: 'mp4' });
-                  }, function (err) {
-                    reject(err);
-                  });
-                }
-              }
-
-              encodeBatch();
-            }, reject);
           });
         }
 
@@ -10945,175 +10626,27 @@ import './styles.css';
 
         // MediaRecorder Export: Awaits audioContext.resume(), routes ALL foley + user narration (via MediaElementAudioSourceNode) to audioDest = createMediaStreamDestination(), combines with canvas.captureStream(30), and records with audioBitsPerSecond: 128000
         function exportVideoViaMediaRecorder(format, resumePromise) {
-          return new Promise(function (resolve, reject) {
-            var theme = VISUAL_STYLES[currentVisualStyle] || VISUAL_STYLES.warm;
-            var canvas = document.createElement('canvas');
-            canvas.width = 1080;
-            canvas.height = 1920;
-            var ctx = canvas.getContext('2d');
-            if (!ctx || typeof canvas.captureStream !== 'function') {
-              reject(new Error('UNSUPPORTED'));
-              return;
-            }
-
-            var backdropCanvas = buildVideoBackdropCanvas(theme);
-            var durationSec = TOTAL_DURATION_MS / 1000;
-            var warmupMs = 60;
-            setVideoProgressUI(true, t('export.preparingStream', { ext: format.ext.toUpperCase() }) || ('Menyiapkan stream audio stereo & ' + format.ext.toUpperCase() + '...'), 3);
-
-            var readyPromise = resumePromise && typeof resumePromise.then === 'function'
-              ? resumePromise
-              : SoundEngine.resumeAsync();
-
-            readyPromise.then(function () {
-              if (cancelVideoRequested) {
-                reject(new Error('CANCELLED'));
-                return;
-              }
-
-              // Draw frame 0 first so canvas track is immediately active
-              renderVideoFrameAtTime(ctx, 0, backdropCanvas, theme);
-
-              var videoStream = canvas.captureStream(30);
-              var audioStream = SoundEngine.startRecordingMix(
-                durationSec,
-                soundEnabled,
-                uploadedNarrationBuffer,
-                uploadedNarrationUrl,
-                warmupMs / 1000,
-                {
-                  soundKitGain: getEffectiveSoundKitGain(),
-                  voiceOverBuf: hasActiveRecordedVoiceOver() ? recordedVoiceOverBuffer : null,
-                  voiceOverGain: voiceOverVolume
-                }
-              );
-
-              var videoTracks = videoStream && typeof videoStream.getVideoTracks === 'function'
-                ? videoStream.getVideoTracks()
-                : [];
-              var audioTracks = audioStream && typeof audioStream.getAudioTracks === 'function'
-                ? audioStream.getAudioTracks()
-                : [];
-              var combinedTracks = videoTracks.concat(audioTracks);
-              var combinedStream = typeof window.MediaStream === 'function'
-                ? new window.MediaStream(combinedTracks)
-                : videoStream;
-
-              var chunks = [];
-              var recorder = null;
-              var recorderOptionCandidates = [
-                { mimeType: format.mimeType, videoBitsPerSecond: 5500000, audioBitsPerSecond: 128000 },
-                { mimeType: format.mimeType, audioBitsPerSecond: 128000 },
-                { videoBitsPerSecond: 5500000, audioBitsPerSecond: 128000 },
-                { audioBitsPerSecond: 128000 },
-                null
-              ];
-              var lastRecorderErr = null;
-              for (var optIdx = 0; optIdx < recorderOptionCandidates.length; optIdx++) {
-                try {
-                  recorder = recorderOptionCandidates[optIdx]
-                    ? new window.MediaRecorder(combinedStream, recorderOptionCandidates[optIdx])
-                    : new window.MediaRecorder(combinedStream);
-                  break;
-                } catch (err) {
-                  lastRecorderErr = err;
-                }
-              }
-              if (!recorder) {
-                SoundEngine.stopRecordingMix();
-                reject(lastRecorderErr || new Error('MediaRecorder init failed'));
-                return;
-              }
-
-              var warmupTimer = null;
-              function cleanupLiveCapture() {
-                if (warmupTimer) {
-                  clearTimeout(warmupTimer);
-                  warmupTimer = null;
-                }
-                SoundEngine.stopRecordingMix();
-                var vTracks = videoStream && typeof videoStream.getVideoTracks === 'function' ? videoStream.getVideoTracks() : [];
-                for (var t = 0; t < vTracks.length; t++) {
-                  try {
-                    if (vTracks[t] && typeof vTracks[t].stop === 'function') vTracks[t].stop();
-                  } catch (_) {}
-                }
-              }
-
-              activeMediaRecorder = recorder;
-              recorder.ondataavailable = function (ev) {
-                if (ev && ev.data && ev.data.size > 0) {
-                  chunks.push(ev.data);
-                }
-              };
-              recorder.onerror = function (err) {
-                cleanupLiveCapture();
-                reject(err || new Error('MediaRecorder error'));
-              };
-              recorder.onstop = function () {
-                activeMediaRecorder = null;
-                cleanupLiveCapture();
-                if (cancelVideoRequested) {
-                  reject(new Error('CANCELLED'));
-                  return;
-                }
-                var outType = format.ext === 'mp4' ? 'video/mp4' : 'video/webm';
-                var blob = new Blob(chunks, { type: outType });
-                resolve({ blob: blob, ext: format.ext });
-              };
-
-              // Allow Web Audio render quantums (~60ms) to populate audioDest.stream before recorder.start() so Safari/iOS locks onto 2-channel stereo immediately
-              warmupTimer = setTimeout(function () {
-                warmupTimer = null;
-                if (cancelVideoRequested) {
-                  cleanupLiveCapture();
-                  reject(new Error('CANCELLED'));
-                  return;
-                }
-
-                renderVideoFrameAtTime(ctx, 0, backdropCanvas, theme);
-                try {
-                  recorder.start(250);
-                } catch (err) {
-                  cleanupLiveCapture();
-                  reject(err);
-                  return;
-                }
-
-                var startedAt = Date.now();
-                function stepRecordFrame() {
-                  if (cancelVideoRequested) {
-                    try {
-                      if (recorder.state !== 'inactive') recorder.stop();
-                    } catch (_) {}
-                    return;
-                  }
-
-                  var nowElapsed = Date.now() - startedAt;
-                  var clampedMs = Math.min(TOTAL_DURATION_MS, nowElapsed);
-                  renderVideoFrameAtTime(ctx, clampedMs, backdropCanvas, theme);
-
-                  var pct = 5 + Math.round((clampedMs / TOTAL_DURATION_MS) * 93);
-                  setVideoProgressUI(true, t('export.recordingVideo', { ext: format.ext.toUpperCase() }) || ('Merekam video ' + format.ext.toUpperCase() + ' + audio stereo...'), pct);
-
-                  if (clampedMs < TOTAL_DURATION_MS) {
-                    scheduleFrame(stepRecordFrame);
-                  } else {
-                    setVideoProgressUI(true, t('export.finalizingVideo') || 'Menyelesaikan file video...', 99);
-                    setTimeout(function () {
-                      try {
-                        if (recorder.state !== 'inactive') recorder.stop();
-                      } catch (_) {}
-                    }, 120);
-                  }
-                }
-
-                scheduleFrame(stepRecordFrame);
-              }, warmupMs);
-            }, function (err) {
-              SoundEngine.stopRecordingMix();
-              reject(err || new Error('AudioContext resume failed'));
-            });
+          return exportVideoRecorder({
+            format: format,
+            resumePromise: resumePromise,
+            visualStyles: VISUAL_STYLES,
+            currentVisualStyle: currentVisualStyle,
+            buildVideoBackdropCanvas: buildVideoBackdropCanvas,
+            totalDurationMs: TOTAL_DURATION_MS,
+            setVideoProgressUI: setVideoProgressUI,
+            t: t,
+            SoundEngine: SoundEngine,
+            soundEnabled: soundEnabled,
+            uploadedNarrationBuffer: uploadedNarrationBuffer,
+            uploadedNarrationUrl: uploadedNarrationUrl,
+            getEffectiveSoundKitGain: getEffectiveSoundKitGain,
+            hasActiveRecordedVoiceOver: hasActiveRecordedVoiceOver,
+            recordedVoiceOverBuffer: recordedVoiceOverBuffer,
+            voiceOverVolume: voiceOverVolume,
+            isCancelled: function () { return cancelVideoRequested; },
+            setActiveMediaRecorder: function (recorder) { activeMediaRecorder = recorder; },
+            renderVideoFrameAtTime: renderVideoFrameAtTime,
+            scheduleFrame: scheduleFrame
           });
         }
 
