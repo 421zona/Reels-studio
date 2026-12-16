@@ -2797,6 +2797,10 @@ import './styles.css';
         var motionOptionsEl = null;
         var motionOptionBtns = [];
         var visualShuffleBag = [];
+        var vibeStyleShuffleBag = [];
+        var vibeMotionShuffleBag = [];
+        var lastVibeStyle = '';
+        var lastVibeMotion = '';
         var visualFeedbackTimer = null;
         var activeIndex = -1;
         var lastFrameTime = null;
@@ -2855,10 +2859,20 @@ import './styles.css';
           cinematic: 'Cinematic'
         };
         var VIBE_STYLE_GROUPS = {
-          snappy: ['modern', 'playful-clean', 'soft-retro'],
-          calm: ['warm', 'storybook', 'muted-sage', 'pastel-clean', 'dark-calm'],
+          snappy: ['modern', 'playful-clean', 'soft-retro', 'bold-sticker'],
+          calm: ['warm', 'storybook', 'muted-sage', 'pastel-clean', 'dark-calm', 'neon'],
           focus: ['editorial', 'warm-paper', 'muted-sage']
         };
+
+        function getMoodsForVibeStyle(styleId) {
+          var out = [];
+          for (var m = 0; m < MOTION_MOOD_ORDER.length; m++) {
+            var mood = MOTION_MOOD_ORDER[m];
+            var list = VIBE_STYLE_GROUPS[mood] || [];
+            if (list.indexOf(styleId) !== -1) out.push(mood);
+          }
+          return out;
+        }
 
         function detectMoodFromText(normText) {
           if (!normText) return null;
@@ -6579,12 +6593,13 @@ import './styles.css';
         }
 
         function buildVariationIndicatorText() {
-          var prof = getActiveMotionProfile();
           var activeKitCfg = getActiveSoundKitConfig();
-          var vibeLabel = MOTION_MOOD_DISPLAY[prof && prof.mood ? prof.mood : 'calm'] || 'Calm';
+          var styleMeta = getLocalizedStyleMeta(currentVisualStyle);
+          var motionMeta = getMotionPreset(currentMotionPreset);
+          var motionName = t('motionPresets.' + currentMotionPreset + '.name') || motionMeta.name;
           var soundLabel = SOUND_KIT_FEEDBACK_DISPLAY[activeKitCfg ? activeKitCfg.id : 'clean'] || (activeKitCfg ? activeKitCfg.label : 'Clean');
-          var formulaLabel = getLocalizedFormulaLabel(currentThemeFormula || 'problem_solution');
-          return t('daily.variationBanner', { vibe: vibeLabel, sound: soundLabel, formula: formulaLabel }) || ('Vibe: ' + vibeLabel + ' \u2022 Sound: ' + soundLabel + ' \u2022 Formula: ' + formulaLabel);
+          return t('daily.variationBannerV4', { style: styleMeta.name, motion: motionName, sound: soundLabel })
+            || ('Gaya: ' + styleMeta.name + ' \u2022 Gerak: ' + motionName + ' \u2022 Suara: ' + soundLabel);
         }
 
         function populateDailyThemeSelect() {
@@ -6762,36 +6777,81 @@ import './styles.css';
           } catch (_) {}
         }
 
+        function refillVibeStyleBag() {
+          vibeStyleShuffleBag = VISUAL_STYLE_ORDER.filter(function (sId) { return !!VISUAL_STYLES[sId]; });
+          for (var i = vibeStyleShuffleBag.length - 1; i > 0; i--) {
+            var j = Math.floor(Math.random() * (i + 1));
+            var tmp = vibeStyleShuffleBag[i];
+            vibeStyleShuffleBag[i] = vibeStyleShuffleBag[j];
+            vibeStyleShuffleBag[j] = tmp;
+          }
+          if (vibeStyleShuffleBag.length > 1 && vibeStyleShuffleBag[vibeStyleShuffleBag.length - 1] === lastVibeStyle) {
+            var sw = vibeStyleShuffleBag[0];
+            vibeStyleShuffleBag[0] = vibeStyleShuffleBag[vibeStyleShuffleBag.length - 1];
+            vibeStyleShuffleBag[vibeStyleShuffleBag.length - 1] = sw;
+          }
+        }
+
+        function drawNextVibeStyle() {
+          if (!vibeStyleShuffleBag.length) refillVibeStyleBag();
+          var next = vibeStyleShuffleBag.pop();
+          if (next === lastVibeStyle && vibeStyleShuffleBag.length) {
+            next = vibeStyleShuffleBag.pop();
+          }
+          lastVibeStyle = next || currentVisualStyle;
+          return next || currentVisualStyle;
+        }
+
+        function refillVibeMotionBag() {
+          vibeMotionShuffleBag = MOTION_PRESET_ORDER.slice();
+          for (var i = vibeMotionShuffleBag.length - 1; i > 0; i--) {
+            var j = Math.floor(Math.random() * (i + 1));
+            var tmp = vibeMotionShuffleBag[i];
+            vibeMotionShuffleBag[i] = vibeMotionShuffleBag[j];
+            vibeMotionShuffleBag[j] = tmp;
+          }
+          if (vibeMotionShuffleBag.length > 1 && vibeMotionShuffleBag[vibeMotionShuffleBag.length - 1] === lastVibeMotion) {
+            var sw = vibeMotionShuffleBag[0];
+            vibeMotionShuffleBag[0] = vibeMotionShuffleBag[vibeMotionShuffleBag.length - 1];
+            vibeMotionShuffleBag[vibeMotionShuffleBag.length - 1] = sw;
+          }
+        }
+
+        function drawNextVibeMotion() {
+          if (!vibeMotionShuffleBag.length) refillVibeMotionBag();
+          var next = vibeMotionShuffleBag.pop();
+          if (next === lastVibeMotion && vibeMotionShuffleBag.length) {
+            next = vibeMotionShuffleBag.pop();
+          }
+          lastVibeMotion = next || 'classic';
+          return next || 'classic';
+        }
+
         function pickRandomNewMoodAndVisual() {
           var currentEffectiveMood = activeMotionProfile && activeMotionProfile.mood
             ? activeMotionProfile.mood
             : resolveEffectiveMood('home', currentVisualStyle, currentThemeTitle);
-          var moodCandidates = MOTION_MOOD_ORDER.filter(function (m) { return m !== currentEffectiveMood; });
-          var nextMood = moodCandidates.length
-            ? moodCandidates[Math.floor(Math.random() * moodCandidates.length)]
-            : 'calm';
 
+          // Shuffle bag: semua gaya keluar sekali dulu sebelum berulang,
+          // termasuk gaya baru yang otomatis masuk lewat VISUAL_STYLE_ORDER.
+          var nextStyle = drawNextVibeStyle();
+          var styleMoods = getMoodsForVibeStyle(nextStyle).filter(function (m) {
+            return MOTION_MOOD_ORDER.indexOf(m) !== -1;
+          });
+          if (!styleMoods.length) {
+            styleMoods = MOTION_MOOD_ORDER.slice();
+          }
+          var preferredMoods = styleMoods.filter(function (m) { return m !== currentEffectiveMood; });
+          var moodPool = preferredMoods.length ? preferredMoods : styleMoods;
+          var nextMood = moodPool[Math.floor(Math.random() * moodPool.length)] || 'calm';
           persistMotionMoodSetting(nextMood);
 
-          var groupStyles = (VIBE_STYLE_GROUPS[nextMood] || VISUAL_STYLE_ORDER).filter(function (sId) {
-            return VISUAL_STYLES[sId] && sId !== currentVisualStyle;
-          });
-          if (!groupStyles.length) {
-            groupStyles = VISUAL_STYLE_ORDER.filter(function (sId) { return sId !== currentVisualStyle; });
-          }
-          var nextStyle = groupStyles.length
-            ? groupStyles[Math.floor(Math.random() * groupStyles.length)]
-            : currentVisualStyle;
-
+          applyVisualStyle(nextStyle);
           currentVisualStyle = VISUAL_STYLES[nextStyle] ? nextStyle : 'warm';
-          if (document.documentElement) {
-            if (currentVisualStyle === 'warm') {
-              document.documentElement.removeAttribute('data-style');
-            } else {
-              document.documentElement.setAttribute('data-style', currentVisualStyle);
-            }
-          }
           syncVisualFavoriteIndicators();
+
+          var nextMotion = drawNextVibeMotion();
+          applyMotionPreset(nextMotion);
           return nextMood;
         }
 
@@ -11541,9 +11601,10 @@ import './styles.css';
               refreshThemeMotionProfile();
 
               var activeKitCfg = getActiveSoundKitConfig();
-              var prof = getActiveMotionProfile();
-              var vibeLabel = MOTION_MOOD_DISPLAY[prof && prof.mood ? prof.mood : 'calm'] || 'Calm';
-              var soundLabel = SOUND_KIT_FEEDBACK_DISPLAY[activeKitCfg ? activeKitCfg.id : 'clean'] || 'Clean';
+              var styleMetaHist = getLocalizedStyleMeta(currentVisualStyle);
+              var motionMetaHist = getMotionPreset(currentMotionPreset);
+              var motionNameHist = t('motionPresets.' + currentMotionPreset + '.name') || motionMetaHist.name;
+              var soundLabelHist = SOUND_KIT_FEEDBACK_DISPLAY[activeKitCfg ? activeKitCfg.id : 'clean'] || 'Clean';
 
               SoundEngine.resumeAsync('Riwayat:VariasiSound').then(function () {
                 if (typeof SoundEngine.updateAmbienceForKit === 'function') {
@@ -11554,7 +11615,7 @@ import './styles.css';
               });
 
               setHistoryPanelOpen(false);
-              showThemeFeedback(t('daily.variationCreated', { vibe: vibeLabel, sound: soundLabel }) || ('Variasi baru dibuat \u2022 Vibe: ' + vibeLabel + ' \u2022 Sound: ' + soundLabel), false);
+              showThemeFeedback(t('daily.variationCreatedV4', { style: styleMetaHist.name, motion: motionNameHist, sound: soundLabelHist }) || ('Variasi baru dibuat \u2022 Gaya: ' + styleMetaHist.name + ' \u2022 Gerak: ' + motionNameHist + ' \u2022 Suara: ' + soundLabelHist), false);
               return true;
             }
           });

@@ -146,7 +146,9 @@
     "weeklyCopiedAll": "Caption 7 hari disalin",
     "weeklyAllHeader": "Caption 7 hari",
     "weeklyMissed": "Terlewat",
-    "weeklyExpired": "Antrean minggu lalu sudah lewat. Tekan Susun untuk 7 hari ke depan."
+    "weeklyExpired": "Antrean minggu lalu sudah lewat. Tekan Susun untuk 7 hari ke depan.",
+    "variationBannerV4": "Gaya: {style} • Gerak: {motion} • Suara: {sound}",
+    "variationCreatedV4": "Variasi baru dibuat • Gaya: {style} • Gerak: {motion} • Suara: {sound}"
   },
   "stage": {
     "placeholderTitle": "Preview akan muncul di sini",
