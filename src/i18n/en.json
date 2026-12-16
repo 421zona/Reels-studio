@@ -402,7 +402,10 @@
     "motionTitle": "Motion",
     "motionSub": "4 presets",
     "previewSoundKit": "Preview sound",
-    "soundDensityTitle": "Sound density"
+    "soundDensityTitle": "Sound density",
+    "soundDensityMinimalDesc": "About 6 cues",
+    "soundDensityBalancedDesc": "About 13 cues",
+    "soundDensityFullDesc": "About 16 cues"
   },
   "quality": {
     "q1Title": "1. Clear hook within 3 seconds",

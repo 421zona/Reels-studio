@@ -402,7 +402,10 @@
     "motionTitle": "Gerak",
     "motionSub": "4 preset",
     "previewSoundKit": "Dengar contoh",
-    "soundDensityTitle": "Kepadatan suara"
+    "soundDensityTitle": "Kepadatan suara",
+    "soundDensityMinimalDesc": "Sekitar 6 cue",
+    "soundDensityBalancedDesc": "Sekitar 13 cue",
+    "soundDensityFullDesc": "Sekitar 16 cue"
   },
   "quality": {
     "q1Title": "1. Hook jelas dalam 3 detik",

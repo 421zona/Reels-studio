@@ -5,8 +5,8 @@ export const SOUND_DENSITY_ORDER = ['minimal', 'balanced', 'full'];
 
 export const SOUND_DENSITIES = {
   minimal: { id: 'minimal', label: 'Minimal', desc: 'Sekitar 6 cue' },
-  balanced: { id: 'balanced', label: 'Seimbang', desc: 'Sekitar 9 cue' },
-  full: { id: 'full', label: 'Penuh', desc: 'Perilaku lama' }
+  balanced: { id: 'balanced', label: 'Seimbang', desc: 'Sekitar 13 cue' },
+  full: { id: 'full', label: 'Penuh', desc: 'Sekitar 16 cue' }
 };
 
 export const DEFAULT_SOUND_DENSITY = 'balanced';

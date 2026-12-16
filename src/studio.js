@@ -13717,6 +13717,16 @@ import './styles.css';
             }
           }
 
+          var titleNodes = document.querySelectorAll('[data-i18n-title]');
+          for (var tt = 0; tt < titleNodes.length; tt++) {
+            var tEl = titleNodes[tt];
+            var tKey = tEl.getAttribute('data-i18n-title');
+            var tTr = t(tKey);
+            if (tTr) {
+              tEl.setAttribute('title', tTr);
+            }
+          }
+
           var altNodes = document.querySelectorAll('[data-i18n-alt]');
           for (var m = 0; m < altNodes.length; m++) {
             var mEl = altNodes[m];
