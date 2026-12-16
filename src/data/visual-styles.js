@@ -718,3 +718,48 @@ export var VIBE_STYLE_GROUPS = {
   calm: ['warm', 'storybook', 'muted-sage', 'pastel-clean', 'dark-calm', 'neon'],
   focus: ['editorial', 'warm-paper', 'muted-sage']
 };
+
+
+export function getMoodsForVibeStyle(styleId) {
+  var out = [];
+  for (var m = 0; m < MOTION_MOOD_ORDER.length; m++) {
+    var mood = MOTION_MOOD_ORDER[m];
+    var list = VIBE_STYLE_GROUPS[mood] || [];
+    if (list.indexOf(styleId) !== -1) out.push(mood);
+  }
+  return out;
+}
+
+
+export function detectMoodFromText(normText) {
+  if (!normText) return null;
+  if (/(15 menit|10 menit|5 menit|kilat|buru[\s-]?buru|pagi|cepat|sat[\s-]?set|darurat|ngebut|15[\s-]?min|10[\s-]?min|5[\s-]?min|quick|fast|rush|rushed|morning|urgent)/.test(normText)) {
+    return 'snappy';
+  }
+  if (/(tidur|malam|tenang|emosi|sabar|rewel|lelah|santai|istirahat|napas|cozy|sleep|bedtime|night|calm|peace|breathe|tired|rest|gentle|unwind)/.test(normText)) {
+    return 'calm';
+  }
+  if (/(menu|keuangan|checklist|belanja|bekal|jadwal|anggaran|budget|stok|rencana|mingguan|fokus|rapikan|meja|meal|grocery|groceries|schedule|plan|weekly|focus|tidy|declutter|priorit)/.test(normText)) {
+    return 'focus';
+  }
+  return null;
+}
+
+
+export function mapMoodToSoundKit(moodId, cat) {
+  if (moodId === 'snappy') return 'snappy';
+  if (moodId === 'calm') return 'calm';
+  if (moodId === 'focus') {
+    return (cat === 'finance' || cat === 'kitchen' || cat === 'time') ? 'planner' : 'clean';
+  }
+  return 'clean';
+}
+
+
+
+export function themeDurationMs(styleId, fallbackMs) {
+  var style = VISUAL_STYLES[styleId];
+  var ms = style && Number(style.durationMs);
+  return ms > 0 ? ms : (fallbackMs || 20000);
+}
+

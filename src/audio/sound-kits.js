@@ -2,6 +2,7 @@
 // dan label umpan balik suara. Dipakai mesin audio dan panel suara.
 
 import {SOUND_MOTION_KITS_EXTRA} from './kits.js';
+import {LEGACY_ICON_MAP} from '../data/icons.js';
 
 export var SOUND_KIT_FEEDBACK_DISPLAY = {
   snappy: 'Snappy',
@@ -252,3 +253,65 @@ export var ICON_FOLEY_BY_SFX = {
   'icon_switch': { label: 'Saklar', durSec: 1.25 },
   'icon_box': { label: 'Kotak', durSec: 1.85 }
 };
+
+
+export function scoreSoundKitText(normText) {
+  var bestId = null;
+  var bestScore = 0;
+  var bestEarliestPos = 99999;
+
+  for (var r = 0; r < SOUND_KIT_RULES.length; r++) {
+    var rule = SOUND_KIT_RULES[r];
+    var pWeight = rule.primaryWeight || 6;
+    var score = 0;
+    var earliestPos = 99999;
+
+    for (var p = 0; p < rule.primary.length; p++) {
+      var kw = rule.primary[p];
+      var pos = normText.indexOf(kw);
+      if (pos !== -1) {
+        score += pWeight;
+        if (pos < earliestPos) earliestPos = pos;
+      }
+    }
+
+    for (var s = 0; s < rule.secondary.length; s++) {
+      var skw = rule.secondary[s];
+      var posS = normText.indexOf(skw);
+      if (posS !== -1) {
+        score += 2;
+        if (posS < earliestPos) earliestPos = posS;
+      }
+    }
+
+    if (score > bestScore || (score > 0 && score === bestScore && earliestPos < bestEarliestPos)) {
+      bestScore = score;
+      bestEarliestPos = earliestPos;
+      bestId = rule.id;
+    }
+  }
+
+  return bestScore > 0 ? bestId : null;
+}
+
+
+export function detectSoundKitFromTheme(themeTitle, extraText) {
+  var titleNorm = String(themeTitle || '').toLowerCase();
+  var fromTitle = scoreSoundKitText(titleNorm);
+  if (fromTitle) return fromTitle;
+
+  var bodyNorm = String(extraText || '').toLowerCase();
+  if (bodyNorm) {
+    var fromBody = scoreSoundKitText(bodyNorm);
+    if (fromBody) return fromBody;
+  }
+
+  return 'clean';
+}
+
+
+export function resolveIconFoley(iconId) {
+  var key = LEGACY_ICON_MAP[iconId] || iconId;
+  return ICON_FOLEY_MAP[key] || null;
+}
+
