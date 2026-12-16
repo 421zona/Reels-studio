@@ -9933,8 +9933,27 @@ import './styles.css';
               kwSecondaryColor: cp ? (ctaCfg.kwSecondaryColor || ctaCfg.cardFill) : LEGACY_CTA_PANEL.kwSecondaryColor,
               iconPrimary: ctaCfg.iconPrimary,
               iconSecondary: ctaCfg.iconSecondary,
-              haloWarmBg: cp ? (ctaCfg.haloWarmBg || ctaCfg.cardFill) : LEGACY_CTA_PANEL.haloWarmBg
+              haloPrimaryBg: cp ? ctaCfg.cardFill : theme.haloPrimaryBg,
+              haloPrimaryBorder: cp ? (ctaCfg.haloPrimaryBorder || ctaCfg.cardStroke) : theme.haloPrimaryBorder,
+              haloWarmBg: cp ? (ctaCfg.haloWarmBg || ctaCfg.cardFill) : LEGACY_CTA_PANEL.haloWarmBg,
+              haloWarmBorder: cp ? (ctaCfg.haloWarmBorder || ctaCfg.cardStroke) : theme.haloWarmBorder
             });
+            if (!cp) {
+              // Gaya legacy dengan kartu ikon terang: pakai kartu gelap legacy
+              // supaya ikon terang tetap terbaca di panel gelap.
+              var legacyHalo = String(theme.haloPrimaryBg || '');
+              if (/^#[0-9a-fA-F]{6}$/.test(legacyHalo)) {
+                var lr = parseInt(legacyHalo.slice(1, 3), 16) / 255;
+                var lg = parseInt(legacyHalo.slice(3, 5), 16) / 255;
+                var lb = parseInt(legacyHalo.slice(5, 7), 16) / 255;
+                var lin = function (v) { return v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); };
+                var haloLum = 0.2126 * lin(lr) + 0.7152 * lin(lg) + 0.0722 * lin(lb);
+                if (haloLum > 0.45) {
+                  theme.haloPrimaryBg = LEGACY_CTA_PANEL.cardFill;
+                  theme.haloPrimaryBorder = LEGACY_CTA_PANEL.cardStroke;
+                }
+              }
+            }
             ctaAccentHex = ctaCfg.accent;
           }
           var isLeftAligned = theme.layoutAlign === 'left';
