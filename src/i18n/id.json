@@ -398,7 +398,8 @@
     "visualFavSession": "Style favorit disetel untuk sesi ini: {name}.",
     "visualFavReturned": "Kembali ke style favorit: {name}.",
     "motionTitle": "Gerak",
-    "motionSub": "4 preset"
+    "motionSub": "4 preset",
+    "previewSoundKit": "Dengar contoh"
   },
   "quality": {
     "q1Title": "1. Hook jelas dalam 3 detik",
@@ -473,6 +474,14 @@
     "dramatic": {
       "fullName": "Dramatic / Impact",
       "desc": "Stamp berat, whoosh dalam, riser noise pendek, thud final"
+    },
+    "techui": {
+      "fullName": "Tech UI / Digital",
+      "desc": "Blip digital, ketukan kaca, swipe tipis, konfirmasi lembut"
+    },
+    "cinematic": {
+      "fullName": "Cinematic / Trailer",
+      "desc": "Sub-boom pendek, riser, reverse swell, impact di stempel CTA"
     }
   },
   "iconFoley": {

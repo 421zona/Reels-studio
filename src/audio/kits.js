@@ -1,0 +1,55 @@
+// Dua kit audio tambahan: Tech UI dan Cinematic. Struktur kit sama dengan
+// enam kit lama di studio.js (slots, previewSfx, ambience, desc).
+
+export const SOUND_KIT_EXTRA_ORDER = ['techui', 'cinematic'];
+
+export const SOUND_MOTION_KITS_EXTRA = {
+  techui: {
+    id: 'techui',
+    label: 'Tech UI',
+    fullName: 'Tech UI / Digital',
+    desc: 'Blip digital, ketukan kaca, swipe tipis, konfirmasi lembut',
+    previewSfx: 'tech_blip',
+    ambience: { hp: 150, lp: 900, gain: 0.027 },
+    slots: {
+      hookClick: ['tech_blip', 'glass_tick'],
+      bubblePop: ['glass_tick', 'tech_blip'],
+      textAppear: ['tech_blip', 'thin_swipe'],
+      transWhip: ['thin_swipe', 'tech_blip'],
+      transFlip: ['thin_swipe', 'glass_tick'],
+      strikeWipe: ['thin_swipe', 'glass_tick'],
+      balanceSettle: ['soft_confirm', 'glass_tick'],
+      counterTick: ['glass_tick', 'tech_blip'],
+      counterLock: ['soft_confirm', 'glass_tick'],
+      barTick: ['glass_tick', 'tech_blip'],
+      barLand: ['soft_confirm', 'tech_blip'],
+      stampLead: ['thin_swipe', 'tech_blip'],
+      stampSlam: ['soft_confirm', 'glass_tick'],
+      ctaLock: ['soft_confirm', 'tech_blip']
+    }
+  },
+  cinematic: {
+    id: 'cinematic',
+    label: 'Cinematic',
+    fullName: 'Cinematic / Trailer',
+    desc: 'Sub-boom pendek, riser, reverse swell, impact di stempel CTA',
+    previewSfx: 'sub_boom',
+    ambience: { hp: 42, lp: 380, gain: 0.03 },
+    slots: {
+      hookClick: ['sub_boom', 'reverse_swell'],
+      bubblePop: ['reverse_swell', 'sub_boom'],
+      textAppear: ['reverse_swell', 'riser_swell'],
+      transWhip: ['riser_swell', 'reverse_swell'],
+      transFlip: ['riser_swell', 'reverse_swell'],
+      strikeWipe: ['reverse_swell', 'riser_swell'],
+      balanceSettle: ['sub_boom', 'reverse_swell'],
+      counterTick: ['reverse_swell', 'sub_boom'],
+      counterLock: ['sub_boom', 'reverse_swell'],
+      barTick: ['reverse_swell', 'riser_swell'],
+      barLand: ['cta_impact', 'sub_boom'],
+      stampLead: ['riser_swell', 'reverse_swell'],
+      stampSlam: ['cta_impact', 'sub_boom'],
+      ctaLock: ['cta_impact', 'sub_boom']
+    }
+  }
+};

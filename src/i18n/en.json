@@ -398,7 +398,8 @@
     "visualFavSession": "Favorite style set for this session: {name}.",
     "visualFavReturned": "Restored favorite style: {name}.",
     "motionTitle": "Motion",
-    "motionSub": "4 presets"
+    "motionSub": "4 presets",
+    "previewSoundKit": "Preview sound"
   },
   "quality": {
     "q1Title": "1. Clear hook within 3 seconds",
@@ -473,6 +474,14 @@
     "dramatic": {
       "fullName": "Dramatic / Impact",
       "desc": "Heavy stamp, deep whoosh, short noise riser, final thud"
+    },
+    "techui": {
+      "fullName": "Tech UI / Digital",
+      "desc": "Digital blips, glass taps, thin swipes, soft confirm"
+    },
+    "cinematic": {
+      "fullName": "Cinematic / Trailer",
+      "desc": "Short sub-boom, riser, reverse swell, CTA stamp impact"
     }
   },
   "iconFoley": {

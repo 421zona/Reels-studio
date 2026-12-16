@@ -7,6 +7,8 @@ import {exportVideoViaMediaRecorder as exportVideoRecorder} from './export/media
 import {MOTION_PRESET_ORDER, getMotionPreset, kineticWordState, smoothCameraState, maskRevealProgress, glitchState, applyGlitchPost} from './motion/presets.js';
 import {syncMotionPreview, pulseMotionPreview} from './motion/preview.js';
 import {VISUAL_STYLES_EXTRA, VISUAL_STYLE_EXTRA_ORDER, drawStyleBackdropFx, drawStyleIconDecor, drawStyleWordText} from './motion/styles.js';
+import {SOUND_MOTION_KITS_EXTRA, SOUND_KIT_EXTRA_ORDER} from './audio/kits.js';
+import {scheduleExtraFoley} from './audio/extra-foley.js';
 import './styles.css';
 
       (function () {
@@ -2845,7 +2847,9 @@ import './styles.css';
           planner: 'Planner',
           playful: 'Playful',
           clean: 'Clean',
-          dramatic: 'Dramatic'
+          dramatic: 'Dramatic',
+          techui: 'Tech UI',
+          cinematic: 'Cinematic'
         };
         var VIBE_STYLE_GROUPS = {
           snappy: ['modern', 'playful-clean', 'soft-retro'],
@@ -3184,6 +3188,10 @@ import './styles.css';
             }
           }
         };
+
+        Object.keys(SOUND_MOTION_KITS_EXTRA).forEach(function (kitKey) {
+          SOUND_MOTION_KITS[kitKey] = SOUND_MOTION_KITS_EXTRA[kitKey];
+        });
 
         var SOUND_KIT_RULES = [
           {
@@ -3637,6 +3645,16 @@ import './styles.css';
 
         function bindSoundKitControls() {
           loadSavedSoundKit();
+          var previewBtn = document.getElementById('previewSoundKitBtn');
+          if (previewBtn) {
+            safeOn(previewBtn, 'click', function () {
+              var previewCfg = getActiveSoundKitConfig();
+              SoundEngine.resumeAsync('PreviewKit').then(function () {
+                if (soundEnabled) SoundEngine.startAmbience();
+                playSoundKit(previewCfg.previewSfx, { volMul: 1.0, durMul: 1.0, pitchMul: 1.0, pan: 0 }, 'Preview Kit', 0, false);
+              });
+            });
+          }
           for (var i = 0; i < soundKitBtns.length; i++) {
             (function (btn) {
               safeOn(btn, 'click', function () {
@@ -4440,6 +4458,19 @@ import './styles.css';
           } else if (type === 'shutter') {
             burst(t, 0.017, 'bandpass', 3200, 1500, 1.6, 0.52, false);
             burst(t + 0.052, 0.019, 'bandpass', 2600, 1200, 1.7, 0.48, false);
+          } else {
+            scheduleExtraFoley({
+              ctx: targetCtx,
+              dest: voiceDest,
+              whiteBuf: whiteNoiseBuf,
+              pinkBuf: pinkNoiseBuf,
+              type: type,
+              at: t,
+              trackList: trackList,
+              volMul: volMul,
+              durMul: durMul,
+              pitchMul: pitchMul
+            });
           }
         }
 
@@ -6458,7 +6489,7 @@ import './styles.css';
           vibe: true,
           tema: true
         };
-        var SOUND_KIT_ORDER = ['snappy', 'calm', 'planner', 'playful', 'clean', 'dramatic'];
+        var SOUND_KIT_ORDER = ['snappy', 'calm', 'planner', 'playful', 'clean', 'dramatic'].concat(SOUND_KIT_EXTRA_ORDER);
 
         function syncSurpriseChipsUI() {
           for (var i = 0; i < surpriseChipBtns.length; i++) {
