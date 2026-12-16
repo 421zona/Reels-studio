@@ -6648,3 +6648,241 @@ body.is-record-mode.record-playing .record-overlay {
     animation-delay: 0ms !important;
   }
 }
+
+/* ===== Layar awal 3 langkah (PUTARAN 7) ===== */
+.daily-step {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+
+.daily-step-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.045em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+}
+
+.daily-step-num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background-color: var(--sage-soft);
+  color: var(--sage);
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1;
+  flex-shrink: 0;
+}
+
+.daily-step-idea .daily-surprise-wrap {
+  gap: 9px;
+}
+
+.daily-step-download {
+  gap: 3px;
+}
+
+.daily-step-hint {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.35;
+  color: var(--ink-muted);
+}
+
+.daily-fold {
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background-color: var(--panel-bg);
+  overflow: hidden;
+  min-width: 0;
+}
+
+.daily-fold-summary {
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 46px;
+  padding: 10px 14px;
+  cursor: pointer;
+  user-select: none;
+}
+
+.daily-fold-summary::-webkit-details-marker {
+  display: none;
+}
+
+.daily-fold-heading {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.daily-fold-title {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.daily-fold-meta {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--ink-muted);
+  white-space: nowrap;
+}
+
+.daily-fold-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.daily-fold-chevron {
+  width: 17px;
+  height: 17px;
+  color: var(--ink-muted);
+  transition: transform 150ms ease;
+}
+
+.daily-fold[open] .daily-fold-chevron {
+  transform: rotate(180deg);
+}
+
+.daily-fold-body {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 6px 14px 14px;
+  border-top: 1px solid var(--border-subtle);
+  min-width: 0;
+}
+
+.daily-fold-body > * {
+  min-width: 0;
+}
+
+.daily-more-body .weekly-queue-group {
+  margin-top: 0;
+}
+
+.daily-hook-cycle-group .btn-cycle-hook,
+.daily-chips-group .surprise-chip-row {
+  margin-top: 0;
+}
+
+.daily-trust-strip {
+  flex-wrap: nowrap;
+  gap: 4px;
+  align-items: center;
+  overflow: hidden;
+}
+
+.trust-pill {
+  padding: 3px 7px;
+  font-size: 9.6px;
+  line-height: 1.2;
+  gap: 4px;
+}
+
+.trust-pill::before {
+  width: 4px;
+  height: 4px;
+}
+
+@media (max-width: 719px) {
+  .studio {
+    padding: max(8px, env(safe-area-inset-top)) 14px max(20px, env(safe-area-inset-bottom)) 14px;
+  }
+
+  .studio-grid {
+    gap: 12px;
+  }
+
+  .stage-column {
+    gap: 10px;
+  }
+
+  .stage-viewport {
+    width: min(60vw, 230px, calc((50dvh - 68px) * 9 / 16));
+  }
+
+  .stage-bottom-action {
+    width: max(min(92vw, 296px), min(60vw, 230px, calc((50dvh - 68px) * 9 / 16)));
+  }
+
+  .stage-primary-actions .btn-stage-action {
+    min-height: 44px;
+    padding: 9px 14px;
+    font-size: 14.5px;
+  }
+
+  .inspector-column {
+    border-radius: 18px;
+  }
+
+  .daily-mode-view {
+    padding: 14px 14px 14px;
+    gap: 12px;
+  }
+
+  .daily-mode-main {
+    gap: 10px;
+  }
+
+  .daily-header {
+    gap: 4px;
+    padding-bottom: 8px;
+  }
+
+  .daily-tagline {
+    font-size: 11.4px;
+    line-height: 1.35;
+  }
+
+  .daily-quick-hint {
+    display: none;
+  }
+
+  .daily-step {
+    gap: 7px;
+  }
+
+  .daily-step-label {
+    font-size: 11px;
+  }
+
+  .daily-surprise-wrap .btn-surprise {
+    min-height: 48px;
+    font-size: 15px;
+  }
+
+  .daily-fold-summary {
+    min-height: 42px;
+    padding: 8px 12px;
+  }
+
+  .daily-fold-body {
+    padding: 4px 12px 12px;
+  }
+
+  .theme-active-card {
+    padding: 9px 11px;
+  }
+}
+
+.daily-fold:not([open]) > .daily-fold-body {
+  display: none;
+}

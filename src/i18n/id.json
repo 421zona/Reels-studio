@@ -20,9 +20,9 @@
     "trustAria": "Ciri video yang dihasilkan",
     "trustNoMusic": "Tanpa musik",
     "trustNoFace": "Tanpa wajah",
-    "trustRatio": "9:16 · 1080×1920",
+    "trustRatio": "9:16",
     "trustFormat": "MP4",
-    "quickHint": "Pilih tema → cek pratinjau → Unduh MP4."
+    "quickHint": "1. Pilih ide → 2. Ubah teks → 3. Unduh MP4."
   },
   "buttons": {
     "play": "Putar",
@@ -148,7 +148,14 @@
     "weeklyMissed": "Terlewat",
     "weeklyExpired": "Antrean minggu lalu sudah lewat. Tekan Susun untuk 7 hari ke depan.",
     "variationBannerV4": "Gaya: {style} • Gerak: {motion} • Suara: {sound}",
-    "variationCreatedV4": "Variasi baru dibuat • Gaya: {style} • Gerak: {motion} • Suara: {sound}"
+    "variationCreatedV4": "Variasi baru dibuat • Gaya: {style} • Gerak: {motion} • Suara: {sound}",
+    "stepIdea": "Pilih ide",
+    "stepText": "Ubah teks",
+    "stepTextMeta": "6 adegan",
+    "stepDownload": "Unduh MP4",
+    "stepDownloadHint": "Tekan tombol Unduh MP4 di bawah pratinjau.",
+    "moreOptions": "Opsi lainnya",
+    "surpriseChipsLabel": "Yang diacak Surprise Me!"
   },
   "stage": {
     "placeholderTitle": "Preview akan muncul di sini",

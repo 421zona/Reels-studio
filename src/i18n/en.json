@@ -20,9 +20,9 @@
     "trustAria": "What the video includes",
     "trustNoMusic": "No music",
     "trustNoFace": "No faces",
-    "trustRatio": "9:16 · 1080×1920",
+    "trustRatio": "9:16",
     "trustFormat": "MP4",
-    "quickHint": "Pick a theme → check the preview → Download MP4."
+    "quickHint": "1. Pick an idea → 2. Edit text → 3. Download MP4."
   },
   "buttons": {
     "play": "Play",
@@ -148,7 +148,14 @@
     "weeklyMissed": "Missed",
     "weeklyExpired": "Last week's queue has passed. Tap Plan for the next seven days.",
     "variationBannerV4": "Style: {style} • Motion: {motion} • Sound: {sound}",
-    "variationCreatedV4": "New variation ready • Style: {style} • Motion: {motion} • Sound: {sound}"
+    "variationCreatedV4": "New variation ready • Style: {style} • Motion: {motion} • Sound: {sound}",
+    "stepIdea": "Pick an idea",
+    "stepText": "Edit text",
+    "stepTextMeta": "6 scenes",
+    "stepDownload": "Download MP4",
+    "stepDownloadHint": "Press the Download MP4 button below the preview.",
+    "moreOptions": "More options",
+    "surpriseChipsLabel": "What Surprise Me! shuffles"
   },
   "stage": {
     "placeholderTitle": "Preview will appear here",
