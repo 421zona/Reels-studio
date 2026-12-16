@@ -10,6 +10,7 @@ import {VISUAL_STYLES_EXTRA, VISUAL_STYLE_EXTRA_ORDER, drawStyleBackdropFx, draw
 import {SOUND_MOTION_KITS_EXTRA, SOUND_KIT_EXTRA_ORDER} from './audio/kits.js';
 import {scheduleExtraFoley} from './audio/extra-foley.js';
 import {audioBufferToWavBase64} from './audio/wav.js';
+import {ICON_MAX_BY_DENSITY, ICON_SCENE_PRIORITY} from './audio/icon-profiles.js';
 import {SOUND_DENSITY_ORDER, SOUND_DENSITIES, DEFAULT_SOUND_DENSITY, DENSITY_KEEP_IDS, WHOOSH_ALLOWED_IDS, pickCueVoice, isWhooshSfx} from './audio/cue-rules.js';
 import './styles.css';
 
@@ -3548,25 +3549,31 @@ import './styles.css';
             lastMs = Math.round(ms);
           }
 
-          // Synchronized 3-Layer Icon Foley (0.8-2.5s recognizable object textures, max 1 per icon appearance, clearly below transitions)
-          if (iconFoleyEnabled && typeof SCENES !== 'undefined' && SCENES.length) {
+          // Icon Foley ikut kepadatan: Minimal 0, Seimbang maks 1 (adegan
+          // terpenting), Penuh semua. Suara ikon dihitung dalam batas cue dan
+          // aturan anti-pengulangan.
+          var iconMax = ICON_MAX_BY_DENSITY[selectedSoundDensity];
+          if (iconFoleyEnabled && iconMax > 0 && typeof SCENES !== 'undefined' && SCENES.length) {
+            var iconCandidates = [];
             for (var sc = 0; sc < SCENES.length; sc++) {
               var sceneObj = SCENES[sc];
               if (!sceneObj) continue;
-              // Gather candidate icons appearing together at this scene entrance (enforce max 1 primary sound)
-              var iconCandidates = [];
               var primaryFoley = resolveIconFoley(sceneObj.icon);
-              if (primaryFoley) {
-                iconCandidates.push(primaryFoley);
-              }
-              if (!iconCandidates.length) continue;
-
-              var chosenFoley = iconCandidates[0];
-
-              // Sync precisely with icon spring entrance & stroke reveal (95ms on Scene 1; startMs + 145ms on Scenes 2-6)
-              var iconMs = sc === 0 ? 95 : Math.round(sceneObj.startMs + 145);
-              if (iconMs > TOTAL_DURATION_MS - 900) continue;
-
+              if (!primaryFoley) continue;
+              var baseIconMs = sc === 0 ? 95 : Math.round(sceneObj.startMs + 145);
+              if (baseIconMs > TOTAL_DURATION_MS - 900) continue;
+              iconCandidates.push({ sceneIdx: sc, foley: primaryFoley, ms: baseIconMs });
+            }
+            iconCandidates.sort(function (a, b) {
+              return ICON_SCENE_PRIORITY.indexOf(a.sceneIdx) - ICON_SCENE_PRIORITY.indexOf(b.sceneIdx);
+            });
+            var placedIconCount = 0;
+            for (var ic = 0; ic < iconCandidates.length; ic++) {
+              if (placedIconCount >= iconMax) break;
+              var cand = iconCandidates[ic];
+              var chosenFoley = cand.foley;
+              if ((voiceState.voiceCounts[chosenFoley.sfx] || 0) >= 3) continue;
+              var iconMs = cand.ms;
               var iVol = 0.78 + prng() * 0.14;
               var iDur = 0.94 + prng() * 0.12;
               var baseDurSec = chosenFoley.durSec || 1.65;
@@ -3576,9 +3583,16 @@ import './styles.css';
               }
               var iPitch = 0.95 + prng() * 0.11;
               var iPan = (prng() * 2 - 1) * 0.18;
-
+              var dupNeighbor = false;
+              for (var nq = 0; nq < cues.length; nq++) {
+                if (cues[nq].sfx === chosenFoley.sfx && Math.abs(cues[nq].ms - iconMs) < 500) {
+                  dupNeighbor = true;
+                  break;
+                }
+              }
+              if (dupNeighbor) continue;
               cues.push({
-                id: 'icon-s' + (sc + 1) + '-' + chosenFoley.sfx,
+                id: 'icon-s' + (cand.sceneIdx + 1) + '-' + chosenFoley.sfx,
                 ms: iconMs,
                 sfx: chosenFoley.sfx,
                 moment: 'Ikon ' + chosenFoley.label + ' muncul',
@@ -3591,8 +3605,10 @@ import './styles.css';
                 pitchMul: Math.round(iPitch * 1000) / 1000,
                 pan: Math.round(iPan * 1000) / 1000
               });
+              voiceState.voiceCounts[chosenFoley.sfx] = (voiceState.voiceCounts[chosenFoley.sfx] || 0) + 1;
+              voiceState.lastVoice = chosenFoley.sfx;
+              placedIconCount += 1;
             }
-
             cues.sort(function (a, b) {
               return a.ms - b.ms;
             });
