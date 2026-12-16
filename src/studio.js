@@ -6235,6 +6235,50 @@ import './styles.css';
           return 82;
         }
 
+        // Batas area aman teks di kanvas 1080x1920: di bawah step bar/ikon
+        // dan di atas area UI bawah Reels. Teks panjang dikecilkan sampai
+        // ukuran minimum yang masih terbaca, lalu dipotong dengan elipsis.
+        var HEADLINE_MIN_SIZE = 44;
+        var TEXT_SAFE_TOP = 342;
+        var TEXT_SAFE_BOTTOM = 1620;
+        var TEXT_SAFE_LEFT = 110;
+        var TEXT_SAFE_RIGHT = 990;
+        var graphemeSegmenter = (typeof Intl !== 'undefined' && typeof Intl.Segmenter === 'function')
+          ? new Intl.Segmenter(undefined, { granularity: 'grapheme' })
+          : null;
+
+        function splitGraphemes(str) {
+          if (graphemeSegmenter) {
+            var out = [];
+            var iter = graphemeSegmenter.segment(String(str || ''));
+            for (var it = iter[Symbol.iterator](); ;) {
+              var step = it.next();
+              if (step.done) break;
+              out.push(step.value.segment);
+            }
+            return out;
+          }
+          return Array.from(String(str || ''));
+        }
+
+        function breakWordToFit(ctx, word, maxWidth) {
+          if (ctx.measureText(word).width <= maxWidth) return [word];
+          var chars = splitGraphemes(word);
+          var parts = [];
+          var cur = '';
+          for (var i = 0; i < chars.length; i++) {
+            var next = cur + chars[i];
+            if (cur && ctx.measureText(next).width > maxWidth) {
+              parts.push(cur);
+              cur = chars[i];
+            } else {
+              cur = next;
+            }
+          }
+          if (cur) parts.push(cur);
+          return parts.length ? parts : [word];
+        }
+
         function buildHeadlineSegments(scene) {
           var rawText = scene && scene.text != null ? String(scene.text) : '';
           var normalized = rawText.trim().replace(/\s+/g, ' ');
@@ -6295,11 +6339,22 @@ import './styles.css';
           ];
         }
 
+        // Batas panjang input teks: judul + 6 adegan.
+        var TEXT_MAX_LENGTHS = { title: 60, scenes: [80, 80, 70, 70, 70, 60] };
+
+        function updateThemeTitleCounter() {
+          var countEl = document.getElementById('countThemeTitle');
+          if (!countEl) return;
+          var len = customThemeInput ? String(customThemeInput.value || '').length : 0;
+          var max = TEXT_MAX_LENGTHS.title;
+          countEl.textContent = t('studio.charCount', { count: len, max: max }) || (len + ' / ' + max + ' karakter');
+          setClassState(countEl, 'is-over', len > max);
+        }
+
         function updateSceneDOM(index) {
           var scene = SCENES[index];
           var layer = sceneLayers[index];
           if (!scene || !layer) return;
-
           var headlineEl = layer.querySelector('.scene-headline');
           if (!headlineEl) return;
 
@@ -6357,9 +6412,11 @@ import './styles.css';
 
           var countEl = document.getElementById('countScene' + index);
           if (countEl) {
-            var wc = countWords(scene.text);
-            countEl.textContent = t('studio.wordCount', { count: wc }) || (wc + ' / 6 kata');
-            setClassState(countEl, 'is-over', wc > 6);
+            var charLen = String(scene.text == null ? '' : scene.text).length;
+            var maxLen = TEXT_MAX_LENGTHS.scenes[index] || 80;
+            countEl.textContent = t('studio.charCount', { count: charLen, max: maxLen }) || (charLen + ' / ' + maxLen + ' karakter');
+            countEl.title = t('studio.wordCount', { count: countWords(scene.text) }) || '';
+            setClassState(countEl, 'is-over', charLen > maxLen);
           }
         }
 
@@ -6367,6 +6424,7 @@ import './styles.css';
           for (var i = 0; i < SCENES.length; i++) {
             updateSceneDOM(i);
           }
+          updateThemeTitleCounter();
         }
 
         function syncAllInputsFromScenes() {
@@ -8025,6 +8083,7 @@ import './styles.css';
             applyCustomThemeInput(false);
           });
           safeOn(customThemeInput, 'input', function () {
+            updateThemeTitleCounter();
             var typed = String(customThemeInput.value || '').trim().replace(/\s+/g, ' ');
             if (!typed) {
               showCustomThemeComplianceNotice('');
@@ -10104,30 +10163,10 @@ import './styles.css';
           var maxAllowedHeadline = scene.hook ? 132 : scene.closing ? 118 : 114;
           var headlineSize = Math.min(maxAllowedHeadline, Math.round(baseHeadlineSize * headlineScale));
           var headlineWeight = scene.hook ? (theme.headlineFont === 'serif' ? '700' : '800') : (theme.id === 'playful-clean' || theme.id === 'modern' ? '800' : '700');
-          var lineHeight = Math.round(headlineSize * (scene.hook ? 1.14 : theme.id === 'editorial' ? 1.18 : scene.closing ? 1.2 : 1.28));
+          var lineHeightFactor = scene.hook ? 1.14 : theme.id === 'editorial' ? 1.18 : scene.closing ? 1.2 : 1.28;
           var accentHex = scene.accentClass === 'scene-headline-warm' ? theme.secondary : theme.primary;
           if (sceneIdx === 4) accentHex = ctaAccentHex;
           var kwHighlightColor = scene.accentClass === 'scene-headline-warm' ? theme.kwSecondaryColor : theme.kwPrimaryColor;
-
-          ctx.font = headlineWeight + ' ' + headlineSize + 'px ' + headlineFontStack;
-          var rawSegments = buildHeadlineSegments(scene);
-          var wrappedLines = [];
-          rawSegments.forEach(function (seg) {
-            var segColor = seg.accent ? accentHex : theme.ink;
-            var words = seg.text.split(/\s+/);
-            var current = '';
-            words.forEach(function (word) {
-              var candidate = current ? current + ' ' + word : word;
-              if (ctx.measureText(candidate).width <= safeWidth || !current) {
-                current = candidate;
-              } else {
-                wrappedLines.push({ text: current, color: segColor, accent: !!seg.accent });
-                current = word;
-              }
-            });
-            if (current) wrappedLines.push({ text: current, color: segColor, accent: !!seg.accent });
-          });
-          if (!wrappedLines.length) wrappedLines.push({ text: '', color: theme.ink, accent: false });
 
           var iconWrapSize = Math.round((theme.iconWrapSize || 248) * 0.86);
           var iconSvgSize = theme.iconSvgSize || 156;
@@ -10136,10 +10175,115 @@ import './styles.css';
           var haloSize = Math.round(iconWrapSize * 0.92);
           var haloHalf = haloSize / 2;
           var ringRadius = Math.round(iconWrapSize * 0.53);
-          var textBlockH = wrappedLines.length * lineHeight;
           var terminalH = 66;
           var widgetExtraH = sceneIdx === 0 ? 248 : sceneIdx === 1 ? 210 : sceneIdx === 3 ? 176 : 136;
-          var totalH = terminalH + iconWrapSize + iconWrapGap + 4 + ruleGap + textBlockH + widgetExtraH;
+
+          function wrapHeadlineAtSize(size) {
+            ctx.font = headlineWeight + ' ' + size + 'px ' + headlineFontStack;
+            var lines = [];
+            buildHeadlineSegments(scene).forEach(function (seg) {
+              var segColor = seg.accent ? accentHex : theme.ink;
+              var words = seg.text.split(/\s+/);
+              var current = '';
+              words.forEach(function (word) {
+                var pieces = ctx.measureText(word).width > safeWidth ? breakWordToFit(ctx, word, safeWidth) : [word];
+                pieces.forEach(function (piece) {
+                  var candidate = current ? current + ' ' + piece : piece;
+                  if (ctx.measureText(candidate).width <= safeWidth || !current) {
+                    current = candidate;
+                  } else {
+                    lines.push({ text: current, color: segColor, accent: !!seg.accent });
+                    current = piece;
+                  }
+                });
+              });
+              if (current) lines.push({ text: current, color: segColor, accent: !!seg.accent });
+            });
+            if (!lines.length) lines.push({ text: '', color: theme.ink, accent: false });
+            return lines;
+          }
+
+          function lineHeightAtSize(size) {
+            return Math.round(size * lineHeightFactor);
+          }
+
+          var lineHeight = lineHeightAtSize(headlineSize);
+          var wrappedLines = wrapHeadlineAtSize(headlineSize);
+          var textBlockH = wrappedLines.length * lineHeight;
+          var fixedLayoutH = terminalH + iconWrapSize + iconWrapGap + 4 + ruleGap + widgetExtraH;
+          // Tinggi blok teks maksimum agar seluruh komposisi tetap di area aman.
+          var maxTextBlockH = Math.max(lineHeightAtSize(HEADLINE_MIN_SIZE), (TEXT_SAFE_BOTTOM - 352) - fixedLayoutH);
+          if (textBlockH > maxTextBlockH) {
+            var fittedSize = null;
+            var fittedLines = null;
+            var fittedLH = null;
+            for (var fs = headlineSize - 2; fs >= HEADLINE_MIN_SIZE; fs -= 2) {
+              var candLines = wrapHeadlineAtSize(fs);
+              var candLH = lineHeightAtSize(fs);
+              if (candLines.length * candLH <= maxTextBlockH) {
+                fittedSize = fs;
+                fittedLines = candLines;
+                fittedLH = candLH;
+                break;
+              }
+            }
+            if (fittedSize !== null) {
+              headlineSize = fittedSize;
+              lineHeight = fittedLH;
+              wrappedLines = fittedLines;
+            } else {
+              headlineSize = HEADLINE_MIN_SIZE;
+              lineHeight = lineHeightAtSize(headlineSize);
+              var maxLines = Math.max(1, Math.floor(maxTextBlockH / lineHeight));
+              var layoutForText = function (txt) {
+                var trimmed = String(txt || '').replace(/\s+$/, '');
+                var finalTxt = trimmed ? trimmed + '…' : '…';
+                var tempScene = Object.assign({}, scene, { text: finalTxt });
+                ctx.font = headlineWeight + ' ' + headlineSize + 'px ' + headlineFontStack;
+                var ls = [];
+                buildHeadlineSegments(tempScene).forEach(function (seg) {
+                  var segColor = seg.accent ? accentHex : theme.ink;
+                  var words = seg.text.split(/\s+/);
+                  var current = '';
+                  words.forEach(function (word) {
+                    var pieces = ctx.measureText(word).width > safeWidth ? breakWordToFit(ctx, word, safeWidth) : [word];
+                    pieces.forEach(function (piece) {
+                      var candidate = current ? current + ' ' + piece : piece;
+                      if (ctx.measureText(candidate).width <= safeWidth || !current) {
+                        current = candidate;
+                      } else {
+                        ls.push({ text: current, color: segColor, accent: !!seg.accent });
+                        current = piece;
+                      }
+                    });
+                  });
+                  if (current) ls.push({ text: current, color: segColor, accent: !!seg.accent });
+                });
+                if (!ls.length) ls.push({ text: '', color: theme.ink, accent: false });
+                return { lines: ls, text: finalTxt };
+              };
+              wrappedLines = layoutForText(normalizedText).lines;
+              if (wrappedLines.length > maxLines) {
+                var lo = 0;
+                var hi = normalizedText.length;
+                var best = layoutForText('');
+                while (lo <= hi) {
+                  var mid = (lo + hi) >> 1;
+                  var cand = layoutForText(normalizedText.slice(0, mid));
+                  if (cand.lines.length <= maxLines) {
+                    best = cand;
+                    lo = mid + 1;
+                  } else {
+                    hi = mid - 1;
+                  }
+                }
+                wrappedLines = best.lines;
+                normalizedText = best.text;
+              }
+            }
+            textBlockH = wrappedLines.length * lineHeight;
+          }
+          var totalH = fixedLayoutH + textBlockH;
 
           var cursorY = Math.max(352, safeCenterY - totalH / 2 + 24);
           var prof = getActiveMotionProfile();
@@ -10275,6 +10419,32 @@ import './styles.css';
             : -1;
           var punchP = Math.min(1, Math.max(0, (localMs - 240) / 420));
           var punchScale = punchP <= 0 ? 1 : (punchP < 0.6 ? 0.9 + 0.16 * (punchP / 0.6) : 1.06 - 0.06 * ((punchP - 0.6) / 0.4));
+
+          if (typeof window !== 'undefined' && window.__textFitAuditActive) {
+            ctx.font = headlineWeight + ' ' + headlineSize + 'px ' + headlineFontStack;
+            var auditMaxW = 0;
+            for (var al = 0; al < wrappedLines.length; al++) {
+              var aw = ctx.measureText(wrappedLines[al].text).width;
+              if (aw > auditMaxW) auditMaxW = aw;
+            }
+            var auditTop = cursorY - lineHeight / 2;
+            var auditBottom = auditTop + textBlockH;
+            window.__lastTextLayout = {
+              themeId: theme.id,
+              sceneIdx: sceneIdx,
+              text: normalizedText,
+              headlineSize: headlineSize,
+              lineHeight: lineHeight,
+              lines: wrappedLines.map(function (l) { return l.text; }),
+              textLeft: isLeftAligned ? leftX : centerX - auditMaxW / 2,
+              textRight: isLeftAligned ? leftX + auditMaxW : centerX + auditMaxW / 2,
+              textTop: auditTop,
+              textBottom: auditBottom,
+              safeWidth: safeWidth,
+              iconBottom: iconCenterY + iconWrapSize / 2,
+              panelTop: auditTop + textBlockH + 46
+            };
+          }
 
           ctx.save();
           ctx.globalAlpha = ctx.globalAlpha * textAlpha;
@@ -14113,6 +14283,89 @@ import './styles.css';
               });
             }
             return out;
+          };
+
+          // Audit muat-teks kanvas: 13 gaya x 6 adegan x 5 pola teks.
+          window.__debugTextFitAudit = function () {
+            var styleIds = Object.keys(VISUAL_STYLES);
+            var veryLong = 'Anak rewel sekali malam ini? Coba satu langkah kecil dulu supaya suasana rumah kembali tenang sebelum tidur. ';
+            while (veryLong.length < 600) veryLong += veryLong;
+            var cases = [
+              { id: 'pendek', text: 'Anak rewel? Cukup 15 menit.' },
+              { id: 'panjang', text: 'Anak rewel sekali malam ini? Coba satu langkah kecil dulu supaya suasana rumah kembali tenang sebelum tidur.' },
+              { id: 'sangat-panjang', text: veryLong.slice(0, 600) },
+              { id: 'url', text: 'https://reels.example.com/berita-hari-ini/artikel-panjang-tanpa-spasi-1234567890' },
+              { id: 'emoji', text: 'Anak rewel 😭? Coba peluk dulu 🤗 lalu tarik napas 🌙✨' }
+            ];
+            var canvas = document.createElement('canvas');
+            canvas.width = 1080;
+            canvas.height = 1920;
+            var ctx = canvas.getContext('2d');
+            var results = {
+              styles: styleIds.length,
+              cases: cases.length,
+              total: 0,
+              overflow: 0,
+              collision: 0,
+              truncated: 0,
+              minFontSize: 999,
+              failures: []
+            };
+            window.__textFitAuditActive = true;
+            try {
+              for (var st = 0; st < styleIds.length; st++) {
+                var theme = VISUAL_STYLES[styleIds[st]];
+                for (var ci = 0; ci < cases.length; ci++) {
+                  for (var sIdx = 0; sIdx < 6; sIdx++) {
+                    var baseScene = SCENES[sIdx];
+                    var testScene = Object.assign({}, baseScene, {
+                      text: cases[ci].text,
+                      defaultText: '__audit_' + sIdx,
+                      defaultLines: baseScene.defaultLines
+                    });
+                    window.__lastTextLayout = null;
+                    drawAnimatedSceneContentCanvas(ctx, testScene, sIdx, 3000, theme, false);
+                    var layout = window.__lastTextLayout;
+                    results.total += 1;
+                    if (!layout) {
+                      results.overflow += 1;
+                      results.failures.push({ style: styleIds[st], scene: sIdx + 1, case: cases[ci].id, reason: 'tidak ada layout' });
+                      continue;
+                    }
+                    var overflow = layout.textLeft < TEXT_SAFE_LEFT - 0.5 ||
+                      layout.textRight > TEXT_SAFE_RIGHT + 0.5 ||
+                      layout.textTop < TEXT_SAFE_TOP - 0.5 ||
+                      layout.textBottom > TEXT_SAFE_BOTTOM + 0.5;
+                    var hitIcon = layout.textTop < layout.iconBottom - 0.5;
+                    var hitPanel = layout.textBottom > layout.panelTop + 0.5;
+                    if (overflow) results.overflow += 1;
+                    if (hitIcon || hitPanel) results.collision += 1;
+                    if (overflow || hitIcon || hitPanel) {
+                      results.failures.push({
+                        style: styleIds[st],
+                        scene: sIdx + 1,
+                        case: cases[ci].id,
+                        size: layout.headlineSize,
+                        overflow: overflow,
+                        hitIcon: hitIcon,
+                        hitPanel: hitPanel,
+                        left: Math.round(layout.textLeft),
+                        right: Math.round(layout.textRight),
+                        top: Math.round(layout.textTop),
+                        bottom: Math.round(layout.textBottom),
+                        iconBottom: Math.round(layout.iconBottom),
+                        panelTop: Math.round(layout.panelTop)
+                      });
+                    }
+                    if (layout.headlineSize < results.minFontSize) results.minFontSize = layout.headlineSize;
+                    if (layout.text && layout.text.slice(-1) === '…') results.truncated += 1;
+                  }
+                }
+              }
+            } finally {
+              window.__textFitAuditActive = false;
+            }
+            return results;
           };
         }
 

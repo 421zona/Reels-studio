@@ -355,6 +355,7 @@
       "Example: Save this for tomorrow."
     ],
     "wordCount": "{count} / 6 words",
+    "charCount": "{count} / {max} characters",
     "emptyText": "(Empty text)",
     "sceneAriaEmpty": "Empty",
     "jumpToSceneAria": "Jump to {scene}",

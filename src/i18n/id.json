@@ -355,6 +355,7 @@
       "Contoh: Simpan untuk besok."
     ],
     "wordCount": "{count} / 6 kata",
+    "charCount": "{count} / {max} karakter",
     "emptyText": "(Teks kosong)",
     "sceneAriaEmpty": "Kosong",
     "jumpToSceneAria": "Lompat ke {scene}",

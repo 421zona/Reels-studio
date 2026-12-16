@@ -1,0 +1,193 @@
+// Audit muat teks di kanvas: 13 gaya x 6 adegan x 5 pola teks
+// (pendek, panjang, sangat panjang, URL tanpa spasi, emoji).
+// Target: 0 overflow area aman, 0 tabrakan dengan ikon/panel.
+//
+//   node scripts/text-fit-audit.mjs
+//   node scripts/text-fit-audit.mjs --json out.json
+//
+// Chrome dikendalikan lewat CDP di atas pipe, sama seperti scripts/icon-audit.mjs.
+import {spawn, spawnSync} from 'node:child_process';
+import fs from 'node:fs';
+import http from 'node:http';
+import os from 'node:os';
+import path from 'node:path';
+
+const root = path.resolve(import.meta.dirname, '..');
+const dist = path.join(root, 'dist');
+const args = process.argv.slice(2);
+const jsonIdx = args.indexOf('--json');
+const jsonOut = jsonIdx !== -1 ? path.resolve(args[jsonIdx + 1] || '') : null;
+
+if (!fs.existsSync(path.join(dist, 'index.html'))) {
+  console.error('text-fit-audit: dist/index.html tidak ada. Jalankan npm run build dulu.');
+  process.exit(1);
+}
+
+const candidates = [
+  process.env.CHROME_BIN,
+  'google-chrome',
+  'google-chrome-stable',
+  'chromium',
+  'chromium-browser',
+].filter(Boolean);
+const chrome = candidates.find((candidate) => {
+  if (candidate.includes('/')) return fs.existsSync(candidate);
+  return spawnSync('which', [candidate], {encoding: 'utf8'}).status === 0;
+});
+if (!chrome) {
+  console.error('text-fit-audit: browser tidak ditemukan. Set CHROME_BIN ke path Chrome/Chromium.');
+  process.exit(1);
+}
+
+const MIME = {
+  '.html': 'text/html; charset=utf-8',
+  '.js': 'text/javascript; charset=utf-8',
+  '.mjs': 'text/javascript; charset=utf-8',
+  '.css': 'text/css; charset=utf-8',
+  '.json': 'application/json; charset=utf-8',
+  '.webmanifest': 'application/manifest+json; charset=utf-8',
+  '.svg': 'image/svg+xml',
+  '.png': 'image/png',
+  '.jpg': 'image/jpeg',
+  '.webp': 'image/webp',
+  '.ico': 'image/x-icon',
+  '.woff2': 'font/woff2',
+  '.txt': 'text/plain; charset=utf-8',
+};
+
+const server = http.createServer((req, res) => {
+  let pathname = '/';
+  try {
+    pathname = decodeURIComponent((req.url || '').split('?')[0]);
+  } catch {
+    res.writeHead(400).end('bad request');
+    return;
+  }
+  if (pathname.endsWith('/')) pathname += 'index.html';
+  const target = path.join(dist, pathname);
+  if (!target.startsWith(dist + path.sep)) {
+    res.writeHead(403).end('forbidden');
+    return;
+  }
+  fs.readFile(target, (error, body) => {
+    if (error) {
+      res.writeHead(404, {'Content-Type': 'text/plain; charset=utf-8'}).end('not found');
+      return;
+    }
+    res.writeHead(200, {'Content-Type': MIME[path.extname(target).toLowerCase()] || 'application/octet-stream'});
+    res.end(body);
+  });
+});
+await new Promise((resolve, reject) => {
+  server.once('error', reject);
+  server.listen(0, '127.0.0.1', resolve);
+});
+const baseUrl = `http://127.0.0.1:${server.address().port}/`;
+
+const profileDir = fs.mkdtempSync(path.join(os.tmpdir(), 'reels-text-fit-'));
+const child = spawn(chrome, [
+  '--headless=new',
+  ...(process.env.SMOKE_SANDBOX === '1' ? [] : ['--no-sandbox']),
+  '--disable-gpu',
+  '--disable-dev-shm-usage',
+  `--user-data-dir=${profileDir}`,
+  '--remote-debugging-pipe',
+  'about:blank',
+], {cwd: root, stdio: ['ignore', 'ignore', 'pipe', 'pipe', 'pipe']});
+
+const toChrome = child.stdio[3];
+const fromChrome = child.stdio[4];
+let buffer = '';
+let nextId = 1;
+const pending = new Map();
+let loadResolve = null;
+child.stderr.on('data', () => {});
+fromChrome.setEncoding('utf8');
+fromChrome.on('data', (chunk) => {
+  buffer += chunk;
+  let idx;
+  while ((idx = buffer.indexOf('\0')) !== -1) {
+    const raw = buffer.slice(0, idx);
+    buffer = buffer.slice(idx + 1);
+    if (!raw) continue;
+    let message;
+    try { message = JSON.parse(raw); } catch { continue; }
+    if (message.method === 'Page.loadEventFired' && loadResolve) {
+      loadResolve();
+      loadResolve = null;
+      continue;
+    }
+    if (message.id && pending.has(message.id)) {
+      const handlers = pending.get(message.id);
+      pending.delete(message.id);
+      if (message.error) handlers.reject(new Error(message.error.message || JSON.stringify(message.error)));
+      else handlers.resolve(message.result || {});
+    }
+  }
+});
+const send = (method, params = {}, sessionId) => {
+  const id = nextId++;
+  const payload = JSON.stringify(sessionId ? {id, method, params, sessionId} : {id, method, params});
+  return new Promise((resolve, reject) => {
+    pending.set(id, {resolve, reject});
+    toChrome.write(payload + '\0');
+  });
+};
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+let exitCode = 0;
+const hardTimer = setTimeout(() => {
+  console.error('text-fit-audit: waktu habis');
+  exitCode = 1;
+  try { child.kill('SIGKILL'); } catch { /* sudah mati */ }
+}, 150000);
+
+try {
+  const created = await send('Target.createTarget', {url: 'about:blank'});
+  const attached = await send('Target.attachToTarget', {targetId: created.targetId, flatten: true});
+  const sessionId = attached.sessionId;
+  await send('Page.enable', {}, sessionId);
+  await send('Runtime.enable', {}, sessionId);
+  await send('Page.addScriptToEvaluateOnNewDocument', {
+    source: "try { navigator.serviceWorker.register = function () { return Promise.resolve(null); }; navigator.serviceWorker.addEventListener = function () {}; } catch (e) {}",
+  }, sessionId);
+  const loaded = new Promise((resolve) => { loadResolve = resolve; });
+  await send('Page.navigate', {url: `${baseUrl}?debug=frame`}, sessionId);
+  await Promise.race([loaded, sleep(30000)]);
+  let ready = false;
+  for (let i = 0; i < 80 && !ready; i += 1) {
+    const check = await send('Runtime.evaluate', {
+      expression: "typeof window.__debugTextFitAudit === 'function'",
+      returnByValue: true,
+    }, sessionId);
+    ready = !!(check.result && check.result.value);
+    if (!ready) await sleep(250);
+  }
+  if (!ready) throw new Error('hook audit muat teks tidak tersedia');
+  const evaluated = await send('Runtime.evaluate', {
+    expression: 'JSON.stringify(window.__debugTextFitAudit())',
+    returnByValue: true,
+  }, sessionId);
+  const raw = evaluated.result ? evaluated.result.value : null;
+  if (!raw) throw new Error('tidak ada hasil audit');
+  const result = JSON.parse(raw);
+  if (jsonOut) {
+    fs.mkdirSync(path.dirname(jsonOut), {recursive: true});
+    fs.writeFileSync(jsonOut, JSON.stringify(result, null, 2) + '\n');
+  }
+  console.log(`text-fit-audit: ${result.styles} gaya, ${result.cases} pola teks x 6 adegan = ${result.total} kasus, overflow: ${result.overflow}, tabrakan: ${result.collision}, terpotong elipsis: ${result.truncated}, font minimum: ${result.minFontSize}px`);
+  for (const fail of (result.failures || []).slice(0, 30)) {
+    console.log(`  - ${fail.style} adegan ${fail.scene} [${fail.case}] ukuran ${fail.size}: overflow=${fail.overflow} ikon=${fail.hitIcon} panel=${fail.hitPanel} (${fail.left}..${fail.right}, ${fail.top}..${fail.bottom}, ikon≤${fail.iconBottom}, panel≥${fail.panelTop})`);
+  }
+  if (result.overflow > 0 || result.collision > 0) exitCode = 3;
+} catch (error) {
+  console.error('text-fit-audit: GAGAL —', error.message);
+  exitCode = 2;
+} finally {
+  clearTimeout(hardTimer);
+  try { child.kill('SIGKILL'); } catch { /* sudah mati */ }
+  await sleep(80);
+  try { fs.rmSync(profileDir, {recursive: true, force: true}); } catch { /* best effort */ }
+  server.close();
+  process.exitCode = exitCode;
+}
