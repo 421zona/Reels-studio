@@ -13798,6 +13798,50 @@ import './styles.css';
           window.__debugCaption = function (platform, lang) {
             return buildPostingCaption(null, lang || currentLang, platform || 'instagram');
           };
+          window.__debugIconAudit = function (lang) {
+            var auditLang = lang === 'en' ? 'en' : 'id';
+            var out = [];
+            for (var ti = 0; ti < THEME_BANK.length; ti++) {
+              var th = getLocalizedThemeById(THEME_BANK[ti].id, auditLang) || THEME_BANK[ti];
+              var texts = [th.hook, th.mainMessage].concat(th.steps || []).concat([th.cta]);
+              var combined = th.title + ' ' + texts.join(' ');
+              var cat = detectThemeCategory(combined);
+              var baseTheme = null;
+              for (var bt = 0; bt < THEME_BANK.length; bt++) {
+                if (THEME_BANK[bt].id === th.id) { baseTheme = THEME_BANK[bt]; break; }
+              }
+              var explicitIcons = baseTheme && Array.isArray(baseTheme.icons) && baseTheme.icons.length === 6
+                ? baseTheme.icons.map(function (id) { return resolveIconDef(id).id; })
+                : null;
+              var icons = explicitIcons || computeMappedIconsForCurrentTheme(th.title, texts);
+              var scenes = texts.map(function (txt, idx) {
+                var def = resolveIconDef(icons[idx]);
+                var low = String(txt || '').toLowerCase();
+                var kws = def.keywords || [];
+                var match = false;
+                for (var k = 0; k < kws.length; k++) {
+                  if (low.indexOf(String(kws[k]).toLowerCase()) !== -1) { match = true; break; }
+                }
+                return {
+                  index: idx + 1,
+                  text: txt,
+                  icon: icons[idx],
+                  category: def.category,
+                  matched: match,
+                  score: scoreIconForScene(def, txt, th.title, idx, cat, {})
+                };
+              });
+              out.push({
+                id: th.id,
+                group: th.group,
+                title: th.title,
+                category: cat,
+                icons: icons,
+                scenes: scenes
+              });
+            }
+            return out;
+          };
         }
 
         if (document.readyState === 'loading') {
