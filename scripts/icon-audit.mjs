@@ -238,6 +238,28 @@ try {
       console.log(`  ${scene.index}. [${scene.icon}] ${scene.matched ? 'cocok' : 'TIDAK'} — ${scene.text}`);
     }
   }
+
+  const widgetSummary = {};
+  for (const wlang of ['id', 'en']) {
+    const wed = await send('Runtime.evaluate', {
+      expression: `JSON.stringify(window.__debugWidgetAudit(${JSON.stringify(wlang)}))`,
+      returnByValue: true,
+    }, sessionId);
+    const wraw = wed.result ? wed.result.value : null;
+    const rows = wraw ? JSON.parse(wraw) : [];
+    widgetSummary[wlang] = {
+      total: rows.length,
+      ok: rows.filter((r) => r.ok).length,
+      failures: rows.filter((r) => !r.ok),
+    };
+  }
+  console.log(`widget-audit: ${widgetSummary.id.ok}/${widgetSummary.id.total} (id), ${widgetSummary.en.ok}/${widgetSummary.en.total} (en)`);
+  for (const wlang of ['id', 'en']) {
+    for (const fail of widgetSummary[wlang].failures) {
+      console.log(`  - widget ${wlang} ${fail.id} (${fail.category} -> ${fail.widgetCat}, harus ${fail.expectedCat}): ${fail.badKeys.join(', ')}`);
+    }
+    if (widgetSummary[wlang].total === 0 || widgetSummary[wlang].ok !== widgetSummary[wlang].total) exitCode = 3;
+  }
 } catch (error) {
   console.error('icon-audit: GAGAL —', error.message);
   exitCode = 2;

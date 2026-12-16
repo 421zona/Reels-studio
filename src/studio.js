@@ -1028,8 +1028,19 @@ import './styles.css';
             var def = ICON_LIBRARY[i];
             var kws = def.keywords || [];
             for (var k = 0; k < kws.length; k++) {
-              if (txt.indexOf(kws[k]) !== -1) {
-                scores[def.category] += 1;
+              var kkw = String(kws[k] || '').toLowerCase();
+              var kpos = kkw ? txt.indexOf(kkw) : -1;
+              if (kpos !== -1) {
+                var allowed = true;
+                if (kkw === 'kering' || kkw === 'kunci') {
+                  allowed = false;
+                  var searchPos = kpos;
+                  while (searchPos !== -1) {
+                    if (keywordContextAllowed(kkw, txt, searchPos)) { allowed = true; break; }
+                    searchPos = txt.indexOf(kkw, searchPos + 1);
+                  }
+                }
+                if (allowed) scores[def.category] += 1;
               }
             }
           }
@@ -3301,10 +3312,18 @@ import './styles.css';
           return first ? first.slice(0, 21) + '…' : '';
         }
 
-        function buildThemeMotionProfile(themeTitle, styleId) {
-          var defaultTitle = t('daily.defaultThemeTitle') || DEFAULT_THEME_META.title;
+        function resolveWidgetCategory(cat) {
+          var known = ['kitchen', 'finance', 'kids', 'time', 'home', 'selfcare', 'tips'];
+          return known.indexOf(cat) !== -1 ? cat : 'default';
+        }
+
+        function buildThemeMotionProfile(themeTitle, styleId, themeTexts, langOverride) {
+          var defaultTitle = t('daily.defaultThemeTitle', null, langOverride) || DEFAULT_THEME_META.title;
           var titleStr = String(themeTitle || (typeof currentThemeTitle !== 'undefined' ? currentThemeTitle : '') || defaultTitle);
-          var allText = titleStr + ' ' + SCENES.map(function (s) { return s.text || ''; }).join(' ');
+          var sceneTexts = Array.isArray(themeTexts) && themeTexts.length
+            ? themeTexts
+            : SCENES.map(function (s) { return s.text || ''; });
+          var allText = titleStr + ' ' + sceneTexts.join(' ');
           var cat = typeof detectThemeCategory === 'function' ? detectThemeCategory(allText) : 'home';
           var seed = hashThemeSeed(titleStr + '|' + (styleId || currentVisualStyle || 'warm'));
           var effectiveMood = resolveEffectiveMood(cat, styleId, allText);
@@ -3371,14 +3390,14 @@ import './styles.css';
           }
 
           // Context-aware localized labels per theme category
-          var widgetCat = (cat === 'kitchen' || cat === 'finance' || cat === 'kids' || cat === 'time') ? cat : 'default';
+          var widgetCat = resolveWidgetCategory(cat);
           var wKey = 'stage.motionWidgets.' + widgetCat + '.';
-          var chatBubbleText = t(wKey + 'chatBubble') || t('stage.motionWidgets.default.chatBubble') || 'Mulai dari 1 area?';
-          var commentPlaceholder = t(wKey + 'commentPlaceholder') || t('stage.motionWidgets.default.commentPlaceholder') || 'Pilih 1 sudut dulu...';
-          var strikeWord = t(wKey + 'strikeWord') || t('stage.motionWidgets.default.strikeWord') || 'Bereskan semua sekaligus';
-          var barCaption = t(wKey + 'barCaption') || t('stage.motionWidgets.default.barCaption') || 'Rumah rapi bertahap';
-          var stampText = t(wKey + 'stampText') || t('stage.motionWidgets.default.stampText') || '1 AREA CUKUP';
-          var ctaLockText = t(wKey + 'ctaLockText') || t('stage.motionWidgets.default.ctaLockText') || 'SIMPAN BESOK';
+          var chatBubbleText = t(wKey + 'chatBubble', null, langOverride) || t('stage.motionWidgets.default.chatBubble', null, langOverride) || 'Mulai dari 1 langkah?';
+          var commentPlaceholder = t(wKey + 'commentPlaceholder', null, langOverride) || t('stage.motionWidgets.default.commentPlaceholder', null, langOverride) || 'Coba satu langkah dulu...';
+          var strikeWord = t(wKey + 'strikeWord', null, langOverride) || t('stage.motionWidgets.default.strikeWord', null, langOverride) || 'Kerjakan semua sekaligus';
+          var barCaption = t(wKey + 'barCaption', null, langOverride) || t('stage.motionWidgets.default.barCaption', null, langOverride) || 'Progres bertahap';
+          var stampText = t(wKey + 'stampText', null, langOverride) || t('stage.motionWidgets.default.stampText', null, langOverride) || '1 LANGKAH CUKUP';
+          var ctaLockText = t(wKey + 'ctaLockText', null, langOverride) || t('stage.motionWidgets.default.ctaLockText', null, langOverride) || 'SIMPAN BESOK';
 
           var shortThemeTag = buildShortThemeTag(titleStr);
           var fallbackTag = t('stage.motionWidgets.terminalFallbackTag') || '15 menit';
@@ -3401,6 +3420,7 @@ import './styles.css';
 
           return {
             category: cat,
+            widgetCat: widgetCat,
             mood: effectiveMood,
             seed: seed,
             bgVariation: bgVariation,
@@ -14356,6 +14376,42 @@ import './styles.css';
           };
           window.__debugShortThemeTag = function (title) {
             return buildShortThemeTag(title == null ? currentThemeTitle : title);
+          };
+          window.__debugWidgetAudit = function (lang) {
+            var auditLang = lang === 'en' ? 'en' : 'id';
+            var keys = ['chatBubble', 'commentPlaceholder', 'strikeWord', 'barCaption', 'stampText', 'ctaLockText'];
+            var out = [];
+            for (var ti = 0; ti < THEME_BANK.length; ti++) {
+              var th = getLocalizedThemeById(THEME_BANK[ti].id, auditLang) || THEME_BANK[ti];
+              var texts = [th.hook, th.mainMessage].concat(th.steps || []).concat([th.cta]);
+              var profile = buildThemeMotionProfile(th.title, currentVisualStyle, texts, auditLang);
+              var expectedCat = resolveWidgetCategory(profile.category);
+              var expectedSet = getI18nValue(auditLang, 'stage.motionWidgets.' + expectedCat) || {};
+              var actual = {
+                chatBubble: profile.chatBubbleText,
+                commentPlaceholder: profile.commentPlaceholder,
+                strikeWord: profile.strikeWord,
+                barCaption: profile.barCaption,
+                stampText: profile.stampText,
+                ctaLockText: profile.ctaLockText
+              };
+              var badKeys = [];
+              for (var ki = 0; ki < keys.length; ki++) {
+                var kk = keys[ki];
+                if (!expectedSet[kk] || actual[kk] !== expectedSet[kk]) badKeys.push(kk);
+              }
+              out.push({
+                id: th.id,
+                title: th.title,
+                category: profile.category,
+                widgetCat: profile.widgetCat,
+                expectedCat: expectedCat,
+                ok: profile.widgetCat === expectedCat && badKeys.length === 0,
+                badKeys: badKeys,
+                texts: actual
+              });
+            }
+            return out;
           };
 
           // Audit muat-teks kanvas: 13 gaya x 6 adegan x 5 pola teks.

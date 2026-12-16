@@ -178,11 +178,11 @@
     "viewFileAria": "Lihat {file}",
     "motionWidgets": {
       "default": {
-        "chatBubble": "Mulai dari 1 area?",
-        "commentPlaceholder": "Pilih 1 sudut dulu...",
-        "strikeWord": "Bereskan semua sekaligus",
-        "barCaption": "Rumah rapi bertahap",
-        "stampText": "1 AREA CUKUP",
+        "chatBubble": "Mulai dari 1 langkah?",
+        "commentPlaceholder": "Coba satu langkah dulu...",
+        "strikeWord": "Kerjakan semua sekaligus",
+        "barCaption": "Progres bertahap",
+        "stampText": "1 LANGKAH CUKUP",
         "ctaLockText": "SIMPAN BESOK"
       },
       "kitchen": {
@@ -216,6 +216,30 @@
         "barCaption": "Alur waktu lebih jelas",
         "stampText": "FOKUS TERARAH",
         "ctaLockText": "KUNCI JADWAL"
+      },
+      "home": {
+        "chatBubble": "Mulai dari 1 area?",
+        "commentPlaceholder": "Pilih 1 sudut dulu...",
+        "strikeWord": "Bereskan semua sekaligus",
+        "barCaption": "Rumah rapi bertahap",
+        "stampText": "1 AREA CUKUP",
+        "ctaLockText": "SIMPAN BESOK"
+      },
+      "selfcare": {
+        "chatBubble": "Cukup 10 menit sendiri?",
+        "commentPlaceholder": "Tulis 1 jeda tenang...",
+        "strikeWord": "Kerjakan semuanya tanpa jeda",
+        "barCaption": "Istirahat bertahap",
+        "stampText": "WAKTU SENDIRI",
+        "ctaLockText": "SIMPAN JEDA"
+      },
+      "tips": {
+        "chatBubble": "Coba 1 trik dulu?",
+        "commentPlaceholder": "Catat 1 langkah praktis...",
+        "strikeWord": "Ikuti semua tips sekaligus",
+        "barCaption": "Trik bertahap",
+        "stampText": "TIPS PRAKTIS",
+        "ctaLockText": "SIMPAN TIPS"
       },
       "counterUnits": {
         "minutesFocus": "MENIT FOKUS",

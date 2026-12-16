@@ -178,11 +178,11 @@
     "viewFileAria": "View {file}",
     "motionWidgets": {
       "default": {
-        "chatBubble": "Start with 1 area?",
-        "commentPlaceholder": "Pick 1 corner first...",
-        "strikeWord": "Tidy everything at once",
-        "barCaption": "Steady home reset",
-        "stampText": "1 AREA ONLY",
+        "chatBubble": "Start with 1 small step?",
+        "commentPlaceholder": "Try one step first...",
+        "strikeWord": "Do everything at once",
+        "barCaption": "Steady progress",
+        "stampText": "1 STEP ONLY",
         "ctaLockText": "SAVE FOR LATER"
       },
       "kitchen": {
@@ -216,6 +216,30 @@
         "barCaption": "Clearer daily flow",
         "stampText": "FOCUSED STEP",
         "ctaLockText": "LOCK SCHEDULE"
+      },
+      "home": {
+        "chatBubble": "Start with 1 area?",
+        "commentPlaceholder": "Pick 1 corner first...",
+        "strikeWord": "Tidy everything at once",
+        "barCaption": "Steady home reset",
+        "stampText": "1 AREA ONLY",
+        "ctaLockText": "SAVE FOR LATER"
+      },
+      "selfcare": {
+        "chatBubble": "Got 10 minutes alone?",
+        "commentPlaceholder": "Note 1 quiet pause...",
+        "strikeWord": "Push through without a break",
+        "barCaption": "Steady rest matters",
+        "stampText": "ME TIME",
+        "ctaLockText": "SAVE A PAUSE"
+      },
+      "tips": {
+        "chatBubble": "Try 1 tip first?",
+        "commentPlaceholder": "Note 1 practical step...",
+        "strikeWord": "Do every tip at once",
+        "barCaption": "Step-by-step tips",
+        "stampText": "QUICK TIP",
+        "ctaLockText": "SAVE THIS TIP"
       },
       "counterUnits": {
         "minutesFocus": "FOCUS MINS",
