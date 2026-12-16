@@ -4,6 +4,8 @@ import {normalizeCaptionPlatform, getCaptionPlatformTagCount, mapThemeGroupToTag
 import {renderMixedVideoAudioBuffer as renderMixedExportAudio} from './export/audio-mix.js';
 import {exportVideoViaWebCodecs as exportVideoWebCodecs} from './export/webcodecs.js';
 import {exportVideoViaMediaRecorder as exportVideoRecorder} from './export/mediarecorder.js';
+import {MOTION_PRESET_ORDER, getMotionPreset, kineticWordState, smoothCameraState, maskRevealProgress, glitchState, applyGlitchPost} from './motion/presets.js';
+import {syncMotionPreview, pulseMotionPreview} from './motion/preview.js';
 import './styles.css';
 
       (function () {
@@ -1883,6 +1885,7 @@ import './styles.css';
           iconFoleyLiveBadge = document.getElementById('iconFoleyLiveBadge');
           iconFoleyLiveText = document.getElementById('iconFoleyLiveText');
           sceneLayers = Array.prototype.slice.call(document.querySelectorAll('.scene-layer'));
+          motionOptionsEl = document.getElementById('motionOptions');
           templateForm = document.getElementById('templateForm');
           sceneInputs = Array.prototype.slice.call(document.querySelectorAll('[data-scene-input]'));
           sceneIconSelects = Array.prototype.slice.call(document.querySelectorAll('[data-scene-icon-select]'));
@@ -2776,6 +2779,10 @@ import './styles.css';
         var durationSelectEl = null;
         var durationHintEl = null;
         var favoriteVisualStyle = 'warm';
+        var currentMotionPreset = 'classic';
+        var MOTION_PRESET_STORAGE_KEY = 'mg_motion_preset_v1';
+        var motionOptionsEl = null;
+        var motionOptionBtns = [];
         var visualShuffleBag = [];
         var visualFeedbackTimer = null;
         var activeIndex = -1;
@@ -5555,6 +5562,70 @@ import './styles.css';
           });
         }
 
+        function loadSavedMotionPreset() {
+          try {
+            if (typeof window.localStorage === 'undefined') return;
+            var saved = window.localStorage.getItem(MOTION_PRESET_STORAGE_KEY);
+            if (saved && MOTION_PRESET_ORDER.indexOf(saved) !== -1) currentMotionPreset = saved;
+          } catch (_) {}
+        }
+
+        function syncMotionUI() {
+          syncMotionPreview(stageCanvas, currentMotionPreset, false);
+          for (var i = 0; i < motionOptionBtns.length; i++) {
+            var btn = motionOptionBtns[i];
+            var id = btn.getAttribute('data-motion-option');
+            var active = id === currentMotionPreset;
+            setClassState(btn, 'is-selected', active);
+            btn.setAttribute('aria-checked', active ? 'true' : 'false');
+          }
+        }
+
+        function applyMotionPreset(id) {
+          currentMotionPreset = MOTION_PRESET_ORDER.indexOf(id) !== -1 ? id : 'classic';
+          try {
+            if (typeof window.localStorage !== 'undefined') {
+              window.localStorage.setItem(MOTION_PRESET_STORAGE_KEY, currentMotionPreset);
+            }
+          } catch (_) {}
+          syncMotionPreview(stageCanvas, currentMotionPreset, true);
+          syncMotionUI();
+        }
+
+        function buildMotionOptions() {
+          if (!motionOptionsEl) return;
+          while (motionOptionsEl.firstChild) motionOptionsEl.removeChild(motionOptionsEl.firstChild);
+          motionOptionBtns = MOTION_PRESET_ORDER.map(function (presetId) {
+            var meta = getMotionPreset(presetId);
+            var btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'motion-option-btn';
+            btn.setAttribute('role', 'radio');
+            btn.setAttribute('aria-checked', 'false');
+            btn.setAttribute('data-motion-option', meta.id);
+            var nameSpan = document.createElement('span');
+            nameSpan.className = 'motion-option-name';
+            nameSpan.textContent = t('motionPresets.' + meta.id + '.name') || meta.name;
+            var descSpan = document.createElement('span');
+            descSpan.className = 'motion-option-desc';
+            descSpan.textContent = t('motionPresets.' + meta.id + '.desc') || meta.desc;
+            btn.appendChild(nameSpan);
+            btn.appendChild(descSpan);
+            safeOn(btn, 'click', function () {
+              applyMotionPreset(meta.id);
+              replayAnimation();
+            });
+            motionOptionsEl.appendChild(btn);
+            return btn;
+          });
+        }
+
+        function bindMotionPresetPicker() {
+          loadSavedMotionPreset();
+          buildMotionOptions();
+          syncMotionUI();
+        }
+
         function bindVisualStylePicker() {
           loadFavoriteVisualStyle();
           buildVisualStyleOptions();
@@ -7583,6 +7654,7 @@ import './styles.css';
             }, Math.round(420 * beatScale()));
           }
           // Kamera menyetel ulang tiap adegan baru: dorongan kecil yang mereda.
+          pulseMotionPreview(stageCanvas, currentMotionPreset, index);
           var settleEl = document.getElementById('stageSettle');
           if (settleEl) {
             settleEl.classList.remove('is-settle');
@@ -7916,6 +7988,7 @@ import './styles.css';
           SoundEngine.resetWindow();
           syncPlayButtonUI();
           triggerSceneChange(0, true);
+          syncMotionPreview(stageCanvas, currentMotionPreset, true);
           renderProgressUI();
           updateStageScale();
           startLoop();
@@ -9311,6 +9384,15 @@ import './styles.css';
         }
 
         function drawAnimatedSceneContentCanvas(ctx, scene, sceneIdx, localMs, theme, isExiting) {
+          var motionMaskP = maskRevealProgress(currentMotionPreset, localMs, beatScale());
+          var motionMaskActive = false;
+          if (motionMaskP !== null) {
+            ctx.save();
+            ctx.beginPath();
+            ctx.rect(0, 0, 1080 * motionMaskP, 1920);
+            ctx.clip();
+            motionMaskActive = true;
+          }
           // Jeda ritme: adegan CTA tampil di panel gelap, seperti contoh 1 dan 3
           // yang membalik terang ke gelap sebelum penutup.
           if (sceneIdx === 4) {
@@ -9564,16 +9646,24 @@ import './styles.css';
               var isLit = !isExiting && runningWordIndex === litWordIdx && localMs >= 180;
               // Kinetic typography: tiap kata naik sendiri dengan jeda 60 ms.
               // Adegan hook tetap instan supaya frame 0 sudah terbaca.
+              var kinetic = isExiting ? null : kineticWordState(currentMotionPreset, runningWordIndex, localMs, beatScale(), sceneIdx);
               var wordP = sceneIdx === 0 ? 1 : Math.min(1, Math.max(0, (localMs - 180 - runningWordIndex * 60) / 260));
-              var wordA = easeOutCubic(wordP);
+              var wordA = kinetic ? kinetic.alpha : easeOutCubic(wordP);
               if (wordA <= 0.01) {
                 wx += wW + spaceW;
                 runningWordIndex += 1;
                 continue;
               }
-              var wordDy = (1 - easeOutCubic(wordP)) * 16;
+              var wordDy = kinetic ? 0 : (1 - easeOutCubic(wordP)) * 16;
               ctx.save();
               ctx.globalAlpha = ctx.globalAlpha * wordA;
+              if (kinetic && kinetic.scale !== 1) {
+                var kwPivotX = wx + wW / 2;
+                ctx.translate(kwPivotX, ly);
+                ctx.scale(kinetic.scale, kinetic.scale);
+                ctx.translate(-kwPivotX, -ly);
+              }
+              if (kinetic && kinetic.blur > 0.05) ctx.filter = 'blur(' + kinetic.blur.toFixed(2) + 'px)';
               if (isLit) {
                 ctx.fillStyle = theme.kwPrimaryColor || 'rgba(103, 122, 93, 0.22)';
                 drawRoundedRect(ctx, wx - 10, ly + wordDy - headlineSize * 0.56, wW + 20, headlineSize * 1.12, 14);
@@ -10010,6 +10100,7 @@ import './styles.css';
               ctx.restore();
             }
           }
+          if (motionMaskActive) ctx.restore();
         }
 
         function drawVisualAnchorCanvas(ctx, sceneIdx, theme) {
@@ -10094,6 +10185,12 @@ import './styles.css';
           var camZoom = 1.018 + 0.010 * Math.sin(safeMs / 5200);
           var camDx = 7 * Math.sin(safeMs / 6100);
           var camDy = 6 * Math.cos(safeMs / 7000);
+          var motionSmoothCam = currentMotionPreset === 'smooth-zoom' ? smoothCameraState(safeMs, TOTAL_DURATION_MS) : null;
+          if (motionSmoothCam) {
+            camZoom = motionSmoothCam.zoom;
+            camDx = motionSmoothCam.dx;
+            camDy = motionSmoothCam.dy;
+          }
 
           // Settle: tiap adegan baru kamera mendorong 1,7% lalu mereda 520 ms.
           // Potongan jadi terasa seperti kamera yang menyetel ulang, bukan
@@ -10134,6 +10231,11 @@ import './styles.css';
             var bgZoom = 1.014 + 0.006 * Math.sin(safeMs / 2400);
             var bgDx = Math.sin(safeMs / 3100) * 6;
             var bgDy = Math.cos(safeMs / 3600) * 5;
+            if (motionSmoothCam) {
+              bgZoom = motionSmoothCam.bgZoom;
+              bgDx = motionSmoothCam.bgDx;
+              bgDy = motionSmoothCam.bgDy;
+            }
             var bgW = 1080 * bgZoom;
             var bgH = 1920 * bgZoom;
             ctx.drawImage(backdropCanvas, (1080 - bgW) / 2 + bgDx, (1920 - bgH) / 2 + bgDy, bgW, bgH);
@@ -10362,6 +10464,8 @@ import './styles.css';
             ctx.fillRect(0, 0, 1080, 1920);
             ctx.restore();
           }
+          var motionGlitch = glitchState(currentMotionPreset, sceneIdx, localMs);
+          if (motionGlitch) applyGlitchPost(ctx, motionGlitch);
         }
 
         function toUint8ArraySafe(bufOrView) {
@@ -13170,6 +13274,7 @@ import './styles.css';
             bindVoiceOverControls();
             populateIconSelects();
             bindVisualStylePicker();
+            bindMotionPresetPicker();
             buildSceneList();
             syncAllInputsFromScenes();
             syncAllIconControlsFromScenes();

@@ -1,0 +1,141 @@
+/* Preset gerak pratinjau — hanya aktif saat #stageCanvas punya data-motion.
+   Tanpa atribut (Klasik) tidak ada satu pun aturan di bawah yang kena. */
+
+/* 1. Kinetic Pop: kata muncul satu per satu, skala + blur ke tajam. */
+@keyframes motionKwPopIn {
+  0% { opacity: 0; transform: translate3d(0, 10px, 0) scale(0.6); filter: blur(9px); }
+  62% { opacity: 1; transform: translate3d(0, 0, 0) scale(1.045); filter: blur(0); }
+  100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); filter: blur(0); }
+}
+
+.stage-canvas[data-motion="kinetic-pop"] .scene-layer.is-active .kw-word {
+  animation: motionKwPopIn calc(360ms * var(--beat-scale, 1)) cubic-bezier(0.22, 0.9, 0.28, 1) backwards;
+  animation-delay: calc(140ms * var(--beat-scale, 1) + var(--word-in-delay, 0ms));
+}
+
+/* 2. Smooth Zoom: kamera dorong pelan + parallax latar. */
+@keyframes motionSmoothZoom {
+  0% { transform: scale(1.02) translate3d(0, 0, 0); }
+  50% { transform: scale(1.0525) translate3d(-5px, -4px, 0); }
+  100% { transform: scale(1.085) translate3d(0, 0, 0); }
+}
+
+@keyframes motionBgParallax {
+  0% { translate: 0 0; scale: 1.04; }
+  50% { translate: 14px 11px; scale: 1.058; }
+  100% { translate: 0 0; scale: 1.075; }
+}
+
+.stage-canvas[data-motion="smooth-zoom"] #stageCamera {
+  animation: motionSmoothZoom 20s cubic-bezier(0.37, 0, 0.63, 1) infinite;
+}
+
+.stage-canvas[data-motion="smooth-zoom"] .bg-shape-top,
+.stage-canvas[data-motion="smooth-zoom"] .bg-shape-bottom,
+.stage-canvas[data-motion="smooth-zoom"] .stage-bg-variation,
+.stage-canvas[data-motion="smooth-zoom"] .stage-texture {
+  animation: motionBgParallax 20s cubic-bezier(0.37, 0, 0.63, 1) infinite;
+}
+
+/* 3. Mask Reveal: teks dan ikon terbuka lewat sapuan topeng. */
+@keyframes motionMaskSweep {
+  0% { clip-path: inset(0 100% 0 0); opacity: 1; }
+  100% { clip-path: inset(0 0 0 0); opacity: 1; }
+}
+
+.stage-canvas[data-motion="mask-reveal"] .scene-layer.is-active .scene-headline,
+.stage-canvas[data-motion="mask-reveal"] .scene-layer.is-active .scene-icon-wrap,
+.stage-canvas[data-motion="mask-reveal"] .scene-layer.is-active .scene-rule,
+.stage-canvas[data-motion="mask-reveal"] .scene-layer.is-active .scene-terminal-kicker,
+.stage-canvas[data-motion="mask-reveal"] .scene-layer.is-active .scene-step-index,
+.stage-canvas[data-motion="mask-reveal"] .scene-layer.is-active .stage-motion-widget,
+.stage-canvas[data-motion="mask-reveal"] .scene-layer.is-active .scene-data-widget {
+  animation: motionMaskSweep calc(620ms * var(--beat-scale, 1)) cubic-bezier(0.3, 0.8, 0.2, 1) both;
+}
+
+/* 4. Glitch Halus: RGB shift 2-3 frame di pergantian adegan (kelas sesaat). */
+@keyframes motionGlitchText {
+  0% { transform: translate3d(0, 0, 0); text-shadow: 2.5px 0 rgba(255, 45, 45, 0.42), -2.5px 0 rgba(45, 107, 255, 0.42); }
+  33% { transform: translate3d(-2px, 0, 0); text-shadow: -3px 0 rgba(255, 45, 45, 0.46), 3px 0 rgba(45, 107, 255, 0.46); }
+  66% { transform: translate3d(2px, 0, 0); text-shadow: 2px 0 rgba(255, 45, 45, 0.36), -2px 0 rgba(45, 107, 255, 0.36); }
+  100% { transform: translate3d(0, 0, 0); text-shadow: 0 0 transparent; }
+}
+
+@keyframes motionGlitchIcon {
+  0% { transform: translate3d(0, 0, 0); filter: drop-shadow(2px 0 rgba(255, 45, 45, 0.4)) drop-shadow(-2px 0 rgba(45, 107, 255, 0.4)); }
+  50% { transform: translate3d(2px, -1px, 0); filter: drop-shadow(-3px 0 rgba(255, 45, 45, 0.42)) drop-shadow(3px 0 rgba(45, 107, 255, 0.42)); }
+  100% { transform: translate3d(0, 0, 0); filter: none; }
+}
+
+.stage-canvas.motion-glitch-pulse .scene-layer.is-active .scene-headline {
+  animation: motionGlitchText 96ms steps(3, end) both;
+}
+
+.stage-canvas.motion-glitch-pulse .scene-layer.is-active .scene-icon-wrap {
+  animation: motionGlitchIcon 96ms ease-out both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stage-canvas[data-motion] #stageCamera,
+  .stage-canvas[data-motion] .bg-shape-top,
+  .stage-canvas[data-motion] .bg-shape-bottom,
+  .stage-canvas[data-motion] .stage-bg-variation,
+  .stage-canvas[data-motion] .stage-texture,
+  .stage-canvas[data-motion] .scene-layer.is-active .kw-word,
+  .stage-canvas[data-motion] .scene-layer.is-active .scene-headline,
+  .stage-canvas[data-motion] .scene-layer.is-active .scene-icon-wrap,
+  .stage-canvas.motion-glitch-pulse .scene-layer.is-active .scene-headline,
+  .stage-canvas.motion-glitch-pulse .scene-layer.is-active .scene-icon-wrap {
+    animation: none !important;
+  }
+}
+
+/* Picker Gerak (panel Desain) */
+.motion-heading-row {
+  margin-top: 16px;
+}
+
+.motion-options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.motion-option-btn {
+  width: 100%;
+  min-height: 52px;
+  padding: 8px 10px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background-color: transparent;
+  color: var(--ink);
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  cursor: pointer;
+  font-family: inherit;
+}
+
+.motion-option-btn:hover {
+  background-color: var(--brown-soft);
+}
+
+.motion-option-btn.is-selected {
+  background-color: var(--sage-soft);
+  border-color: var(--sage);
+}
+
+.motion-option-name {
+  font-size: 12.5px;
+  font-weight: 700;
+}
+
+.motion-option-desc {
+  font-size: 11px;
+  line-height: 1.3;
+  color: var(--ink-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

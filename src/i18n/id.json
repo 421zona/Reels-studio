@@ -396,7 +396,9 @@
     "visualRandomFeedback": "Style acak: {name}.",
     "visualFavSaved": "Style favorit disimpan: {name}.",
     "visualFavSession": "Style favorit disetel untuk sesi ini: {name}.",
-    "visualFavReturned": "Kembali ke style favorit: {name}."
+    "visualFavReturned": "Kembali ke style favorit: {name}.",
+    "motionTitle": "Gerak",
+    "motionSub": "4 preset"
   },
   "quality": {
     "q1Title": "1. Hook jelas dalam 3 detik",
@@ -424,6 +426,28 @@
     "q6Title": "6. Sesuai panduan konten syariat",
     "q6Fail": "Terdapat istilah terlarang di {items}. Ganti dengan bahasa yang sesuai panduan aplikasi.",
     "q6Pass": "Seluruh teks bersih, positif, dan sesuai panduan aplikasi."
+  },
+  "motionPresets": {
+    "classic": {
+      "name": "Klasik",
+      "desc": "Perilaku bawaan studio, tanpa efek tambahan"
+    },
+    "kinetic-pop": {
+      "name": "Kinetic Pop",
+      "desc": "Kata muncul satu per satu, skala dan blur ke tajam"
+    },
+    "smooth-zoom": {
+      "name": "Smooth Zoom",
+      "desc": "Kamera mendorong pelan, latar bergerak paralaks"
+    },
+    "mask-reveal": {
+      "name": "Mask Reveal",
+      "desc": "Teks dan ikon terbuka lewat sapuan topeng"
+    },
+    "glitch-halus": {
+      "name": "Glitch Halus",
+      "desc": "Pergeseran RGB 2-3 frame di pergantian adegan"
+    }
   },
   "soundKits": {
     "snappy": {

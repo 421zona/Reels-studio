@@ -396,7 +396,9 @@
     "visualRandomFeedback": "Random style: {name}.",
     "visualFavSaved": "Favorite style saved: {name}.",
     "visualFavSession": "Favorite style set for this session: {name}.",
-    "visualFavReturned": "Restored favorite style: {name}."
+    "visualFavReturned": "Restored favorite style: {name}.",
+    "motionTitle": "Motion",
+    "motionSub": "4 presets"
   },
   "quality": {
     "q1Title": "1. Clear hook within 3 seconds",
@@ -424,6 +426,28 @@
     "q6Title": "6. Meets Sharia content guidelines",
     "q6Fail": "Restricted term found in {items}. Replace with guideline-friendly wording.",
     "q6Pass": "All text is clean, constructive, and fully compliant."
+  },
+  "motionPresets": {
+    "classic": {
+      "name": "Classic",
+      "desc": "Built-in studio behavior, no extra effect"
+    },
+    "kinetic-pop": {
+      "name": "Kinetic Pop",
+      "desc": "Words pop in one by one, scale and blur to sharp"
+    },
+    "smooth-zoom": {
+      "name": "Smooth Zoom",
+      "desc": "Slow camera push-in with background parallax"
+    },
+    "mask-reveal": {
+      "name": "Mask Reveal",
+      "desc": "Text and icon reveal through a mask sweep"
+    },
+    "glitch-halus": {
+      "name": "Soft Glitch",
+      "desc": "RGB shift for 2-3 frames at scene changes"
+    }
   },
   "soundKits": {
     "snappy": {
