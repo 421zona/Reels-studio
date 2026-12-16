@@ -483,6 +483,10 @@
     "cinematic": {
       "fullName": "Cinematic / Trailer",
       "desc": "Short sub-boom, riser, reverse swell, CTA stamp impact"
+    },
+    "elegan": {
+      "fullName": "Elegan / Halus",
+      "desc": "Soft cloth-layered wood tap, fine paper friction, gentle low-pass air, damped lock tap"
     }
   },
   "iconFoley": {

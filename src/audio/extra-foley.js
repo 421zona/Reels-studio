@@ -104,6 +104,23 @@ export function scheduleExtraFoley(p) {
     noise(t, 0.55, 'lowpass', 260, 80, 1.0, 0.56, true, false);
     noise(t, 0.03, 'bandpass', 2100, 1100, 1.5, 0.34, false, false);
     tone(t + 0.005, 0.12, 180, 75, 0.28, 'triangle', true);
+  } else if (type === 'elegan_wood') {
+    // Ketukan kayu lembut berlapis kain: body rendah + gesekan kain pelan.
+    tone(t, 0.12, 190, 96, 0.36, 'sine', true);
+    noise(t, 0.075, 'lowpass', 620, 240, 1.1, 0.3, true, false);
+    noise(t + 0.005, 0.06, 'bandpass', 1400, 950, 1.3, 0.12, false, false);
+  } else if (type === 'elegan_cloth') {
+    // Gesekan kertas/kain halus.
+    noise(t, 0.22, 'bandpass', 900, 1900, 1.2, 0.28, true, false);
+    noise(t + 0.03, 0.16, 'lowpass', 1800, 1200, 1.0, 0.12, false, false);
+  } else if (type === 'elegan_air') {
+    // Hembusan udara pelan dengan low-pass.
+    noise(t, 0.32, 'lowpass', 620, 260, 1.0, 0.3, true, true);
+  } else if (type === 'elegan_lock') {
+    // Satu ketukan lock redam untuk CTA.
+    tone(t, 0.16, 138, 62, 0.44, 'sine', true);
+    noise(t, 0.11, 'lowpass', 320, 140, 1.0, 0.34, true, false);
+    noise(t, 0.022, 'bandpass', 950, 700, 1.6, 0.18, false, false);
   } else {
     return false;
   }

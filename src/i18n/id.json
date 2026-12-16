@@ -483,6 +483,10 @@
     "cinematic": {
       "fullName": "Cinematic / Trailer",
       "desc": "Sub-boom pendek, riser, reverse swell, impact di stempel CTA"
+    },
+    "elegan": {
+      "fullName": "Elegan / Halus",
+      "desc": "Ketukan kayu lembut berlapis kain, gesekan kertas halus, hembusan udara pelan, lock redam"
     }
   },
   "iconFoley": {

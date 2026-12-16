@@ -1,7 +1,7 @@
 // Dua kit audio tambahan: Tech UI dan Cinematic. Struktur kit sama dengan
 // enam kit lama di studio.js (slots, previewSfx, ambience, desc).
 
-export const SOUND_KIT_EXTRA_ORDER = ['techui', 'cinematic'];
+export const SOUND_KIT_EXTRA_ORDER = ['techui', 'cinematic', 'elegan'];
 
 export const SOUND_MOTION_KITS_EXTRA = {
   techui: {
@@ -52,6 +52,31 @@ export const SOUND_MOTION_KITS_EXTRA = {
       stampLead: ['riser_swell', 'reverse_swell'],
       stampSlam: ['cta_impact', 'sub_boom'],
       ctaLock: ['cta_impact', 'sub_boom']
+    }
+  },
+  elegan: {
+    id: 'elegan',
+    label: 'Elegan',
+    fullName: 'Elegan / Halus',
+    desc: 'Ketukan kayu lembut berlapis kain, gesekan kertas halus, hembusan udara pelan, lock redam',
+    previewSfx: 'elegan_wood',
+    ambience: { hp: 62, lp: 480, gain: 0.036 },
+    slots: {
+      hookClick: ['elegan_wood', 'elegan_lock'],
+      bubblePop: ['elegan_wood', 'elegan_cloth'],
+      textAppear: ['elegan_cloth', 'elegan_air'],
+      transWhip: ['elegan_air', 'elegan_cloth'],
+      transFlip: ['elegan_air', 'elegan_cloth'],
+      transSoft: ['elegan_wood', 'elegan_cloth'],
+      strikeWipe: ['elegan_cloth', 'elegan_air'],
+      balanceSettle: ['elegan_wood', 'elegan_lock'],
+      counterTick: ['elegan_wood', 'elegan_cloth'],
+      counterLock: ['elegan_lock', 'elegan_wood'],
+      barTick: ['elegan_wood', 'elegan_cloth'],
+      barLand: ['elegan_wood', 'elegan_cloth'],
+      stampLead: ['elegan_cloth', 'elegan_air'],
+      stampSlam: ['elegan_lock', 'elegan_wood'],
+      ctaLock: ['elegan_lock', 'elegan_wood']
     }
   }
 };
