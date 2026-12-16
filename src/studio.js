@@ -595,7 +595,7 @@ import './styles.css';
             id: 'sparkles',
             label: 'Kilau Bersih',
             category: 'home',
-            keywords: ['rapi', 'rapikan', 'bersih', 'beres', 'kilau', 'sparkle', 'hadiah', 'apresiasi', 'spesial', 'cerita', 'ide', 'kerjaan', 'langkah kecil'],
+            keywords: ['rapi', 'rapikan', 'bersih', 'beres', 'kilau', 'sparkle', 'hadiah', 'hadiah berkesan', 'apresiasi', 'spesial', 'cerita', 'ide', 'kerjaan', 'langkah kecil', 'buram', 'ganda'],
             shapes: [
               { t: 'path', d: 'M11.5 3 L13.3 8.8 L19 10.5 L13.3 12.2 L11.5 18 L9.7 12.2 L4 10.5 L9.7 8.8 Z', role: 'primary' },
               { t: 'line', x1: 18.5, y1: 3.5, x2: 18.5, y2: 6.5, role: 'secondary' },
@@ -608,7 +608,7 @@ import './styles.css';
             id: 'broom',
             label: 'Sapu Rumah',
             category: 'home',
-            keywords: ['sapu', 'berantakan', 'beres', 'ruangan', 'sudut', 'lantai', 'area', 'tamu', 'meja'],
+            keywords: ['sapu', 'beres', 'ruangan', 'sudut', 'lantai', 'area', 'tamu', 'meja', 'lap', 'lap meja'],
             shapes: [
               { t: 'line', x1: 19.5, y1: 3.5, x2: 11, y2: 12, role: 'primary' },
               { t: 'line', x1: 8.5, y1: 10.5, x2: 13.5, y2: 15.5, role: 'primary' },
@@ -716,7 +716,7 @@ import './styles.css';
             id: 'moon-star',
             label: 'Tidur & Bintang',
             category: 'kids',
-            keywords: ['tidur', 'malam', 'dongeng', 'bintang', 'lembut', 'tenang', 'malam ini', 'sebelumnya'],
+            keywords: ['tidur', 'tidur lebih awal', 'malam', 'dongeng', 'bintang', 'lembut', 'tenang', 'malam ini', 'sebelumnya'],
             shapes: [
               { t: 'path', d: 'M19.5 15.2 C18.2 15.7 16.8 16 15.3 16 C10.7 16 7 12.3 7 7.7 C7 6.2 7.3 4.8 7.8 3.5 C4.9 5 3 8 3 11.5 C3 16.5 7 20.5 12 20.5 C15.5 20.5 18.5 18.6 19.5 15.2 Z', role: 'secondary' },
               { t: 'line', x1: 17, y1: 4, x2: 17, y2: 8, role: 'primary' },
@@ -769,7 +769,7 @@ import './styles.css';
             id: 'calendar',
             label: 'Kalender Jadwal',
             category: 'time',
-            keywords: ['kalender', 'jadwal', 'tanggal', 'minggu', 'pekan', 'bulan', 'akhir pekan', 'hari', 'besok'],
+            keywords: ['kalender', 'jadwal', 'tanggal', 'minggu', 'bulan', 'akhir pekan', 'hari', 'hari cuci', 'besok'],
             shapes: [
               { t: 'rect', x: 3, y: 5, w: 18, h: 16, rx: 2.2, role: 'secondary' },
               { t: 'line', x1: 3, y1: 10, x2: 21, y2: 10, role: 'secondary' },
@@ -799,7 +799,7 @@ import './styles.css';
             id: 'clipboard',
             label: 'Clipboard Nota',
             category: 'time',
-            keywords: ['clipboard', 'catat', 'tulis', 'pesan', 'izin', 'ringkas', 'salin', 'kalimat', 'label', 'grup'],
+            keywords: ['clipboard', 'catat', 'tulis', 'pesan', 'izin', 'alasan', 'alasan izin', 'jelas', 'ringkas', 'salin', 'kalimat', 'label', 'grup'],
             shapes: [
               { t: 'rect', x: 8.5, y: 2.5, w: 7, h: 3.5, rx: 1, role: 'primary' },
               { t: 'path', d: 'M15.5 4 H17.5 C18.6 4 19.5 4.9 19.5 6 V19.5 C19.5 20.6 18.6 21.5 17.5 21.5 H6.5 C5.4 21.5 4.5 20.6 4.5 19.5 V6 C4.5 4.9 5.4 4 6.5 4 H8.5', role: 'secondary' },
@@ -822,7 +822,7 @@ import './styles.css';
             id: 'bookmark',
             label: 'Simpan & Tandai',
             category: 'time',
-            keywords: ['simpan', 'bagikan', 'catat', 'besok', 'terlewat', 'mendesak', 'momen'],
+            keywords: ['simpan', 'bagikan', 'catat', 'besok', 'terlewat', 'mendesak', 'momen', 'tabungan', 'sisihkan'],
             shapes: [
               { t: 'path', d: 'M6 4.5 C6 3.7 6.7 3 7.5 3 H16.5 C17.3 3 18 3.7 18 4.5 V21 L12 17 L6 21 Z', role: 'secondary' },
               { t: 'line', x1: 9.5, y1: 7.5, x2: 14.5, y2: 7.5, role: 'primary' }
@@ -844,7 +844,7 @@ import './styles.css';
             id: 'coins',
             label: 'Koin Hemat',
             category: 'finance',
-            keywords: ['koin', 'hemat', 'uang', 'gaji', 'keuangan', 'pos', 'batas', 'mubazir', 'bulanan'],
+            keywords: ['koin', 'hemat', 'uang', 'gaji', 'keuangan', 'pos', 'batas', 'mubazir', 'bulanan', 'jajan'],
             shapes: [
               { t: 'circle', cx: 9.5, cy: 10, r: 5.5, role: 'primary' },
               { t: 'path', d: 'M15.8 9.2 C18.5 9.8 20.5 12.2 20.5 15 C20.5 18.3 17.8 21 14.5 21 C12.1 21 10.1 19.6 9.1 17.5', role: 'secondary' },
@@ -856,7 +856,7 @@ import './styles.css';
             id: 'calculator',
             label: 'Kalkulator',
             category: 'finance',
-            keywords: ['kalkulator', 'anggaran', 'hitung', 'matematika', 'rumus', 'pengeluaran', 'budget', 'bagi 4'],
+            keywords: ['kalkulator', 'anggaran', 'hitung', 'matematika', 'rumus', 'pengeluaran', 'budget', 'bagi 4', 'pos', 'pisahkan pos'],
             shapes: [
               { t: 'rect', x: 5, y: 2.5, w: 14, h: 19, rx: 2, role: 'secondary' },
               { t: 'rect', x: 8, y: 5.5, w: 8, h: 3.5, rx: 0.8, role: 'primary' },
@@ -908,7 +908,7 @@ import './styles.css';
             id: 'bed',
             label: 'Kasur Istirahat',
             category: 'selfcare',
-            keywords: ['tidur', 'istirahat', 'kasur', 'bantal', 'tidur lebih awal', 'tidur cukup', 'tidur awal', 'malam', 'bedtime', 'sleep', 'rest', 'bed', 'nap'],
+            keywords: ['tidur', 'istirahat', 'kasur', 'bantal', 'tidur lebih awal', 'tidur cukup', 'tidur awal', 'anak tidur', 'anak', 'malam', 'bedtime', 'sleep', 'rest', 'bed', 'nap'],
             shapes: [
               { t: 'path', d: 'M4 18 V8', role: 'secondary' },
               { t: 'path', d: 'M4 12 H17.5 C19.4 12 21 13.6 21 15.5 V18', role: 'primary' },
@@ -952,7 +952,7 @@ import './styles.css';
             id: 'leaf',
             label: 'Daun Santai',
             category: 'selfcare',
-            keywords: ['santai', 'tenang', 'sejuk', 'segar', 'alam', 'napas', 'udara', 'pelan', 'ringan', 'calm', 'relax', 'leaf', 'nature', 'fresh', 'breathe', 'peace', 'slow', 'soft'],
+            keywords: ['santai', 'tenang', 'sejuk', 'segar', 'alam', 'napas', 'udara', 'udara pagi', 'pelan', 'ringan', 'tenaga', 'nada suara', 'calm', 'relax', 'leaf', 'nature', 'fresh', 'breathe', 'peace', 'slow', 'soft'],
             shapes: [
               { t: 'path', d: 'M11 20 C6.5 17.5 4 13 4 8.5 C4 5.5 6 3.5 9 3.5 C15 3.5 20 9.5 20 20 C16.5 20 13.5 20 11 20 Z', role: 'secondary' },
               { t: 'path', d: 'M4.5 20 C7 14 11 10 17 7.5', role: 'primary' }
@@ -962,7 +962,7 @@ import './styles.css';
             id: 'users',
             label: 'Keluarga & Teman',
             category: 'selfcare',
-            keywords: ['keluarga', 'anak', 'pasangan', 'teman', 'grup', 'bersama', 'orang', 'komunitas', 'berbagi', 'bagikan', 'tim', 'family', 'partner', 'team', 'community', 'friends', 'share', 'kids'],
+            keywords: ['keluarga', 'anak', 'pasangan', 'teman', 'grup', 'bersama', 'orang', 'komunitas', 'berbagi', 'bagikan', 'tamu', 'datang', 'tim', 'family', 'partner', 'team', 'community', 'friends', 'share', 'kids'],
             shapes: [
               { t: 'circle', cx: 9, cy: 7.5, r: 3, role: 'primary' },
               { t: 'path', d: 'M3 20 C3 16.5 5.5 14.5 9 14.5 C12.5 14.5 15 16.5 15 20', role: 'secondary' },
@@ -1054,16 +1054,29 @@ import './styles.css';
           return bestScore > 0 ? bestCat : 'time';
         }
 
+        function getMatchedKeywords(def, lowerText) {
+          var kws = def.keywords || [];
+          var raw = [];
+          for (var k = 0; k < kws.length; k++) {
+            var kw = String(kws[k] || '').toLowerCase();
+            if (kw && lowerText.indexOf(kw) !== -1) raw.push(String(kws[k]));
+          }
+          var out = [];
+          for (var r = 0; r < raw.length; r++) {
+            if (out.indexOf(raw[r]) === -1) out.push(raw[r]);
+          }
+          return out;
+        }
+
         function scoreIconForScene(def, sceneText, themeTitle, sceneIdx, primaryCat, usedMap) {
           var sTxt = String(sceneText || '').toLowerCase();
           var tTxt = String(themeTitle || '').toLowerCase();
           var score = 0;
-          var kws = def.keywords || [];
-          for (var k = 0; k < kws.length; k++) {
-            var kw = kws[k];
-            if (sTxt.indexOf(kw) !== -1) score += 12;
-            if (tTxt.indexOf(kw) !== -1) score += 4;
-          }
+          var sceneMatches = getMatchedKeywords(def, sTxt);
+          var titleMatches = getMatchedKeywords(def, tTxt);
+          score += sceneMatches.length * 12;
+          // Kecocokan judul hanya penentu kecil; kata kunci teks adegan selalu menang.
+          score += titleMatches.length;
           if (def.category === primaryCat) score += 3;
           if (sceneIdx === 5) {
             if (def.id === 'bookmark' && /\b(simpan|catat|besok|momen|mendesak|terlewat|save|bookmark|keep|tomorrow|later)\b/i.test(sTxt)) score += 14;
@@ -1096,86 +1109,176 @@ import './styles.css';
             }
           }
 
-          var chosen = [];
-          var usedCounts = {};
-          for (var s = 0; s < 6; s++) {
-            var sceneTxt = safeTexts[s] || '';
-            var sceneLow = sceneTxt.toLowerCase();
-            var bpRaw = blueprint && blueprint[s] ? resolveIconDef(blueprint[s]) : null;
-            var bpId = bpRaw ? bpRaw.id : null;
-            var bestId = null;
+          var sceneLows = [];
+          for (var sl = 0; sl < 6; sl++) sceneLows.push(String(safeTexts[sl] || '').toLowerCase());
 
-            // 1) Ikon dengan kata kunci yang cocok langsung di teks adegan.
-            //    Utamakan yang belum dipakai; pemakaian ulang sekali hanya
-            //    sebagai cadangan bila tidak ada alternatif yang cocok.
-            var matched = [];
-            for (var i = 0; i < ICON_LIBRARY.length; i++) {
+          // Skor pasangan (adegan, ikon) memakai teks adegan saja; judul tema
+          // hanya dipakai saat fallback. Bobot panjang kata kunci jadi pemecah
+          // seri supaya kata kunci spesifik (mis. keranjang) menang atas umum.
+          var M = ICON_LIBRARY.length;
+          var pairScore = [];
+          var pairLen = [];
+          for (var s = 0; s < 6; s++) {
+            pairScore.push(new Array(M));
+            pairLen.push(new Array(M));
+            for (var i = 0; i < M; i++) {
               var def = ICON_LIBRARY[i];
-              var kws = def.keywords || [];
-              var hitScene = false;
-              for (var k = 0; k < kws.length; k++) {
-                if (sceneLow.indexOf(String(kws[k]).toLowerCase()) !== -1) {
-                  hitScene = true;
-                  break;
+              var mKws = getMatchedKeywords(def, sceneLows[s]);
+              if (!mKws.length) {
+                pairScore[s][i] = 0;
+                pairLen[s][i] = 0;
+                continue;
+              }
+              // Ikon yang lebih cocok di adegan lain tidak boleh diambil adegan ini.
+              var kLen = 0;
+              for (var kl = 0; kl < mKws.length; kl++) kLen += mKws[kl].length;
+              var betterElsewhere = false;
+              for (var os = 0; os < 6; os++) {
+                if (os === s) continue;
+                var oKws = getMatchedKeywords(def, sceneLows[os]);
+                if (oKws.length > mKws.length) { betterElsewhere = true; break; }
+                if (oKws.length === mKws.length) {
+                  var oLen = 0;
+                  for (var ol = 0; ol < oKws.length; ol++) oLen += oKws[ol].length;
+                  if (oLen > kLen) { betterElsewhere = true; break; }
                 }
               }
-              if (!hitScene) continue;
-              matched.push({
-                id: def.id,
-                score: scoreIconForScene(def, sceneTxt, themeTitle, s, primaryCat, {}),
-                used: usedCounts[def.id] || 0
+              if (betterElsewhere) {
+                pairScore[s][i] = 0;
+                pairLen[s][i] = 0;
+                continue;
+              }
+              pairScore[s][i] = scoreIconForScene(def, safeTexts[s] || '', '', s, primaryCat, {});
+              pairLen[s][i] = kLen;
+            }
+          }
+
+          // Penugasan global maksimum (6 adegan x 41 ikon) supaya ikon yang
+          // cocok kuat di satu adegan tidak diambil adegan lain.
+          var MASKS = 64;
+          var NEG = -1e15;
+          var dp = new Array(MASKS);
+          for (var m0 = 0; m0 < MASKS; m0++) dp[m0] = NEG;
+          dp[0] = 0;
+          var stages = [];
+          for (var ii = 0; ii < M; ii++) {
+            var ndp = dp.slice();
+            var ch = new Array(MASKS);
+            for (var ms = 0; ms < MASKS; ms++) {
+              if (dp[ms] > NEG / 2) ch[ms] = { prev: ms, scene: -1 };
+            }
+            for (var mask = 0; mask < MASKS; mask++) {
+              if (dp[mask] <= NEG / 2) continue;
+              for (var scn = 0; scn < 6; scn++) {
+                if (mask & (1 << scn)) continue;
+                if (pairScore[scn][ii] <= 0) continue;
+                var nmask = mask | (1 << scn);
+                var w = dp[mask] + pairScore[scn][ii] * 1000 + pairLen[scn][ii];
+                if (w > ndp[nmask]) {
+                  ndp[nmask] = w;
+                  ch[nmask] = { prev: mask, scene: scn };
+                }
+              }
+            }
+            dp = ndp;
+            stages.push(ch);
+          }
+          var bestMask = 0;
+          var bestVal = 0;
+          for (var bm = 1; bm < MASKS; bm++) {
+            if (dp[bm] > bestVal) { bestVal = dp[bm]; bestMask = bm; }
+          }
+          var pick = [null, null, null, null, null, null];
+          var curMask = bestMask;
+          for (var ii2 = M - 1; ii2 >= 0; ii2--) {
+            var c = stages[ii2][curMask];
+            if (!c) break;
+            if (c.scene >= 0) pick[c.scene] = ICON_LIBRARY[ii2].id;
+            curMask = c.prev;
+          }
+
+          var usedCounts = {};
+          for (var pu = 0; pu < 6; pu++) {
+            if (pick[pu]) usedCounts[pick[pu]] = 1;
+          }
+
+          // 2) Adegan yang belum dapat ikon: pakai ulang sekali ikon cocok
+          //    yang tersedia sebelum jatuh ke blueprint.
+          for (var s2 = 0; s2 < 6; s2++) {
+            if (pick[s2]) continue;
+            var reuseCand = [];
+            for (var ri = 0; ri < M; ri++) {
+              var rDef = ICON_LIBRARY[ri];
+              if ((usedCounts[rDef.id] || 0) >= 2) continue;
+              var rMatch = getMatchedKeywords(rDef, sceneLows[s2]);
+              if (!rMatch.length) continue;
+              var rLen = 0;
+              for (var rl = 0; rl < rMatch.length; rl++) rLen += rMatch[rl].length;
+              var rBetter = false;
+              for (var ros = 0; ros < 6; ros++) {
+                if (ros === s2) continue;
+                var roKws = getMatchedKeywords(rDef, sceneLows[ros]);
+                if (roKws.length > rMatch.length) { rBetter = true; break; }
+                if (roKws.length === rMatch.length) {
+                  var roLen = 0;
+                  for (var rol = 0; rol < roKws.length; rol++) roLen += roKws[rol].length;
+                  if (roLen > rLen) { rBetter = true; break; }
+                }
+              }
+              if (rBetter) continue;
+              reuseCand.push({
+                id: rDef.id,
+                score: scoreIconForScene(rDef, safeTexts[s2] || '', '', s2, primaryCat, {}),
+                len: rLen
               });
             }
-            if (matched.length) {
-              var fresh = matched.filter(function (c) { return c.used === 0; });
-              var pool = fresh.length ? fresh : matched.filter(function (c) { return c.used < 2; });
-              if (pool.length) {
-                pool.sort(function (a, b) {
-                  if (b.score !== a.score) return b.score - a.score;
-                  if (a.id === bpId && b.id !== bpId) return -1;
-                  if (b.id === bpId && a.id !== bpId) return 1;
-                  return 0;
-                });
-                bestId = pool[0].id;
-              }
+            if (reuseCand.length) {
+              reuseCand.sort(function (a, b) {
+                if (b.score !== a.score) return b.score - a.score;
+                if (b.len !== a.len) return b.len - a.len;
+                return 0;
+              });
+              pick[s2] = reuseCand[0].id;
+              usedCounts[pick[s2]] = (usedCounts[pick[s2]] || 0) + 1;
             }
+          }
 
-            // 2) Tidak ada kata kunci cocok (skor < 12): pakai ikon blueprint
-            //    tema, lalu ikon dari kategori tema. Jangan ikon acak kategori lain.
-            if (!bestId) {
-              if (bpId && (usedCounts[bpId] || 0) < 2) {
-                bestId = bpId;
-              } else {
-                var themePool = [];
-                if (blueprint) {
-                  for (var bi = 0; bi < blueprint.length; bi++) {
-                    var bDef = resolveIconDef(blueprint[bi]);
-                    if (bDef && themePool.indexOf(bDef.id) === -1) themePool.push(bDef.id);
-                  }
-                }
-                var catPool = CATEGORY_ICON_POOLS[primaryCat] || [];
-                for (var ci = 0; ci < catPool.length; ci++) {
-                  var cDef = resolveIconDef(catPool[ci]);
-                  if (cDef && themePool.indexOf(cDef.id) === -1) themePool.push(cDef.id);
-                }
-                for (var ti = 0; ti < themePool.length; ti++) {
-                  if ((usedCounts[themePool[ti]] || 0) === 0) { bestId = themePool[ti]; break; }
-                }
-                if (!bestId) {
-                  for (var tj = 0; tj < themePool.length; tj++) {
-                    if ((usedCounts[themePool[tj]] || 0) < 2) { bestId = themePool[tj]; break; }
-                  }
-                }
-                if (!bestId) {
-                  bestId = bpId || (themePool[0]) || 'sparkles';
+          // 3) Tidak ada kata kunci cocok: pakai ikon blueprint atau ikon
+          //    kategori tema; jangan ikon acak dari kategori lain.
+          for (var s3 = 0; s3 < 6; s3++) {
+            if (pick[s3]) continue;
+            var bpRaw = blueprint && blueprint[s3] ? resolveIconDef(blueprint[s3]) : null;
+            var bpId = bpRaw ? bpRaw.id : null;
+            var bestId = null;
+            if (bpId && (usedCounts[bpId] || 0) < 2) {
+              bestId = bpId;
+            } else {
+              var themePool = [];
+              if (blueprint) {
+                for (var bi = 0; bi < blueprint.length; bi++) {
+                  var bDef = resolveIconDef(blueprint[bi]);
+                  if (bDef && themePool.indexOf(bDef.id) === -1) themePool.push(bDef.id);
                 }
               }
+              var catPool = CATEGORY_ICON_POOLS[primaryCat] || [];
+              for (var ci = 0; ci < catPool.length; ci++) {
+                var cDef = resolveIconDef(catPool[ci]);
+                if (cDef && themePool.indexOf(cDef.id) === -1) themePool.push(cDef.id);
+              }
+              for (var ti = 0; ti < themePool.length; ti++) {
+                if ((usedCounts[themePool[ti]] || 0) === 0) { bestId = themePool[ti]; break; }
+              }
+              if (!bestId) {
+                for (var tj = 0; tj < themePool.length; tj++) {
+                  if ((usedCounts[themePool[tj]] || 0) < 2) { bestId = themePool[tj]; break; }
+                }
+              }
+              if (!bestId) bestId = bpId || themePool[0] || 'sparkles';
             }
-
-            chosen.push(bestId);
+            pick[s3] = bestId;
             usedCounts[bestId] = (usedCounts[bestId] || 0) + 1;
           }
-          return chosen;
+          return pick;
         }
 
         function buildSvgShapeElement(shape, isStage) {
@@ -13954,6 +14057,7 @@ import './styles.css';
                   text: txt,
                   icon: icons[idx],
                   category: def.category,
+                  keywords: kws.slice(),
                   matched: match,
                   score: scoreIconForScene(def, txt, th.title, idx, cat, {})
                 };

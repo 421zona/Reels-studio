@@ -180,18 +180,50 @@ try {
   }
   let totalScenes = 0;
   let unmatched = 0;
+  let misplaced = 0;
   const badLines = [];
+  const misplacedLines = [];
   for (const theme of themes) {
+    const lows = theme.scenes.map((s) => String(s.text || '').toLowerCase());
     for (const scene of theme.scenes) {
       totalScenes += 1;
       if (!scene.matched) {
         unmatched += 1;
         badLines.push(`${theme.id} (${theme.group}) adegan ${scene.index} [${scene.icon}] skor ${scene.score}: ${scene.text}`);
       }
+      const kws = Array.isArray(scene.keywords) ? scene.keywords : [];
+      const matchInfo = (text) => {
+        let count = 0;
+        let len = 0;
+        const low = String(text || '').toLowerCase();
+        for (const kw of kws) {
+          const k = String(kw || '').toLowerCase();
+          if (k && low.indexOf(k) !== -1) {
+            count += 1;
+            len += k.length;
+          }
+        }
+        return { count, len };
+      };
+      const ownInfo = matchInfo(lows[scene.index - 1]);
+      let otherIdx = -1;
+      for (let j = 0; j < lows.length; j += 1) {
+        if (j === scene.index - 1) continue;
+        const o = matchInfo(lows[j]);
+        if (o.count > ownInfo.count || (o.count === ownInfo.count && o.len > ownInfo.len)) {
+          otherIdx = j;
+          break;
+        }
+      }
+      if (otherIdx !== -1) {
+        misplaced += 1;
+        misplacedLines.push(`${theme.id} (${theme.group}) adegan ${scene.index} [${scene.icon}] kata kunci lebih cocok di adegan ${otherIdx + 1}: ${theme.scenes[otherIdx].text}`);
+      }
     }
   }
-  console.log(`icon-audit: ${themes.length} tema, ${totalScenes} adegan, tidak cocok: ${unmatched} (lang ${lang})`);
+  console.log(`icon-audit: ${themes.length} tema, ${totalScenes} adegan, tidak cocok: ${unmatched}, salah tempat: ${misplaced} (lang ${lang})`);
   for (const line of badLines) console.log('  - ' + line);
+  for (const line of misplacedLines) console.log('  ! ' + line);
   const b27 = themes.find((t) => t.id === 'bank-27');
   if (b27) {
     console.log(`bank-27: ${b27.title}`);
