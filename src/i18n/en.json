@@ -572,6 +572,14 @@
     "playful-clean": {
       "name": "Playful Clean",
       "desc": "Rounded shapes · bright tones · crisp pop"
+    },
+    "neon": {
+      "name": "Dark Neon",
+      "desc": "Dark · moving mesh · neon accents"
+    },
+    "bold-sticker": {
+      "name": "Bold Sticker",
+      "desc": "Bright contrast · outlined text · sticker icons"
     }
   },
   "history": {

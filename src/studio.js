@@ -6,6 +6,7 @@ import {exportVideoViaWebCodecs as exportVideoWebCodecs} from './export/webcodec
 import {exportVideoViaMediaRecorder as exportVideoRecorder} from './export/mediarecorder.js';
 import {MOTION_PRESET_ORDER, getMotionPreset, kineticWordState, smoothCameraState, maskRevealProgress, glitchState, applyGlitchPost} from './motion/presets.js';
 import {syncMotionPreview, pulseMotionPreview} from './motion/preview.js';
+import {VISUAL_STYLES_EXTRA, VISUAL_STYLE_EXTRA_ORDER, drawStyleBackdropFx, drawStyleIconDecor, drawStyleWordText} from './motion/styles.js';
 import './styles.css';
 
       (function () {
@@ -2765,6 +2766,13 @@ import './styles.css';
             stepRadius: 3
           }
         };
+
+        Object.keys(VISUAL_STYLES_EXTRA).forEach(function (styleKey) {
+          VISUAL_STYLES[styleKey] = VISUAL_STYLES_EXTRA[styleKey];
+        });
+        VISUAL_STYLE_EXTRA_ORDER.forEach(function (styleKey) {
+          if (VISUAL_STYLE_ORDER.indexOf(styleKey) === -1) VISUAL_STYLE_ORDER.push(styleKey);
+        });
 
         // Player State
         var elapsedMs = 0;
@@ -9467,7 +9475,7 @@ import './styles.css';
 
           var cursorY = Math.max(352, safeCenterY - totalH / 2 + 24);
           var prof = getActiveMotionProfile();
-          var isNightCanvas = theme.id === 'night-calm';
+          var isNightCanvas = theme.id === 'night-calm' || theme.id === 'neon';
           var cardFill = isNightCanvas ? '#1D2D46' : '#FFFFFF';
           var cardStroke = isNightCanvas ? 'rgba(124,224,195,0.34)' : theme.stepIdle;
           var monoStack = 'ui-monospace, "SF Mono", Menlo, Monaco, Consolas, monospace';
@@ -9519,6 +9527,8 @@ import './styles.css';
           ctx.translate(iconCenterX, iconCenterY);
           ctx.scale(iconScale, iconScale);
           ctx.translate(-iconCenterX, -iconCenterY);
+
+          drawStyleIconDecor(ctx, theme, iconCenterX, iconCenterY, haloHalf, localMs);
 
           if (theme.highlightRingColor) {
             ctx.strokeStyle = theme.highlightRingColor;
@@ -9670,7 +9680,7 @@ import './styles.css';
                 ctx.fill();
               }
               ctx.fillStyle = lineObj.color;
-              ctx.fillText(wText, wx, ly + wordDy + (isLit ? -3 : 0));
+              drawStyleWordText(ctx, theme, wText, wx, ly + wordDy + (isLit ? -3 : 0));
               ctx.restore();
               wx += wW + spaceW;
               runningWordIndex += 1;
@@ -10243,6 +10253,7 @@ import './styles.css';
             ctx.fillStyle = theme.canvasBg;
             ctx.fillRect(0, 0, 1080, 1920);
           }
+          drawStyleBackdropFx(ctx, theme, safeMs);
 
           // Gently drifting ambient particles (strictly outside headline safe zone)
           if (theme.particleA || theme.particleB) {

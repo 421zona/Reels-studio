@@ -139,3 +139,224 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+
+/* ===== Gaya visual baru: Neon Gelap ===== */
+:root[data-style="neon"] {
+  --canvas-bg: #060A18;
+  --canvas-gradient: linear-gradient(160deg, #0B1030 0%, #060A18 55%, #0A0E24 100%);
+  --canvas-soft: #0E1530;
+  --bg-shape-display: block;
+  --bg-shape-top-opacity: 0.7;
+  --bg-shape-bottom-color: rgba(255, 99, 216, 0.10);
+  --bg-shape-radius: 50%;
+  --studio-bg: #05070F;
+  --panel-bg: #0D1326;
+  --sage: #5EF2FF;
+  --sage-action: #1FB6C9;
+  --sage-action-hover: #1796A6;
+  --sage-soft: rgba(94, 242, 255, 0.14);
+  --brown: #FF63D8;
+  --brown-soft: rgba(255, 99, 216, 0.14);
+  --border: rgba(94, 242, 255, 0.24);
+  --border-subtle: rgba(94, 242, 255, 0.12);
+  --frame-display: block;
+  --frame-line: rgba(94, 242, 255, 0.22);
+  --frame-radius: 28px;
+  --frame-border-style: solid;
+  --frame-border-width: 1.5px;
+  --progress-track: rgba(242, 247, 255, 0.14);
+  --progress-height: 5px;
+  --progress-radius: 999px;
+  --progress-tick: rgba(6, 10, 24, 0.9);
+  --halo-display: block;
+  --halo-primary-bg: rgba(94, 242, 255, 0.08);
+  --halo-primary-border: rgba(94, 242, 255, 0.5);
+  --halo-warm-bg: rgba(255, 99, 216, 0.08);
+  --halo-warm-border: rgba(255, 99, 216, 0.5);
+  --halo-radius: 50%;
+  --halo-border-style: solid;
+  --halo-border-width: 2px;
+  --halo-outer-ring: 0 0 0 14px rgba(94, 242, 255, 0.06);
+  --highlight-ring-display: none;
+  --halo-highlight-border: rgba(94, 242, 255, 0.28);
+  --halo-highlight-style: solid;
+  --halo-dot-color: #5EF2FF;
+  --stage-texture: radial-gradient(circle at 50% 34%, rgba(94, 242, 255, 0.09) 0%, transparent 52%);
+  --stage-texture-size: 100% 100%;
+  --stage-texture-pos: 0 0;
+  --stage-texture-opacity: 0.72;
+  --particles-display: block;
+  --icon-wrap-size: 236px;
+  --icon-svg-size: 146px;
+  --icon-wrap-gap: 96px;
+  --icon-primary: #7DF9FF;
+  --icon-secondary: #FF8BE5;
+  --icon-fill-primary: rgba(94, 242, 255, 0.07);
+  --icon-fill-secondary: rgba(255, 99, 216, 0.08);
+  --icon-stroke-width: 4.8;
+  --icon-linecap: round;
+  --icon-linejoin: round;
+  --rule-width: 78px;
+  --rule-height: 4px;
+  --rule-radius: 999px;
+  --kw-accent-bg: linear-gradient(transparent 84%, rgba(94, 242, 255, 0.34) 84%, rgba(94, 242, 255, 0.34) 96%, transparent 96%);
+  --kw-warm-bg: linear-gradient(transparent 84%, rgba(255, 99, 216, 0.34) 84%, rgba(255, 99, 216, 0.34) 96%, transparent 96%);
+  --particle-a: rgba(94, 242, 255, 0.4);
+  --particle-b: rgba(255, 99, 216, 0.36);
+  --particle-radius: 50%;
+  --particle-rotate: 0deg;
+  --step-bar-idle: rgba(242, 247, 255, 0.18);
+  --step-bar-done: rgba(94, 242, 255, 0.62);
+  --step-bar-radius: 999px;
+  --step-bar-height: 10px;
+  --ink: #F2F7FF;
+  --ink-muted: #AFC2E0;
+  --input-bg: #0B1226;
+  --grid-line: rgba(242, 247, 255, 0.06);
+  --ui-card-bg: rgba(18, 28, 56, 0.92);
+  --ui-card-border: rgba(94, 242, 255, 0.3);
+  --btn-primary-ink: #041018;
+  --record-exit-bg: rgba(10, 16, 32, 0.94);
+  --scene-headline-font: var(--font-sans);
+  --headline-scale: 1;
+  --scene-headline-weight: 800;
+  --scene-hook-weight: 800;
+  --scene-letter-spacing: -0.02em;
+  --anim-ease: cubic-bezier(0.25, 0.1, 0.25, 1);
+  --anim-shift-y: 10px;
+}
+
+@keyframes neonMeshDrift {
+  0% { transform: translate3d(-2%, -1%, 0) scale(1.02) rotate(0deg); }
+  50% { transform: translate3d(2%, 1.5%, 0) scale(1.06) rotate(2deg); }
+  100% { transform: translate3d(-1%, 2%, 0) scale(1.03) rotate(-1.5deg); }
+}
+
+:root[data-style="neon"] .stage-canvas::before {
+  content: "";
+  position: absolute;
+  inset: -12%;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 24% 22%, rgba(34, 110, 255, 0.34) 0%, rgba(34, 110, 255, 0) 46%),
+    radial-gradient(circle at 78% 76%, rgba(255, 60, 200, 0.28) 0%, rgba(255, 60, 200, 0) 46%),
+    radial-gradient(circle at 52% 50%, rgba(94, 242, 255, 0.18) 0%, rgba(94, 242, 255, 0) 44%);
+  filter: blur(34px);
+  animation: neonMeshDrift 18s ease-in-out infinite alternate;
+}
+
+:root[data-style="neon"] .stage-canvas .scene-headline {
+  text-shadow: 0 0 20px rgba(94, 242, 255, 0.32);
+}
+
+:root[data-style="neon"] .stage-canvas .scene-icon-wrap {
+  filter: drop-shadow(0 0 16px rgba(94, 242, 255, 0.35));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root[data-style="neon"] .stage-canvas::before {
+    animation: none;
+  }
+}
+
+/* ===== Gaya visual baru: Bold Sticker ===== */
+:root[data-style="bold-sticker"] {
+  --canvas-bg: #FFD43B;
+  --canvas-gradient: linear-gradient(165deg, #FFE066 0%, #FFD43B 55%, #FFC61A 100%);
+  --canvas-soft: #FFF1B8;
+  --bg-shape-display: block;
+  --bg-shape-top-opacity: 1;
+  --bg-shape-bottom-color: rgba(47, 107, 255, 0.22);
+  --bg-shape-radius: 50%;
+  --studio-bg: #FFF4D6;
+  --panel-bg: #FFFFFF;
+  --sage: #1B3BFF;
+  --sage-action: #152FD6;
+  --sage-action-hover: #1024AD;
+  --sage-soft: rgba(27, 59, 255, 0.12);
+  --brown: #A30D3F;
+  --brown-soft: rgba(163, 13, 63, 0.12);
+  --border: rgba(17, 17, 17, 0.22);
+  --border-subtle: rgba(17, 17, 17, 0.12);
+  --frame-display: block;
+  --frame-line: #111111;
+  --frame-radius: 36px;
+  --frame-border-style: solid;
+  --frame-border-width: 5px;
+  --progress-track: rgba(17, 17, 17, 0.18);
+  --progress-height: 10px;
+  --progress-radius: 999px;
+  --progress-tick: rgba(255, 255, 255, 0.96);
+  --halo-display: block;
+  --halo-primary-bg: #FFFFFF;
+  --halo-primary-border: #111111;
+  --halo-warm-bg: #FFFFFF;
+  --halo-warm-border: #111111;
+  --halo-radius: 50%;
+  --halo-border-style: solid;
+  --halo-border-width: 5px;
+  --halo-outer-ring: 12px 12px 0 #111111;
+  --highlight-ring-display: block;
+  --halo-highlight-border: rgba(17, 17, 17, 0.3);
+  --halo-highlight-style: solid;
+  --halo-dot-color: #111111;
+  --stage-texture: radial-gradient(rgba(17, 17, 17, 0.12) 1.4px, transparent 1.4px);
+  --stage-texture-size: 56px 56px;
+  --stage-texture-pos: 0 0;
+  --stage-texture-opacity: 0.36;
+  --particles-display: block;
+  --icon-wrap-size: 252px;
+  --icon-svg-size: 156px;
+  --icon-wrap-gap: 96px;
+  --icon-primary: #111111;
+  --icon-secondary: #1B3BFF;
+  --icon-fill-primary: rgba(255, 255, 255, 0.95);
+  --icon-fill-secondary: rgba(255, 255, 255, 0.95);
+  --icon-stroke-width: 6.6;
+  --icon-linecap: round;
+  --icon-linejoin: round;
+  --rule-width: 84px;
+  --rule-height: 8px;
+  --rule-radius: 999px;
+  --kw-accent-bg: linear-gradient(transparent 62%, rgba(255, 255, 255, 0.9) 62%, rgba(255, 255, 255, 0.9) 96%, transparent 96%);
+  --kw-warm-bg: linear-gradient(transparent 62%, rgba(255, 255, 255, 0.82) 62%, rgba(255, 255, 255, 0.82) 96%, transparent 96%);
+  --particle-a: rgba(27, 59, 255, 0.45);
+  --particle-b: rgba(163, 13, 63, 0.4);
+  --particle-radius: 50%;
+  --particle-rotate: 0deg;
+  --step-bar-idle: rgba(17, 17, 17, 0.2);
+  --step-bar-done: #A30D3F;
+  --step-bar-radius: 999px;
+  --step-bar-height: 14px;
+  --ink: #111111;
+  --ink-muted: #3A3A3A;
+  --input-bg: #FFFFFF;
+  --grid-line: rgba(17, 17, 17, 0.06);
+  --ui-card-bg: #FFFFFF;
+  --ui-card-border: rgba(17, 17, 17, 0.28);
+  --btn-primary-ink: #FFFFFF;
+  --record-exit-bg: rgba(255, 255, 255, 0.94);
+  --scene-headline-font: var(--font-sans);
+  --headline-scale: 1;
+  --scene-headline-weight: 800;
+  --scene-hook-weight: 800;
+  --scene-letter-spacing: -0.02em;
+  --anim-ease: cubic-bezier(0.2, 1.22, 0.34, 1);
+  --anim-shift-y: 14px;
+}
+
+:root[data-style="bold-sticker"] .stage-canvas .scene-headline {
+  -webkit-text-stroke: 3px #FFFFFF;
+  paint-order: stroke fill;
+  text-shadow: 4px 4px 0 #111111;
+}
+
+:root[data-style="bold-sticker"] .stage-canvas .scene-icon-halo {
+  box-shadow: 12px 12px 0 #111111;
+  border-style: solid;
+}
+
+:root[data-style="bold-sticker"] .stage-canvas .scene-icon-svg {
+  filter: drop-shadow(2px 2px 0 rgba(17, 17, 17, 0.28));
+}

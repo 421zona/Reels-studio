@@ -572,6 +572,14 @@
     "playful-clean": {
       "name": "Playful Clean",
       "desc": "Bentuk bulat · warna cerah · pop kecil"
+    },
+    "neon": {
+      "name": "Neon Gelap",
+      "desc": "Gelap · mesh bergerak · aksen neon"
+    },
+    "bold-sticker": {
+      "name": "Bold Sticker",
+      "desc": "Cerah kontras · teks outline · ikon stiker"
     }
   },
   "history": {
