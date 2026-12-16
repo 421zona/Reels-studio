@@ -3550,8 +3550,8 @@ import './styles.css';
           }
 
           // Icon Foley ikut kepadatan: Minimal 0, Seimbang maks 1 (adegan
-          // terpenting), Penuh semua. Suara ikon dihitung dalam batas cue dan
-          // aturan anti-pengulangan.
+          // terpenting), Penuh semua. Durasi maks 0,6 dtk, jarak >=300 ms dari
+          // cue lain, dan dihitung dalam aturan anti-pengulangan.
           var iconMax = ICON_MAX_BY_DENSITY[selectedSoundDensity];
           if (iconFoleyEnabled && iconMax > 0 && typeof SCENES !== 'undefined' && SCENES.length) {
             var iconCandidates = [];
@@ -3561,7 +3561,7 @@ import './styles.css';
               var primaryFoley = resolveIconFoley(sceneObj.icon);
               if (!primaryFoley) continue;
               var baseIconMs = sc === 0 ? 95 : Math.round(sceneObj.startMs + 145);
-              if (baseIconMs > TOTAL_DURATION_MS - 900) continue;
+              if (baseIconMs > TOTAL_DURATION_MS - 500) continue;
               iconCandidates.push({ sceneIdx: sc, foley: primaryFoley, ms: baseIconMs });
             }
             iconCandidates.sort(function (a, b) {
@@ -3573,16 +3573,45 @@ import './styles.css';
               var cand = iconCandidates[ic];
               var chosenFoley = cand.foley;
               if ((voiceState.voiceCounts[chosenFoley.sfx] || 0) >= 3) continue;
-              var iconMs = cand.ms;
+
+              var iconBaseDur = chosenFoley.durSec || 1.65;
               var iVol = 0.78 + prng() * 0.14;
-              var iDur = 0.94 + prng() * 0.12;
-              var baseDurSec = chosenFoley.durSec || 1.65;
-              var maxRemainSec = (TOTAL_DURATION_MS - iconMs - 140) / 1000;
-              if (baseDurSec * iDur > maxRemainSec && maxRemainSec > 0.85) {
-                iDur = Math.max(0.75, maxRemainSec / baseDurSec);
-              }
+              var iDur = (0.94 + prng() * 0.12);
+              var iconDurSec = Math.min(0.6, Math.round(iconBaseDur * iDur * 100) / 100);
+              iDur = Math.max(0.3, Math.min(1.25, iconDurSec / iconBaseDur));
               var iPitch = 0.95 + prng() * 0.11;
               var iPan = (prng() * 2 - 1) * 0.18;
+
+              // Cari slot minimal 300 ms dari semua cue lain; kalau bentrok
+              // dengan cue sesudahnya, ikon dilewati.
+              var iconMs = null;
+              var tryMs = cand.ms;
+              for (var gapTry = 0; gapTry < 8; gapTry++) {
+                var prevCueMs = null;
+                var nextCueMs = null;
+                for (var q = 0; q < cues.length; q++) {
+                  var qm = cues[q].ms;
+                  if (qm <= tryMs) {
+                    if (prevCueMs === null || qm > prevCueMs) prevCueMs = qm;
+                  } else if (nextCueMs === null || qm < nextCueMs) {
+                    nextCueMs = qm;
+                  }
+                }
+                if (prevCueMs !== null && tryMs - prevCueMs < 300) {
+                  tryMs = prevCueMs + 300;
+                  continue;
+                }
+                if (nextCueMs !== null && nextCueMs - tryMs < 300) {
+                  tryMs = null;
+                  break;
+                }
+                iconMs = tryMs;
+                break;
+              }
+              if (iconMs === null) continue;
+              if (iconMs > TOTAL_DURATION_MS - 500) continue;
+
+              // Anti-pengulangan: voice ikon juga dihitung.
               var dupNeighbor = false;
               for (var nq = 0; nq < cues.length; nq++) {
                 if (cues[nq].sfx === chosenFoley.sfx && Math.abs(cues[nq].ms - iconMs) < 500) {
@@ -3591,13 +3620,14 @@ import './styles.css';
                 }
               }
               if (dupNeighbor) continue;
+
               cues.push({
                 id: 'icon-s' + (cand.sceneIdx + 1) + '-' + chosenFoley.sfx,
                 ms: iconMs,
                 sfx: chosenFoley.sfx,
                 moment: 'Ikon ' + chosenFoley.label + ' muncul',
                 iconLabel: chosenFoley.label,
-                iconDurSec: Math.round(baseDurSec * iDur * 100) / 100,
+                iconDurSec: iconDurSec,
                 kit: kit.id,
                 isIconFoley: true,
                 volMul: Math.round(iVol * 1000) / 1000,
@@ -3609,6 +3639,7 @@ import './styles.css';
               voiceState.lastVoice = chosenFoley.sfx;
               placedIconCount += 1;
             }
+
             cues.sort(function (a, b) {
               return a.ms - b.ms;
             });
@@ -4236,7 +4267,38 @@ import './styles.css';
           // --- 7. REDESIGNED 3-LAYER ICON FOLEY (0.8-2.5s Recognizable Physical Object Textures: Main + Material Texture + Room Tone) ---
           // Strictly non-musical, non-melodic, routed identically to Live AudioContext (speakers + MediaStreamDestination) & OfflineAudioContext
           } else if (String(type || '').indexOf('icon_') === 0) {
-            var dScale = Math.max(0.75, Math.min(1.25, durMul));
+            var dScale = Math.max(0.6, Math.min(1.25, durMul));
+            var iconProfile = { maxDur: 0.6, fadeOut: 0.15, gain: 1, highpass: 0, lowpass: 0 };
+
+            // Karakter kit + batas durasi 0,6 dtk: filter/gain per kit dan
+            // fade-out halus di ujung (bukan pemotongan mendadak).
+            if (typeof targetCtx.createGain === 'function') {
+              var iconMasterOut = voiceDest;
+              var iconMasterGain = targetCtx.createGain();
+              var iconFadeStart = t + Math.max(0.03, iconProfile.maxDur - iconProfile.fadeOut);
+              iconMasterGain.gain.setValueAtTime(iconProfile.gain, t);
+              iconMasterGain.gain.setValueAtTime(iconProfile.gain, iconFadeStart);
+              iconMasterGain.gain.exponentialRampToValueAtTime(0.0001, t + iconProfile.maxDur);
+              iconMasterGain.connect(iconMasterOut);
+              var iconStageIn = iconMasterGain;
+              if (iconProfile.lowpass && typeof targetCtx.createBiquadFilter === 'function') {
+                var iconLp = targetCtx.createBiquadFilter();
+                iconLp.type = 'lowpass';
+                iconLp.frequency.setValueAtTime(iconProfile.lowpass, t);
+                iconLp.Q.setValueAtTime(0.7, t);
+                iconLp.connect(iconStageIn);
+                iconStageIn = iconLp;
+              }
+              if (iconProfile.highpass && typeof targetCtx.createBiquadFilter === 'function') {
+                var iconHp = targetCtx.createBiquadFilter();
+                iconHp.type = 'highpass';
+                iconHp.frequency.setValueAtTime(iconProfile.highpass, t);
+                iconHp.Q.setValueAtTime(0.7, t);
+                iconHp.connect(iconStageIn);
+                iconStageIn = iconHp;
+              }
+              voiceDest = iconStageIn;
+            }
 
             // Helper A: Subtle room-tone ambience layer so every icon object lives naturally in a quiet physical space
             var iconRoomBed = function (totalDur, hpHz, lpHz, level) {
