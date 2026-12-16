@@ -1054,27 +1054,51 @@ import './styles.css';
           return bestScore > 0 ? bestCat : 'time';
         }
 
-        function keywordMatchesText(kw, lowerText) {
+        // Beberapa kata kunci terlalu umum dan butuh konteks supaya tidak
+        // salah tangkap: "kering" hanya untuk laundry, "kunci" kiasan
+        // (kuncinya + benda/sifat non-pintu) bukan kunci fisik.
+        function keywordContextAllowed(k, text, index) {
+          if (k === 'kering') {
+            return /(cuci|cucian|baju|pakaian|setrika|laundry|lipat|jemur|dijemur|mesin cuci|keringkan)/.test(text);
+          }
+          if (k === 'kunci') {
+            var after = text.slice(index);
+            var m = /^kunci(?:nya)?\b[^a-z0-9]{0,3}([a-z]+)/.exec(after);
+            if (!m) return true;
+            return /^(pintu|kamar|rumah|mobil|motor|sepeda|lemari|laci|gudang|kantor|pagar|gerbang|gantungan|cadangan|asrama|kos|apartemen|hotel|kontrakan)$/.test(m[1]);
+          }
+          return true;
+        }
+
+        function keywordMatchInfo(kw, lowerText) {
           var k = String(kw || '').toLowerCase().trim();
-          if (!k) return false;
+          if (!k) return null;
+          var text = String(lowerText || '').toLowerCase();
           var esc = k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/\s+/g, '\\s+');
           var suf = k.length >= 5 ? '(nya|kan|an|i|lah|kah)?' : '(nya|kan|an|lah|kah)?';
-          return new RegExp(esc + suf + '($|[^a-z0-9])').test(String(lowerText || '').toLowerCase());
+          var re = new RegExp(esc + suf + '($|[^a-z0-9])', 'g');
+          var m;
+          while ((m = re.exec(text)) !== null) {
+            if (keywordContextAllowed(k, text, m.index)) {
+              var matched = m[0].toLowerCase().replace(/[^a-z0-9]+$/, '').replace(/\s+/g, ' ');
+              var base = k.replace(/\s+/g, ' ');
+              return { weight: matched === base ? 1 : 0.45, index: m.index };
+            }
+            if (m.index === re.lastIndex) re.lastIndex += 1;
+          }
+          return null;
+        }
+
+        function keywordMatchesText(kw, lowerText) {
+          return !!keywordMatchInfo(kw, lowerText);
         }
 
         // Bobot kecocokan kata kunci: kata persis bernilai penuh, kata turunan
         // (mis. "rumahan" dari "rumah") hanya sebagian supaya tidak dianggap
         // sama kuat dengan kata dasarnya.
         function keywordMatchWeight(kw, lowerText) {
-          var k = String(kw || '').toLowerCase().trim();
-          if (!k) return 0;
-          var esc = k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/\s+/g, '\\s+');
-          var suf = k.length >= 5 ? '(nya|kan|an|i|lah|kah)?' : '(nya|kan|an|lah|kah)?';
-          var m = new RegExp(esc + suf + '($|[^a-z0-9])').exec(String(lowerText || '').toLowerCase());
-          if (!m) return 0;
-          var matched = m[0].toLowerCase().replace(/[^a-z0-9]+$/, '').replace(/\s+/g, ' ');
-          var base = k.replace(/\s+/g, ' ');
-          return matched === base ? 1 : 0.45;
+          var info = keywordMatchInfo(kw, lowerText);
+          return info ? info.weight : 0;
         }
 
         function getMatchedKeywords(def, lowerText) {
@@ -1109,6 +1133,9 @@ import './styles.css';
           // Kecocokan judul hanya penentu kecil; kata kunci teks adegan selalu menang.
           score += titleMatches.length;
           if (def.category === primaryCat) score += 3;
+          // Kecocokan dari kategori lain tetap boleh, tetapi bobotnya lebih
+          // rendah supaya ikon kategori tema menang saat ada kandidat wajar.
+          else score *= 0.97;
           if (sceneIdx === 5) {
             if (def.id === 'bookmark' && /\b(simpan|catat|besok|momen|mendesak|terlewat|save|bookmark|keep|tomorrow|later)\b/i.test(sTxt)) score += 14;
             if (def.id === 'check-circle' && /\b(coba|mulai|terapkan|bagikan|siap|try|start|share|begin|tonight|today)\b/i.test(sTxt)) score += 12;
