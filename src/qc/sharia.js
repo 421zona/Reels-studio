@@ -1,0 +1,50 @@
+// Data istilah terlarang dan fungsi cek murni kepatuhan syariat.
+// Dipakai validasi teks, caption, dan audit laporan di studio.js.
+
+export var SHARIA_FORBIDDEN_TERMS = [
+  'ulang tahun', 'ultah', 'birthday', 'bday', 'party', 'pesta', 'celebration',
+  'valentine', 'valentines', 'halloween', 'natal', 'christmas', 'xmas', 'paskah', 'easter',
+  'alkohol', 'alcohol', 'miras', 'wine', 'beer', 'liquor', 'vodka', 'whiskey', 'cocktail',
+  'rokok', 'cigarette', 'smoking', 'vape',
+  'club', 'klub malam', 'nightclub', 'nightlife', 'dugem', 'disko', 'disco',
+  'judi', 'taruhan', 'gambling', 'casino', 'betting',
+  'ghibah', 'gossip', 'fitnah', 'slander', 'maksiat', 'foya-foya',
+  'karaoke', 'konser', 'concert', 'musik', 'music', 'lagu', 'song', 'songs', 'melody', 'melodi', 'singing', 'lyrics', 'lirik'
+];
+
+
+export var SHARIA_FORBIDDEN_ICON_TERMS = [
+  'manusia', 'human', 'person', 'face', 'wajah', 'karakter', 'character', 'figur', 'figure',
+  'hewan', 'animal', 'pet', 'kucing', 'cat', 'anjing', 'dog', 'burung', 'bird',
+  'alkohol', 'alcohol', 'wine', 'beer', 'rokok', 'cigarette', 'vape',
+  'pesta', 'party', 'ulang tahun', 'birthday', 'halloween', 'valentine',
+  'salib', 'cross', 'tengkorak', 'skull', 'musik', 'music', 'gitar', 'guitar', 'piano'
+];
+
+
+export function escapeRegexLite(str) {
+  return String(str || '').replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/\s+/g, '\\s+');
+}
+
+export function findShariaForbiddenTerms(text) {
+  var src = String(text || '').toLowerCase();
+  if (!src) return [];
+  var hits = [];
+  for (var i = 0; i < SHARIA_FORBIDDEN_TERMS.length; i++) {
+    var term = SHARIA_FORBIDDEN_TERMS[i];
+    var re = new RegExp('(^|[^a-z0-9])' + escapeRegexLite(term) + '($|[^a-z0-9])', 'i');
+    if (re.test(src)) {
+      hits.push(term);
+    }
+  }
+  return hits;
+}
+
+export function sanitizeCompliantCaptionLine(rawText, fallbackText) {
+  var cleaned = String(rawText || '').trim().replace(/\s+/g, ' ');
+  if (!cleaned) return fallbackText || '';
+  if (findShariaForbiddenTerms(cleaned).length > 0) {
+    return fallbackText || '';
+  }
+  return cleaned;
+}
