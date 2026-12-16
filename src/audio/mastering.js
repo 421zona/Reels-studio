@@ -9,9 +9,9 @@ export function attachMasterBus(offline) {
     var comp = offline.createDynamicsCompressor();
     // Kompresor ringan: hanya meredam puncak supaya rata-rata naik saat
     // dinormalisasi, tanpa mengubah karakter foley secara drastis.
-    comp.threshold.value = -32;
-    comp.knee.value = 18;
-    comp.ratio.value = 4;
+    comp.threshold.value = -43;
+    comp.knee.value = 15;
+    comp.ratio.value = 4.8;
     comp.attack.value = 0.003;
     comp.release.value = 0.22;
     input.connect(comp);

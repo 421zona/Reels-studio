@@ -3150,7 +3150,7 @@ import './styles.css';
               textAppear: ['plastic_click', 'short_bounce'],
               transWhip: ['card_swish', 'short_whoosh'],
               transFlip: ['card_swish', 'light_pop'],
-              transSoft: ['light_pop', 'short_bounce'],
+              transSoft: ['light_pop', 'short_bounce', 'soft_tap'],
               strikeWipe: ['card_swish', 'plastic_click'],
               balanceSettle: ['short_bounce', 'light_pop'],
               counterTick: ['plastic_click', 'light_pop'],
@@ -3158,8 +3158,8 @@ import './styles.css';
               barTick: ['plastic_click', 'light_pop'],
               barLand: ['short_bounce', 'light_pop'],
               stampLead: null,
-              stampSlam: ['short_bounce', 'light_pop'],
-              ctaLock: ['light_pop', 'short_bounce']
+              stampSlam: ['short_bounce', 'light_pop', 'soft_tap'],
+              ctaLock: ['light_pop', 'short_bounce', 'soft_tap']
             }
           },
           clean: {
@@ -3175,7 +3175,7 @@ import './styles.css';
               textAppear: ['soft_click', 'gentle_tap'],
               transWhip: ['short_swish', 'paper_brush'],
               transFlip: ['short_swish', 'soft_click'],
-              transSoft: ['gentle_tap', 'soft_click'],
+              transSoft: ['gentle_tap', 'soft_click', 'soft_tap'],
               strikeWipe: ['short_swish', 'gentle_tap'],
               balanceSettle: ['gentle_tap', 'soft_click'],
               counterTick: ['soft_click', 'gentle_tap'],
@@ -3475,7 +3475,7 @@ import './styles.css';
             // Scene 2 (3000 - 7000ms): 3 accents (transition, strikethrough wipe, balance scale land)
             { id: 'tr-0-1', ms: 3000, slot: transSlot(tr[0]), moment: 'Transisi Scene 1->2', jitter: 0, panBias: -0.18, lock: true },
             { id: 's2-strike', ms: 3680, slot: 'strikeWipe', moment: 'Garis coret teks', jitter: 24, panBias: 0.22, lock: false },
-            { id: 's2-balance', ms: 4510, slot: 'balanceSettle', moment: 'Kartu timbangan mendarat', jitter: 28, panBias: -0.16, lock: false },
+            { id: 's2-balance', ms: 4560, slot: 'balanceSettle', moment: 'Kartu timbangan mendarat', jitter: 28, panBias: -0.16, lock: false },
 
             // Scene 3 (7000 - 10333ms): 3 accents (transition, counter climb, counter lock)
             { id: 'tr-1-2', ms: 7000, slot: transSlot(tr[1]), moment: 'Transisi Scene 2->3', jitter: 0, panBias: 0.18, lock: true },
@@ -3491,16 +3491,22 @@ import './styles.css';
             { id: 'tr-3-4', ms: 13667, slot: transSlot(tr[3]), moment: 'Transisi Scene 4->5', jitter: 0, panBias: 0.15, lock: true },
             { id: 's5-lead', ms: 13980, slot: 'stampLead', moment: 'Teks pra-stempel', jitter: 18, panBias: -0.1, lock: false },
             { id: 's5-stamp', ms: 14320, slot: 'stampSlam', moment: 'Stempel muncul', jitter: 0, panBias: 0.0, lock: true },
+            { id: 's5-settle', ms: 15800, slot: 'transSoft', moment: 'Sisa gerak stempel', jitter: 20, panBias: 0.0, lock: false, onlyBalanced: true },
 
             // Scene 6 (17000 - 20000ms): 2 accents (transition, final CTA lock)
             { id: 'tr-4-5', ms: 17000, slot: transSlot(tr[4]), moment: 'Transisi Scene 5->6', jitter: 0, panBias: -0.12, lock: true },
-            { id: 's6-cta', ms: 17480, slot: 'ctaLock', moment: 'Kartu penutup CTA', jitter: 0, panBias: 0.0, lock: true }
+            { id: 's6-cta', ms: 17560, slot: 'ctaLock', moment: 'Kartu penutup CTA', jitter: 0, panBias: 0.0, lock: true }
           ];
 
           var keepIds = DENSITY_KEEP_IDS[selectedSoundDensity];
           if (keepIds) {
             plan = plan.filter(function (planItem) {
               return keepIds.indexOf(planItem.id) !== -1;
+            });
+          }
+          if (selectedSoundDensity !== 'balanced') {
+            plan = plan.filter(function (planItem) {
+              return !planItem.onlyBalanced;
             });
           }
 

@@ -14,7 +14,7 @@ export const DEFAULT_SOUND_DENSITY = 'balanced';
 // Cue yang dipertahankan per tingkat kepadatan (id dari plan utama).
 export const DENSITY_KEEP_IDS = {
   minimal: ['s1-click', 's1-text', 's2-balance', 's3-count-2', 's5-stamp', 's6-cta'],
-  balanced: ['s1-click', 's1-text', 'tr-0-1', 's2-strike', 's3-count-2', 'tr-3-4', 's5-stamp', 's6-cta'],
+  balanced: ['s1-bubble', 'tr-0-1', 's2-balance', 'tr-1-2', 's3-count-2', 'tr-2-3', 's4-bar-2', 'tr-3-4', 's5-stamp', 's5-settle', 's6-cta'],
   full: null
 };
 

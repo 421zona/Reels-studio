@@ -3,7 +3,7 @@
 
 export const ICON_MAX_BY_DENSITY = {
   minimal: 0,
-  balanced: 1,
+  balanced: 3,
   full: 99
 };
 
