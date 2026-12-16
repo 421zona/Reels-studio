@@ -1,5 +1,7 @@
 // Campuran audio offline (Web Audio OfflineAudioContext) untuk jalur ekspor.
 // Semua state masuk lewat satu objek params; tidak membaca variabel global.
+import {attachMasterBus, normalizeBufferPeak} from '../audio/mastering.js';
+
 export function renderMixedVideoAudioBuffer(params) {
   var TOTAL_DURATION_MS = params.totalDurationMs;
   var soundEnabled = params.soundEnabled;
@@ -23,13 +25,14 @@ export function renderMixedVideoAudioBuffer(params) {
       var durationSec = TOTAL_DURATION_MS / 1000;
       var frameCount = Math.ceil(sr * durationSec);
       var offline = new OfflineCtx(2, frameCount, sr);
+      var masterInput = attachMasterBus(offline);
 
       // Build true 2-channel stereo noise buffers for non-musical ambience, ripple & 1-per-transition whoosh
       var effectiveKitGain = getEffectiveSoundKitGain();
       if (soundEnabled && effectiveKitGain > 0.001) {
         var offKitGain = offline.createGain();
         offKitGain.gain.setValueAtTime(effectiveKitGain, 0);
-        offKitGain.connect(offline.destination);
+        offKitGain.connect(masterInput);
 
         var noiseLen = Math.floor(sr * 2);
         var whiteBuf = offline.createBuffer(2, noiseLen, sr);
@@ -108,7 +111,7 @@ export function renderMixedVideoAudioBuffer(params) {
           nGain.gain.linearRampToValueAtTime(0.0001, durationSec);
         }
         nSrc.connect(nGain);
-        nGain.connect(offline.destination);
+        nGain.connect(masterInput);
         nSrc.start(0, 0, durationSec);
       }
 
@@ -123,22 +126,29 @@ export function renderMixedVideoAudioBuffer(params) {
           voGain.gain.linearRampToValueAtTime(0.0001, durationSec);
         }
         voSrc.connect(voGain);
-        voGain.connect(offline.destination);
+        voGain.connect(masterInput);
         voSrc.start(0, 0, durationSec);
       }
 
       var resolved = false;
+      function finalize(buf) {
+        if (!buf) {
+          resolve(null);
+          return;
+        }
+        resolve(normalizeBufferPeak(buf, -1));
+      }
       offline.oncomplete = function (ev) {
         if (resolved) return;
         resolved = true;
-        resolve(ev && ev.renderedBuffer ? ev.renderedBuffer : null);
+        finalize(ev && ev.renderedBuffer ? ev.renderedBuffer : null);
       };
       var p = offline.startRendering();
       if (p && typeof p.then === 'function') {
         p.then(function (buf) {
           if (resolved) return;
           resolved = true;
-          resolve(buf);
+          finalize(buf);
         }, function () {
           if (resolved) return;
           resolved = true;

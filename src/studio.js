@@ -9,6 +9,7 @@ import {syncMotionPreview, pulseMotionPreview} from './motion/preview.js';
 import {VISUAL_STYLES_EXTRA, VISUAL_STYLE_EXTRA_ORDER, drawStyleBackdropFx, drawStyleIconDecor, drawStyleWordText} from './motion/styles.js';
 import {SOUND_MOTION_KITS_EXTRA, SOUND_KIT_EXTRA_ORDER} from './audio/kits.js';
 import {scheduleExtraFoley} from './audio/extra-foley.js';
+import {audioBufferToWavBase64} from './audio/wav.js';
 import './styles.css';
 
       (function () {
@@ -13343,6 +13344,10 @@ import './styles.css';
         if (typeof location !== 'undefined' && location.search.indexOf('debug=frame') !== -1) {
           // Debug audio: merender campuran audio ekspor lalu mengembalikan statistik
           // per cue, supaya variasi suara bisa diukur tanpa mengunduh video.
+          window.__debugAudioWav = async function () {
+            var buf = await renderMixedVideoAudioBuffer(48000);
+            return audioBufferToWavBase64(buf);
+          };
           window.__debugAudioMix = async function () {
             var buf = await renderMixedVideoAudioBuffer(48000);
             if (!buf) return { error: 'OfflineAudioContext tidak tersedia' };
