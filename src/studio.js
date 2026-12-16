@@ -3255,6 +3255,25 @@ import './styles.css';
           return Math.abs(h);
         }
 
+        function buildShortThemeTag(titleStr) {
+          var words = String(titleStr || '').trim().split(/\s+/).filter(Boolean);
+          var picked = [];
+          var len = 0;
+          for (var i = 0; i < words.length && i < 3; i++) {
+            var w = words[i];
+            var nextLen = len + (picked.length ? 1 : 0) + w.length;
+            if (nextLen <= 22) {
+              picked.push(w);
+              len = nextLen;
+            } else {
+              break;
+            }
+          }
+          if (picked.length) return picked.join(' ').toLowerCase();
+          var first = (words[0] || '').toLowerCase();
+          return first ? first.slice(0, 21) + '…' : '';
+        }
+
         function buildThemeMotionProfile(themeTitle, styleId) {
           var defaultTitle = t('daily.defaultThemeTitle') || DEFAULT_THEME_META.title;
           var titleStr = String(themeTitle || (typeof currentThemeTitle !== 'undefined' ? currentThemeTitle : '') || defaultTitle);
@@ -3334,8 +3353,7 @@ import './styles.css';
           var stampText = t(wKey + 'stampText') || t('stage.motionWidgets.default.stampText') || '1 AREA CUKUP';
           var ctaLockText = t(wKey + 'ctaLockText') || t('stage.motionWidgets.default.ctaLockText') || 'SIMPAN BESOK';
 
-          var shortThemeTag = titleStr.split(/\s+/).slice(0, 3).join(' ').toLowerCase();
-          if (shortThemeTag.length > 22) shortThemeTag = shortThemeTag.slice(0, 22);
+          var shortThemeTag = buildShortThemeTag(titleStr);
           var fallbackTag = t('stage.motionWidgets.terminalFallbackTag') || '15 menit';
           var rawTermLines = getI18nValue(currentLang, 'stage.motionWidgets.terminalLines');
           var terminalLines;
@@ -14308,6 +14326,9 @@ import './styles.css';
           };
           window.__debugPreExportCheck = function () {
             return runPreExportQualityCheck();
+          };
+          window.__debugShortThemeTag = function (title) {
+            return buildShortThemeTag(title == null ? currentThemeTitle : title);
           };
 
           // Audit muat-teks kanvas: 13 gaya x 6 adegan x 5 pola teks.
