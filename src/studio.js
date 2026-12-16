@@ -2438,6 +2438,16 @@ import './styles.css';
             ink: '#2D2621',
             primary: '#3879AD',
             secondary: '#CF6748',
+            ctaPanel: {
+              panel: '#CF6748',
+              ink: '#050505',
+              secondary: '#0A0908',
+              accent: '#0A0908',
+              cardFill: 'rgba(255, 255, 255, 0.22)',
+              cardStroke: 'rgba(255, 255, 255, 0.55)',
+              iconPrimary: '#050505',
+              iconSecondary: '#0A0908'
+            },
             iconWrapSize: 282,
             iconSvgSize: 174,
             iconWrapGap: 88,
@@ -2552,6 +2562,16 @@ import './styles.css';
             ink: '#332732',
             primary: '#8F74A6',
             secondary: '#AC687A',
+            ctaPanel: {
+              panel: '#AC687A',
+              ink: '#050505',
+              secondary: '#0A0908',
+              accent: '#0A0908',
+              cardFill: 'rgba(255, 255, 255, 0.24)',
+              cardStroke: 'rgba(255, 255, 255, 0.55)',
+              iconPrimary: '#050505',
+              iconSecondary: '#0A0908'
+            },
             iconPrimary: '#8F74A6',
             iconSecondary: '#AC687A',
             iconFillPrimary: 'rgba(143, 116, 166, 0.1)',
@@ -2702,6 +2722,16 @@ import './styles.css';
             ink: '#2B2520',
             primary: '#2C6E71',
             secondary: '#C25D45',
+            ctaPanel: {
+              panel: '#C25D45',
+              ink: '#050505',
+              secondary: '#0A0908',
+              accent: '#0A0908',
+              cardFill: 'rgba(255, 255, 255, 0.22)',
+              cardStroke: 'rgba(255, 255, 255, 0.55)',
+              iconPrimary: '#050505',
+              iconSecondary: '#0A0908'
+            },
             iconPrimary: '#2C6E71',
             iconSecondary: '#C25D45',
             iconFillPrimary: 'rgba(44, 110, 113, 0.12)',
@@ -2756,6 +2786,16 @@ import './styles.css';
             ink: '#F6F0E4',
             primary: '#7CE0C3',
             secondary: '#A7EAD6',
+            ctaPanel: {
+              panel: '#1A2E4A',
+              ink: '#F6F0E4',
+              secondary: '#A7EAD6',
+              accent: '#7CE0C3',
+              cardFill: 'rgba(255, 255, 255, 0.08)',
+              cardStroke: 'rgba(124, 224, 195, 0.35)',
+              iconPrimary: '#7CE0C3',
+              iconSecondary: '#EFE7D9'
+            },
             iconWrapSize: 242,
             iconSvgSize: 148,
             iconWrapGap: 100,
@@ -2816,6 +2856,16 @@ import './styles.css';
             ink: '#132038',
             primary: '#1E6BF1',
             secondary: '#F25C43',
+            ctaPanel: {
+              panel: '#F25C43',
+              ink: '#132038',
+              secondary: '#132038',
+              accent: '#0A0908',
+              cardFill: 'rgba(255, 255, 255, 0.28)',
+              cardStroke: 'rgba(255, 255, 255, 0.65)',
+              iconPrimary: '#132038',
+              iconSecondary: '#132038'
+            },
             iconWrapSize: 268,
             iconSvgSize: 162,
             iconWrapGap: 94,
@@ -2880,6 +2930,16 @@ import './styles.css';
             ink: '#EAF2FA',
             primary: '#9CCBF0',
             secondary: '#F2C14E',
+            ctaPanel: {
+              panel: '#153A5E',
+              ink: '#EAF2FA',
+              secondary: '#F2C14E',
+              accent: '#9CCBF0',
+              cardFill: 'rgba(156, 203, 240, 0.10)',
+              cardStroke: 'rgba(156, 203, 240, 0.34)',
+              iconPrimary: '#EAF2FA',
+              iconSecondary: '#F2C14E'
+            },
             iconWrapSize: 236,
             iconSvgSize: 146,
             iconWrapGap: 96,
@@ -9808,26 +9868,74 @@ import './styles.css';
             ctx.clip();
             motionMaskActive = true;
           }
-          // Jeda ritme: adegan CTA tampil di panel gelap, seperti contoh 1 dan 3
-          // yang membalik terang ke gelap sebelum penutup.
+          // Jeda ritme: adegan CTA memakai panel ctaPanel gaya bila ada;
+          // gaya tanpa ctaPanel memakai panel gelap legacy seperti sebelumnya.
+          var LEGACY_CTA_PANEL = {
+            panel: null,
+            ink: '#F8F3EA',
+            secondary: '#E7C9A3',
+            accent: '#E7C9A3',
+            cardFill: 'rgba(255, 255, 255, 0.10)',
+            cardStroke: 'rgba(255, 255, 255, 0.22)',
+            stepIdle: 'rgba(255, 255, 255, 0.16)',
+            kwPrimaryColor: 'rgba(231, 201, 163, 0.30)',
+            kwSecondaryColor: 'rgba(231, 201, 163, 0.30)',
+            iconPrimary: '#F3E7D5',
+            iconSecondary: '#DCC6A6',
+            haloWarmBg: 'rgba(255, 255, 255, 0.08)'
+          };
+          var ctaAccentHex = LEGACY_CTA_PANEL.accent;
           if (sceneIdx === 4) {
-            ctx.save();
-            ctx.fillStyle = theme.ink;
-            drawRoundedRect(ctx, 34, 34, 1012, 1852, 46);
-            ctx.fill();
-            ctx.restore();
+            var cp = theme.ctaPanel || null;
+            if (cp) {
+              ctx.save();
+              if (cp.panelShadow) {
+                var pShadowOff = cp.panelShadowOffset || 12;
+                ctx.fillStyle = cp.panelShadow;
+                drawRoundedRect(ctx, 34 + pShadowOff, 34 + pShadowOff, 1012, 1852, 46);
+                ctx.fill();
+              }
+              if (cp.panelGlow) {
+                ctx.shadowColor = cp.panelGlow;
+                ctx.shadowBlur = cp.panelGlowBlur || 20;
+              }
+              ctx.fillStyle = cp.panel;
+              drawRoundedRect(ctx, 34, 34, 1012, 1852, 46);
+              ctx.fill();
+              ctx.restore();
+              if (cp.panelOutline || cp.panelStroke) {
+                ctx.save();
+                if (cp.panelGlow) {
+                  ctx.shadowColor = cp.panelGlow;
+                  ctx.shadowBlur = Math.min(10, cp.panelGlowBlur || 20);
+                }
+                ctx.strokeStyle = cp.panelOutline || cp.panelStroke;
+                ctx.lineWidth = cp.panelOutlineWidth || cp.panelStrokeWidth || 3;
+                drawRoundedRect(ctx, 34, 34, 1012, 1852, 46);
+                ctx.stroke();
+                ctx.restore();
+              }
+            } else {
+              ctx.save();
+              ctx.fillStyle = theme.ink;
+              drawRoundedRect(ctx, 34, 34, 1012, 1852, 46);
+              ctx.fill();
+              ctx.restore();
+            }
+            var ctaCfg = cp || LEGACY_CTA_PANEL;
             theme = Object.assign({}, theme, {
-              ink: '#F8F3EA',
-              secondary: '#E7C9A3',
-              cardFill: 'rgba(255, 255, 255, 0.10)',
-              cardStroke: 'rgba(255, 255, 255, 0.22)',
-              stepIdle: 'rgba(255, 255, 255, 0.16)',
-              kwPrimaryColor: 'rgba(231, 201, 163, 0.30)',
-              kwSecondaryColor: 'rgba(231, 201, 163, 0.30)',
-              iconPrimary: '#F3E7D5',
-              iconSecondary: '#DCC6A6',
-              haloWarmBg: 'rgba(255, 255, 255, 0.08)'
+              ink: ctaCfg.ink,
+              secondary: ctaCfg.secondary,
+              cardFill: ctaCfg.cardFill,
+              cardStroke: ctaCfg.cardStroke,
+              stepIdle: cp ? (ctaCfg.stepIdle || ctaCfg.cardStroke) : LEGACY_CTA_PANEL.stepIdle,
+              kwPrimaryColor: cp ? (ctaCfg.kwPrimaryColor || ctaCfg.cardFill) : LEGACY_CTA_PANEL.kwPrimaryColor,
+              kwSecondaryColor: cp ? (ctaCfg.kwSecondaryColor || ctaCfg.cardFill) : LEGACY_CTA_PANEL.kwSecondaryColor,
+              iconPrimary: ctaCfg.iconPrimary,
+              iconSecondary: ctaCfg.iconSecondary,
+              haloWarmBg: cp ? (ctaCfg.haloWarmBg || ctaCfg.cardFill) : LEGACY_CTA_PANEL.haloWarmBg
             });
+            ctaAccentHex = ctaCfg.accent;
           }
           var isLeftAligned = theme.layoutAlign === 'left';
           var leftX = 140;
@@ -9845,7 +9953,7 @@ import './styles.css';
           var headlineWeight = scene.hook ? (theme.headlineFont === 'serif' ? '700' : '800') : (theme.id === 'playful-clean' || theme.id === 'modern' ? '800' : '700');
           var lineHeight = Math.round(headlineSize * (scene.hook ? 1.14 : theme.id === 'editorial' ? 1.18 : scene.closing ? 1.2 : 1.28));
           var accentHex = scene.accentClass === 'scene-headline-warm' ? theme.secondary : theme.primary;
-          if (sceneIdx === 4) accentHex = '#E7C9A3';
+          if (sceneIdx === 4) accentHex = ctaAccentHex;
           var kwHighlightColor = scene.accentClass === 'scene-headline-warm' ? theme.kwSecondaryColor : theme.kwPrimaryColor;
 
           ctx.font = headlineWeight + ' ' + headlineSize + 'px ' + headlineFontStack;
@@ -9883,8 +9991,8 @@ import './styles.css';
           var cursorY = Math.max(352, safeCenterY - totalH / 2 + 24);
           var prof = getActiveMotionProfile();
           var isNightCanvas = theme.id === 'night-calm' || theme.id === 'neon';
-          var cardFill = isNightCanvas ? '#1D2D46' : '#FFFFFF';
-          var cardStroke = isNightCanvas ? 'rgba(124,224,195,0.34)' : theme.stepIdle;
+          var cardFill = theme.ctaPanel ? theme.ctaPanel.cardFill : (isNightCanvas ? '#1D2D46' : '#FFFFFF');
+          var cardStroke = theme.ctaPanel ? theme.ctaPanel.cardStroke : (isNightCanvas ? 'rgba(124,224,195,0.34)' : theme.stepIdle);
           var monoStack = 'ui-monospace, "SF Mono", Menlo, Monaco, Consolas, monospace';
 
           // 0. Kinetic Typewriter Terminal Kicker
