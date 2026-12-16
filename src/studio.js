@@ -10,7 +10,7 @@ import {VISUAL_STYLES_EXTRA, VISUAL_STYLE_EXTRA_ORDER, drawStyleBackdropFx, draw
 import {SOUND_MOTION_KITS_EXTRA, SOUND_KIT_EXTRA_ORDER} from './audio/kits.js';
 import {scheduleExtraFoley} from './audio/extra-foley.js';
 import {audioBufferToWavBase64} from './audio/wav.js';
-import {SOUND_DENSITY_ORDER, SOUND_DENSITIES, DEFAULT_SOUND_DENSITY, DENSITY_KEEP_IDS, WHOOSH_ALLOWED_IDS, pickCueVoice} from './audio/cue-rules.js';
+import {SOUND_DENSITY_ORDER, SOUND_DENSITIES, DEFAULT_SOUND_DENSITY, DENSITY_KEEP_IDS, WHOOSH_ALLOWED_IDS, pickCueVoice, isWhooshSfx} from './audio/cue-rules.js';
 import './styles.css';
 
       (function () {
@@ -3991,6 +3991,23 @@ import './styles.css';
             } catch (_) {
               voiceDest = destNode;
             }
+          }
+
+          // Semua suara whoosh/swish/riser/swell dihaluskan: low-pass 3,5 kHz,
+          // gain 6 dB di bawah cue utama, dan fade-in minimal 40 ms.
+          if (isWhooshSfx(type) && typeof targetCtx.createBiquadFilter === 'function' && typeof targetCtx.createGain === 'function') {
+            try {
+              var whooshLp = targetCtx.createBiquadFilter();
+              whooshLp.type = 'lowpass';
+              whooshLp.frequency.setValueAtTime(3500, t);
+              whooshLp.Q.setValueAtTime(0.7, t);
+              var whooshGain = targetCtx.createGain();
+              whooshGain.gain.setValueAtTime(0.0001, t);
+              whooshGain.gain.linearRampToValueAtTime(0.501187, t + 0.04);
+              whooshLp.connect(whooshGain);
+              whooshGain.connect(voiceDest);
+              voiceDest = whooshLp;
+            } catch (_) {}
           }
 
           function clampFreq(hz) {
