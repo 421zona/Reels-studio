@@ -399,7 +399,8 @@
     "visualFavReturned": "Restored favorite style: {name}.",
     "motionTitle": "Motion",
     "motionSub": "4 presets",
-    "previewSoundKit": "Preview sound"
+    "previewSoundKit": "Preview sound",
+    "soundDensityTitle": "Sound density"
   },
   "quality": {
     "q1Title": "1. Clear hook within 3 seconds",

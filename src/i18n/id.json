@@ -399,7 +399,8 @@
     "visualFavReturned": "Kembali ke style favorit: {name}.",
     "motionTitle": "Gerak",
     "motionSub": "4 preset",
-    "previewSoundKit": "Dengar contoh"
+    "previewSoundKit": "Dengar contoh",
+    "soundDensityTitle": "Kepadatan suara"
   },
   "quality": {
     "q1Title": "1. Hook jelas dalam 3 detik",

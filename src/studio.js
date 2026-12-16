@@ -10,6 +10,7 @@ import {VISUAL_STYLES_EXTRA, VISUAL_STYLE_EXTRA_ORDER, drawStyleBackdropFx, draw
 import {SOUND_MOTION_KITS_EXTRA, SOUND_KIT_EXTRA_ORDER} from './audio/kits.js';
 import {scheduleExtraFoley} from './audio/extra-foley.js';
 import {audioBufferToWavBase64} from './audio/wav.js';
+import {SOUND_DENSITY_ORDER, SOUND_DENSITIES, DEFAULT_SOUND_DENSITY, DENSITY_KEEP_IDS, WHOOSH_ALLOWED_IDS, pickCueVoice} from './audio/cue-rules.js';
 import './styles.css';
 
       (function () {
@@ -3040,7 +3041,9 @@ import './styles.css';
         // SOUND MOTION KIT ENGINE (6 Strictly Non-Musical Tactile Foley Kits)
         // =========================================================================
         var SOUND_KIT_STORAGE_KEY = 'mg_sound_motion_kit_v1';
+        var SOUND_DENSITY_STORAGE_KEY = 'mg_sound_density_v1';
         var selectedSoundKit = 'auto';
+        var selectedSoundDensity = DEFAULT_SOUND_DENSITY;
         var soundVariationSeed = 1;
 
         var SOUND_MOTION_KITS = {
@@ -3057,6 +3060,7 @@ import './styles.css';
               textAppear: ['mech_click', 'fast_tick'],
               transWhip: ['short_whoosh', 'short_swish'],
               transFlip: ['short_whoosh', 'card_swish'],
+              transSoft: ['fast_tick', 'mech_click'],
               strikeWipe: ['short_whoosh', 'mech_click'],
               balanceSettle: ['fast_tick', 'mech_click'],
               counterTick: ['fast_tick', 'mech_click'],
@@ -3081,6 +3085,7 @@ import './styles.css';
               textAppear: ['paper_brush', 'soft_tap'],
               transWhip: ['paper_brush', 'short_swish'],
               transFlip: ['paper_brush', 'soft_tap'],
+              transSoft: ['soft_tap', 'wood_tap'],
               strikeWipe: ['paper_brush', 'wood_tap'],
               balanceSettle: ['low_pop', 'wood_tap'],
               counterTick: ['wood_tap', 'soft_tap'],
@@ -3105,6 +3110,7 @@ import './styles.css';
               textAppear: ['pencil_tick', 'counter_tick'],
               transWhip: ['paper_brush', 'short_swish'],
               transFlip: ['card_swish', 'paper_brush'],
+              transSoft: ['pencil_tick', 'counter_tick'],
               strikeWipe: ['pencil_tick', 'paper_brush'],
               balanceSettle: ['toggle_switch', 'counter_tick'],
               counterTick: ['counter_tick', 'pencil_tick'],
@@ -3129,6 +3135,7 @@ import './styles.css';
               textAppear: ['plastic_click', 'short_bounce'],
               transWhip: ['card_swish', 'short_whoosh'],
               transFlip: ['card_swish', 'light_pop'],
+              transSoft: ['light_pop', 'short_bounce'],
               strikeWipe: ['card_swish', 'plastic_click'],
               balanceSettle: ['short_bounce', 'light_pop'],
               counterTick: ['plastic_click', 'light_pop'],
@@ -3153,6 +3160,7 @@ import './styles.css';
               textAppear: ['soft_click', 'gentle_tap'],
               transWhip: ['short_swish', 'paper_brush'],
               transFlip: ['short_swish', 'soft_click'],
+              transSoft: ['gentle_tap', 'soft_click'],
               strikeWipe: ['short_swish', 'gentle_tap'],
               balanceSettle: ['gentle_tap', 'soft_click'],
               counterTick: ['soft_click', 'gentle_tap'],
@@ -3177,6 +3185,7 @@ import './styles.css';
               textAppear: ['noise_riser', 'mech_click'],
               transWhip: ['deep_whoosh', 'short_whoosh'],
               transFlip: ['deep_whoosh', 'noise_riser'],
+              transSoft: ['stamp_thud', 'final_thud'],
               strikeWipe: ['deep_whoosh', 'heavy_stamp'],
               balanceSettle: ['stamp_thud', 'final_thud'],
               counterTick: ['fast_tick', 'counter_tick'],
@@ -3424,13 +3433,17 @@ import './styles.css';
           var kit = getActiveSoundKitConfig();
           var tr = prof.transitions || ['whip-slide', 'color-flip', 'whip-slide', 'iris-expand', 'color-flip'];
           var titleStr = typeof currentThemeTitle !== 'undefined' ? currentThemeTitle : DEFAULT_THEME_META.title;
-          var prng = createSeededRand(hashThemeSeed(titleStr + '|' + kit.id + '|v' + soundVariationSeed));
+          var prng = createSeededRand(hashThemeSeed(titleStr + '|' + kit.id + '|v' + soundVariationSeed + '|' + selectedSoundDensity));
+          var voiceState = { lastVoice: null, voiceCounts: {}, whooshCount: 0 };
 
-          function pickVoice(slotName) {
+          function pickVoice(slotName, allowWhoosh) {
             var list = kit.slots[slotName];
-            if (!list || !list.length) return null;
-            var idx = Math.floor(prng() * list.length);
-            return list[idx] || list[0];
+            var fallback = slotName === 'transSoft' ? null : kit.slots.transSoft;
+            return pickCueVoice(list, fallback, {
+              state: voiceState,
+              allowWhoosh: !!allowWhoosh,
+              prng: prng
+            });
           }
 
           function transSlot(trName) {
@@ -3469,13 +3482,29 @@ import './styles.css';
             { id: 's6-cta', ms: 17480, slot: 'ctaLock', moment: 'Kartu penutup CTA', jitter: 0, panBias: 0.0, lock: true }
           ];
 
+          var keepIds = DENSITY_KEEP_IDS[selectedSoundDensity];
+          if (keepIds) {
+            plan = plan.filter(function (planItem) {
+              return keepIds.indexOf(planItem.id) !== -1;
+            });
+          }
+
           var cues = [];
           var lastMs = -999;
 
           for (var i = 0; i < plan.length; i++) {
             var item = plan[i];
-            var voice = pickVoice(item.slot);
+            var isTransItem = item.id.indexOf('tr-') === 0;
+            var slotName = item.slot;
+            // Hanya Scene 1->2 dan 4->5 yang boleh whoosh; transisi lain
+            // memakai ketukan lembut transSoft.
+            if (isTransItem && item.id !== 'tr-0-1' && item.id !== 'tr-3-4') {
+              slotName = 'transSoft';
+            }
+            var allowWhoosh = !!WHOOSH_ALLOWED_IDS[item.id] && (!isTransItem || item.id === 'tr-0-1' || item.id === 'tr-3-4');
+            var voice = pickVoice(slotName, allowWhoosh);
             if (!voice) continue;
+            item = { id: item.id, ms: item.ms, slot: slotName, moment: item.moment, jitter: item.jitter, panBias: item.panBias, lock: item.lock };
 
             var jitterOffset = item.jitter > 0 ? Math.round((prng() * 2 - 1) * item.jitter) : 0;
             // Rencana cue ditulis untuk 20 dtk; tema lain menskalakan posisinya.
@@ -3646,6 +3675,42 @@ import './styles.css';
 
         function bindSoundKitControls() {
           loadSavedSoundKit();
+          var densityBtns = Array.prototype.slice.call(document.querySelectorAll('[data-sound-density-btn]'));
+          try {
+            if (typeof window.localStorage !== 'undefined') {
+              var savedDensity = window.localStorage.getItem(SOUND_DENSITY_STORAGE_KEY);
+              if (savedDensity && SOUND_DENSITY_ORDER.indexOf(savedDensity) !== -1) {
+                selectedSoundDensity = savedDensity;
+              }
+            }
+          } catch (_) {}
+          function syncDensityUI() {
+            for (var d = 0; d < densityBtns.length; d++) {
+              var dbtn = densityBtns[d];
+              var dval = dbtn.getAttribute('data-sound-density-btn');
+              var dactive = dval === selectedSoundDensity;
+              setClassState(dbtn, 'is-active', dactive);
+              dbtn.setAttribute('aria-pressed', dactive ? 'true' : 'false');
+            }
+          }
+          syncDensityUI();
+          for (var di = 0; di < densityBtns.length; di++) {
+            (function (btn) {
+              safeOn(btn, 'click', function () {
+                var val = btn.getAttribute('data-sound-density-btn') || DEFAULT_SOUND_DENSITY;
+                if (SOUND_DENSITY_ORDER.indexOf(val) === -1) val = DEFAULT_SOUND_DENSITY;
+                selectedSoundDensity = val;
+                try {
+                  if (typeof window.localStorage !== 'undefined') {
+                    window.localStorage.setItem(SOUND_DENSITY_STORAGE_KEY, val);
+                  }
+                } catch (_) {}
+                syncDensityUI();
+                TIMELINE_SFX_CUES = buildDynamicSfxTimeline();
+                replayAnimation();
+              });
+            })(densityBtns[di]);
+          }
           var previewBtn = document.getElementById('previewSoundKitBtn');
           if (previewBtn) {
             safeOn(previewBtn, 'click', function () {
