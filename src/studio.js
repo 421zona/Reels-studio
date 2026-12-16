@@ -8194,8 +8194,22 @@ import './styles.css';
             var viewportW = rect && rect.width ? rect.width : stageViewport.clientWidth;
             if (!viewportW || viewportW <= 0) return;
             var scale = viewportW / 1080;
-            if (Math.abs(scale - lastAppliedScale) > 0.0005) {
+            // Pratinjau sebelumnya memakai transform scale() di atas layout
+            // 1080x1920. Di WebKit iOS, layer 1080x1920 pada DPR 3 memakan
+            // backing store 3240x5760 (~75 MB per layer) dan membuat proses
+            // halaman dibunuh. Batasi kepadatan pratinjau ke DPR maksimal 2:
+            // layout diperkecil dengan zoom, lalu dikembalikan visualnya
+            // dengan transform. Ekspor tetap memakai kanvas 1080x1920 penuh.
+            var dpr = (typeof window !== 'undefined' && window.devicePixelRatio) ? window.devicePixelRatio : 1;
+            var canZoom = !!stageCanvas.style && ('zoom' in stageCanvas.style);
+            if (dpr > 2 && canZoom) {
+              var ratio = 2 / dpr;
               lastAppliedScale = scale;
+              stageCanvas.style.zoom = String(scale * ratio);
+              stageCanvas.style.transform = 'scale(' + (1 / ratio) + ')';
+            } else {
+              lastAppliedScale = scale;
+              stageCanvas.style.zoom = '';
               stageCanvas.style.transform = 'scale(' + scale + ')';
             }
             if (!stageCanvas.classList.contains('is-scale-ready')) {
