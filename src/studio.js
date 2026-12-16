@@ -941,7 +941,7 @@ import './styles.css';
             id: 'message',
             label: 'Pesan & Obrolan',
             category: 'selfcare',
-            keywords: ['pesan', 'chat', 'grup', 'balas', 'kirim', 'obrolan', 'tanya', 'tanggapan', 'message', 'messages', 'reply', 'text', 'group', 'dm'],
+            keywords: ['pesan', 'chat', 'grup', 'balas', 'kirim', 'obrolan', 'tanya', 'jawab', 'pertanyaan', 'tanggapan', 'message', 'messages', 'reply', 'text', 'group', 'dm'],
             shapes: [
               { t: 'path', d: 'M4 4.5 H20 C20.8 4.5 21.5 5.2 21.5 6 V15.5 C21.5 16.3 20.8 17 20 17 H10.5 L5 20.5 V17 H4 C3.2 17 2.5 16.3 2.5 15.5 V6 C2.5 5.2 3.2 4.5 4 4.5 Z', role: 'secondary' },
               { t: 'line', x1: 7, y1: 9.5, x2: 17, y2: 9.5, role: 'primary' },
@@ -1062,6 +1062,21 @@ import './styles.css';
           return new RegExp(esc + suf + '($|[^a-z0-9])').test(String(lowerText || '').toLowerCase());
         }
 
+        // Bobot kecocokan kata kunci: kata persis bernilai penuh, kata turunan
+        // (mis. "rumahan" dari "rumah") hanya sebagian supaya tidak dianggap
+        // sama kuat dengan kata dasarnya.
+        function keywordMatchWeight(kw, lowerText) {
+          var k = String(kw || '').toLowerCase().trim();
+          if (!k) return 0;
+          var esc = k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/\s+/g, '\\s+');
+          var suf = k.length >= 5 ? '(nya|kan|an|i|lah|kah)?' : '(nya|kan|an|lah|kah)?';
+          var m = new RegExp(esc + suf + '($|[^a-z0-9])').exec(String(lowerText || '').toLowerCase());
+          if (!m) return 0;
+          var matched = m[0].toLowerCase().replace(/[^a-z0-9]+$/, '').replace(/\s+/g, ' ');
+          var base = k.replace(/\s+/g, ' ');
+          return matched === base ? 1 : 0.45;
+        }
+
         function getMatchedKeywords(def, lowerText) {
           var kws = def.keywords || [];
           var raw = [];
@@ -1082,11 +1097,15 @@ import './styles.css';
           var score = 0;
           var sceneMatches = getMatchedKeywords(def, sTxt);
           var titleMatches = getMatchedKeywords(def, tTxt);
-          score += sceneMatches.length * 12;
+          var sceneWeight = 0;
+          for (var sw = 0; sw < sceneMatches.length; sw++) {
+            sceneWeight += keywordMatchWeight(sceneMatches[sw], sTxt);
+          }
+          score += sceneWeight * 12;
           // Kata kunci inti = kata kunci pertama ikon; bonus kecil agar saat
           // skor seri ikon yang maknanya paling dekat yang menang.
           var coreKw = String((def.keywords || [])[0] || '');
-          if (coreKw && keywordMatchesText(coreKw, sTxt)) score += 6;
+          if (coreKw && keywordMatchWeight(coreKw, sTxt) === 1) score += 6;
           // Kecocokan judul hanya penentu kecil; kata kunci teks adegan selalu menang.
           score += titleMatches.length;
           if (def.category === primaryCat) score += 3;
