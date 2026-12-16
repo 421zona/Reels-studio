@@ -595,7 +595,7 @@ import './styles.css';
             id: 'sparkles',
             label: 'Kilau Bersih',
             category: 'home',
-            keywords: ['rapi', 'rapikan', 'bersih', 'beres', 'kilau', 'sparkle', 'hadiah', 'apresiasi', 'spesial', 'cerita', 'ide'],
+            keywords: ['rapi', 'rapikan', 'bersih', 'beres', 'kilau', 'sparkle', 'hadiah', 'apresiasi', 'spesial', 'cerita', 'ide', 'kerjaan', 'langkah kecil'],
             shapes: [
               { t: 'path', d: 'M11.5 3 L13.3 8.8 L19 10.5 L13.3 12.2 L11.5 18 L9.7 12.2 L4 10.5 L9.7 8.8 Z', role: 'primary' },
               { t: 'line', x1: 18.5, y1: 3.5, x2: 18.5, y2: 6.5, role: 'secondary' },
@@ -653,7 +653,7 @@ import './styles.css';
             id: 'basket',
             label: 'Keranjang Rapi',
             category: 'home',
-            keywords: ['keranjang', 'cucian', 'baju', 'pasar', 'bahan', 'rapikan', 'tumpuk', 'menumpuk'],
+            keywords: ['keranjang', 'cucian', 'baju', 'pasar', 'bahan', 'rapikan', 'tumpuk', 'menumpuk', 'sudut'],
             shapes: [
               { t: 'line', x1: 3, y1: 10, x2: 21, y2: 10, role: 'primary' },
               { t: 'path', d: 'M5 10 L6.8 19 C7 20.1 8 21 9.1 21 H14.9 C16 21 17 20.1 17.2 19 L19 10', role: 'secondary' },
@@ -704,7 +704,7 @@ import './styles.css';
             id: 'book',
             label: 'Buku & Belajar',
             category: 'kids',
-            keywords: ['buku', 'pr', 'belajar', 'soal', 'dongeng', 'cerita', 'pelajaran', 'ulangan', 'ujian', 'baca', 'bacakan', 'bab', 'kuis', 'guru'],
+            keywords: ['buku', 'pr', 'belajar', 'soal', 'dongeng', 'cerita', 'pelajaran', 'ulangan', 'ujian', 'baca', 'bacakan', 'bab', 'kuis', 'guru', 'dokumen', 'obat', 'book'],
             shapes: [
               { t: 'path', d: 'M2.5 5.5 C2.5 4.7 3.2 4 4 4 H8.5 C10.4 4 12 5.6 12 7.5 V20 C12 18.6 10.9 17.5 9.5 17.5 H4 C3.2 17.5 2.5 16.8 2.5 16 Z', role: 'secondary' },
               { t: 'path', d: 'M21.5 5.5 C21.5 4.7 20.8 4 20 4 H15.5 C13.6 4 12 5.6 12 7.5 V20 C12 18.6 13.1 17.5 14.5 17.5 H20 C20.8 17.5 21.5 16.8 21.5 16 Z', role: 'secondary' },
@@ -880,8 +880,6 @@ import './styles.css';
               { t: 'line', x1: 8.5, y1: 13, x2: 15.5, y2: 13, role: 'secondary' },
               { t: 'line', x1: 8.5, y1: 16.2, x2: 12.5, y2: 16.2, role: 'secondary' }
             ]
-          }
-        ];
           },
           // 6. Self-care & Tips
           {
@@ -971,6 +969,8 @@ import './styles.css';
               { t: 'circle', cx: 17, cy: 9, r: 2.5, role: 'secondary' },
               { t: 'path', d: 'M16.5 14.8 C19 15 21 16.8 21 20', role: 'secondary' }
             ]
+          }
+        ];
 
         var ICON_BY_ID = {};
         for (var icIdx = 0; icIdx < ICON_LIBRARY.length; icIdx++) {
@@ -1097,39 +1097,83 @@ import './styles.css';
           }
 
           var chosen = [];
-          var used = {};
+          var usedCounts = {};
           for (var s = 0; s < 6; s++) {
             var sceneTxt = safeTexts[s] || '';
-            var bestId = blueprint && blueprint[s] ? blueprint[s] : null;
-            var bestScore = -999;
+            var sceneLow = sceneTxt.toLowerCase();
+            var bpRaw = blueprint && blueprint[s] ? resolveIconDef(blueprint[s]) : null;
+            var bpId = bpRaw ? bpRaw.id : null;
+            var bestId = null;
 
-            // Check if the specific scene text strongly points to an icon via keyword match
-            var topKeywordId = null;
-            var topKeywordScore = -999;
+            // 1) Ikon dengan kata kunci yang cocok langsung di teks adegan.
+            //    Utamakan yang belum dipakai; pemakaian ulang sekali hanya
+            //    sebagai cadangan bila tidak ada alternatif yang cocok.
+            var matched = [];
             for (var i = 0; i < ICON_LIBRARY.length; i++) {
               var def = ICON_LIBRARY[i];
-              if (used[def.id]) continue;
-              var sc = scoreIconForScene(def, sceneTxt, themeTitle, s, primaryCat, used);
-              if (sc > topKeywordScore) {
-                topKeywordScore = sc;
-                topKeywordId = def.id;
+              var kws = def.keywords || [];
+              var hitScene = false;
+              for (var k = 0; k < kws.length; k++) {
+                if (sceneLow.indexOf(String(kws[k]).toLowerCase()) !== -1) {
+                  hitScene = true;
+                  break;
+                }
+              }
+              if (!hitScene) continue;
+              matched.push({
+                id: def.id,
+                score: scoreIconForScene(def, sceneTxt, themeTitle, s, primaryCat, {}),
+                used: usedCounts[def.id] || 0
+              });
+            }
+            if (matched.length) {
+              var fresh = matched.filter(function (c) { return c.used === 0; });
+              var pool = fresh.length ? fresh : matched.filter(function (c) { return c.used < 2; });
+              if (pool.length) {
+                pool.sort(function (a, b) {
+                  if (b.score !== a.score) return b.score - a.score;
+                  if (a.id === bpId && b.id !== bpId) return -1;
+                  if (b.id === bpId && a.id !== bpId) return 1;
+                  return 0;
+                });
+                bestId = pool[0].id;
               }
             }
 
-            if (bestId && !used[bestId]) {
-              // Keep blueprint slot unless this scene's own text has a very strong direct keyword hit (>= 15)
-              var bpDef = resolveIconDef(bestId);
-              var bpScore = scoreIconForScene(bpDef, sceneTxt, themeTitle, s, primaryCat, used);
-              if (topKeywordId && topKeywordScore >= bpScore + 10 && !used[topKeywordId]) {
-                bestId = topKeywordId;
+            // 2) Tidak ada kata kunci cocok (skor < 12): pakai ikon blueprint
+            //    tema, lalu ikon dari kategori tema. Jangan ikon acak kategori lain.
+            if (!bestId) {
+              if (bpId && (usedCounts[bpId] || 0) < 2) {
+                bestId = bpId;
+              } else {
+                var themePool = [];
+                if (blueprint) {
+                  for (var bi = 0; bi < blueprint.length; bi++) {
+                    var bDef = resolveIconDef(blueprint[bi]);
+                    if (bDef && themePool.indexOf(bDef.id) === -1) themePool.push(bDef.id);
+                  }
+                }
+                var catPool = CATEGORY_ICON_POOLS[primaryCat] || [];
+                for (var ci = 0; ci < catPool.length; ci++) {
+                  var cDef = resolveIconDef(catPool[ci]);
+                  if (cDef && themePool.indexOf(cDef.id) === -1) themePool.push(cDef.id);
+                }
+                for (var ti = 0; ti < themePool.length; ti++) {
+                  if ((usedCounts[themePool[ti]] || 0) === 0) { bestId = themePool[ti]; break; }
+                }
+                if (!bestId) {
+                  for (var tj = 0; tj < themePool.length; tj++) {
+                    if ((usedCounts[themePool[tj]] || 0) < 2) { bestId = themePool[tj]; break; }
+                  }
+                }
+                if (!bestId) {
+                  bestId = bpId || (themePool[0]) || 'sparkles';
+                }
               }
-            } else {
-              bestId = topKeywordId || ICON_LIBRARY[s % ICON_LIBRARY.length].id;
-              bestScore = topKeywordScore;
             }
 
             chosen.push(bestId);
-            used[bestId] = true;
+            usedCounts[bestId] = (usedCounts[bestId] || 0) + 1;
           }
           return chosen;
         }
@@ -1257,6 +1301,7 @@ import './styles.css';
           var mapped = computeMappedIconsForCurrentTheme(themeTitle, texts);
           for (var i = 0; i < SCENES.length; i++) {
             if (respectManualLocks && SCENES[i].iconLocked) continue;
+            if (SCENES[i].iconExplicit) continue;
             SCENES[i].icon = mapped[i];
           }
           syncAllIconControlsFromScenes();
@@ -1348,6 +1393,7 @@ import './styles.css';
             formula: 'Problem → Solusi',
             title: 'Jadwal Beres Rumah 20 Menit',
             duration: '20 menit',
+            icons: ['home', 'sparkles', 'broom', 'timer', 'basket', 'check-circle'],
             hook: 'Rumah berantakan? Cukup 20 menit.',
             mainMessage: 'Bagi kerjaan jadi langkah kecil.',
             steps: ['Pilih 1 ruangan paling perlu rapi', 'Pasang timer 20 menit saja', 'Kerjakan satu sudut tanpa terburu'],
@@ -6586,6 +6632,7 @@ import './styles.css';
                 scene.text = scene.defaultText;
                 scene.icon = scene.defaultIcon || scene.icon;
                 scene.iconLocked = false;
+                scene.iconExplicit = true;
               });
               currentThemeTitle = t('daily.defaultThemeTitle') || DEFAULT_THEME_META.title;
               currentThemeDuration = t('daily.defaultThemeDuration') || '15 menit';
@@ -7224,11 +7271,14 @@ import './styles.css';
           setActiveThemeBanner(currentThemeTitle, metaText || currentThemeDuration);
           syncDailyThemeSelectValue(themeObj.id || '');
 
-          // Automatically map relevant icons for every scene (or restore saved favorite icons)
+          // Tema dengan ikon eksplisit memakai ikonnya apa adanya; aturan pilih
+          // ikon hanya berlaku untuk adegan tanpa ikon eksplisit.
+          var hasExplicitIcons = !!(themeObj.icons && Array.isArray(themeObj.icons) && themeObj.icons.length === 6);
           for (var i = 0; i < SCENES.length; i++) {
             SCENES[i].iconLocked = false;
+            SCENES[i].iconExplicit = hasExplicitIcons;
           }
-          if (themeObj.icons && Array.isArray(themeObj.icons) && themeObj.icons.length === 6) {
+          if (hasExplicitIcons) {
             for (var ic = 0; ic < 6; ic++) {
               SCENES[ic].icon = resolveIconDef(themeObj.icons[ic]).id;
             }
