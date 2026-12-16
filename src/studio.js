@@ -880,6 +880,95 @@ import './styles.css';
             ]
           }
         ];
+          },
+          // 6. Self-care & Tips
+          {
+            id: 'bell',
+            label: 'Lonceng Pengingat',
+            category: 'selfcare',
+            keywords: ['bel', 'lonceng', 'notifikasi', 'pengingat', 'alarm', 'bunyi', 'bell', 'notification', 'notifications', 'reminder', 'alert'],
+            shapes: [
+              { t: 'path', d: 'M18 8.5 C18 5.4 15.3 3 12 3 C8.7 3 6 5.4 6 8.5 V13.5 L4 16.5 H20 L18 13.5 Z', role: 'secondary' },
+              { t: 'path', d: 'M9.8 19 C10.3 20.2 11.1 21 12 21 C12.9 21 13.7 20.2 14.2 19', role: 'primary' },
+              { t: 'line', x1: 12, y1: 3, x2: 12, y2: 1.5, role: 'primary' }
+            ]
+          },
+          {
+            id: 'bell-off',
+            label: 'Notifikasi Senyap',
+            category: 'selfcare',
+            keywords: ['matikan notifikasi', 'notifikasi', 'senyap', 'hening', 'mute', 'jangan ganggu', 'mode fokus', 'fokus', 'silent', 'do not disturb', 'dnd', 'notifications off', 'matikan', 'sebentar'],
+            shapes: [
+              { t: 'path', d: 'M18 8.5 C18 5.4 15.3 3 12 3 C8.7 3 6 5.4 6 8.5 V13.5 L4 16.5 H20 L18 13.5 Z', role: 'secondary' },
+              { t: 'path', d: 'M9.8 19 C10.3 20.2 11.1 21 12 21 C12.9 21 13.7 20.2 14.2 19', role: 'primary' },
+              { t: 'line', x1: 3.5, y1: 3.5, x2: 20.5, y2: 20.5, role: 'primary' }
+            ]
+          },
+          {
+            id: 'bed',
+            label: 'Kasur Istirahat',
+            category: 'selfcare',
+            keywords: ['tidur', 'istirahat', 'kasur', 'bantal', 'tidur lebih awal', 'tidur cukup', 'tidur awal', 'malam', 'bedtime', 'sleep', 'rest', 'bed', 'nap'],
+            shapes: [
+              { t: 'path', d: 'M4 18 V8', role: 'secondary' },
+              { t: 'path', d: 'M4 12 H17.5 C19.4 12 21 13.6 21 15.5 V18', role: 'primary' },
+              { t: 'rect', x: 5.5, y: 9.2, w: 6.5, h: 2.8, rx: 1, role: 'primary' },
+              { t: 'line', x1: 3, y1: 18, x2: 21, y2: 18, role: 'secondary' },
+              { t: 'line', x1: 4, y1: 15, x2: 21, y2: 15, role: 'secondary' }
+            ]
+          },
+          {
+            id: 'heart',
+            label: 'Hati & Kasih',
+            category: 'selfcare',
+            keywords: ['hati', 'kasih', 'sayang', 'pantas', 'istirahat', 'tenang', 'peluk', 'diri sendiri', 'perawatan', 'skincare', 'selfcare', 'self-care', 'self care', 'berhak', 'jeda', 'puji', 'apresiasi', 'usaha', 'heart', 'deserve', 'peaceful', 'calm', 'praise'],
+            shapes: [
+              { t: 'path', d: 'M12 20.2 C11.2 19.5 4.5 15.2 4.5 9.8 C4.5 7.1 6.6 5 9.2 5 C10.5 5 11.7 5.6 12 6.9 C12.3 5.6 13.5 5 14.8 5 C17.4 5 19.5 7.1 19.5 9.8 C19.5 15.2 12.8 19.5 12 20.2 Z', role: 'primary' }
+            ]
+          },
+          {
+            id: 'smartphone',
+            label: 'Ponsel',
+            category: 'selfcare',
+            keywords: ['ponsel', 'hp', 'smartphone', 'gawai', 'layar', 'telepon', 'phone', 'mobile', 'device', 'screen', 'scroll', 'scrolling'],
+            shapes: [
+              { t: 'rect', x: 6.5, y: 2.5, w: 11, h: 19, rx: 2, role: 'secondary' },
+              { t: 'line', x1: 10.5, y1: 18.5, x2: 13.5, y2: 18.5, role: 'primary' },
+              { t: 'line', x1: 10.5, y1: 5.5, x2: 13.5, y2: 5.5, role: 'secondary' }
+            ]
+          },
+          {
+            id: 'message',
+            label: 'Pesan & Obrolan',
+            category: 'selfcare',
+            keywords: ['pesan', 'chat', 'grup', 'balas', 'kirim', 'obrolan', 'tanya', 'tanggapan', 'message', 'messages', 'reply', 'text', 'group', 'dm'],
+            shapes: [
+              { t: 'path', d: 'M4 4.5 H20 C20.8 4.5 21.5 5.2 21.5 6 V15.5 C21.5 16.3 20.8 17 20 17 H10.5 L5 20.5 V17 H4 C3.2 17 2.5 16.3 2.5 15.5 V6 C2.5 5.2 3.2 4.5 4 4.5 Z', role: 'secondary' },
+              { t: 'line', x1: 7, y1: 9.5, x2: 17, y2: 9.5, role: 'primary' },
+              { t: 'line', x1: 7, y1: 13, x2: 13.5, y2: 13, role: 'primary' }
+            ]
+          },
+          {
+            id: 'leaf',
+            label: 'Daun Santai',
+            category: 'selfcare',
+            keywords: ['santai', 'tenang', 'sejuk', 'segar', 'alam', 'napas', 'udara', 'pelan', 'ringan', 'calm', 'relax', 'leaf', 'nature', 'fresh', 'breathe', 'peace', 'slow', 'soft'],
+            shapes: [
+              { t: 'path', d: 'M11 20 C6.5 17.5 4 13 4 8.5 C4 5.5 6 3.5 9 3.5 C15 3.5 20 9.5 20 20 C16.5 20 13.5 20 11 20 Z', role: 'secondary' },
+              { t: 'path', d: 'M4.5 20 C7 14 11 10 17 7.5', role: 'primary' }
+            ]
+          },
+          {
+            id: 'users',
+            label: 'Keluarga & Teman',
+            category: 'selfcare',
+            keywords: ['keluarga', 'anak', 'pasangan', 'teman', 'grup', 'bersama', 'orang', 'komunitas', 'berbagi', 'bagikan', 'tim', 'family', 'partner', 'team', 'community', 'friends', 'share', 'kids'],
+            shapes: [
+              { t: 'circle', cx: 9, cy: 7.5, r: 3, role: 'primary' },
+              { t: 'path', d: 'M3 20 C3 16.5 5.5 14.5 9 14.5 C12.5 14.5 15 16.5 15 20', role: 'secondary' },
+              { t: 'circle', cx: 17, cy: 9, r: 2.5, role: 'secondary' },
+              { t: 'path', d: 'M16.5 14.8 C19 15 21 16.8 21 20', role: 'secondary' }
+            ]
 
         var ICON_BY_ID = {};
         for (var icIdx = 0; icIdx < ICON_LIBRARY.length; icIdx++) {

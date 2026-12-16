@@ -545,7 +545,15 @@
       "shopping-bag": "Shopping Bag",
       "coins": "Savings Coins",
       "calculator": "Budget Calculator",
-      "receipt": "Grocery Receipt"
+      "receipt": "Grocery Receipt",
+      "bell": "Reminder Bell",
+      "bell-off": "Quiet Notifications",
+      "bed": "Restful Bed",
+      "heart": "Heart & Care",
+      "smartphone": "Smartphone",
+      "message": "Messages & Chat",
+      "leaf": "Calming Leaf",
+      "users": "Family & Friends"
     }
   },
   "visualStyles": {

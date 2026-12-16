@@ -545,7 +545,15 @@
       "shopping-bag": "Tas Belanja",
       "coins": "Koin Hemat",
       "calculator": "Kalkulator",
-      "receipt": "Nota Belanja"
+      "receipt": "Nota Belanja",
+      "bell": "Lonceng Pengingat",
+      "bell-off": "Notifikasi Senyap",
+      "bed": "Kasur Istirahat",
+      "heart": "Hati & Kasih",
+      "smartphone": "Ponsel",
+      "message": "Pesan & Obrolan",
+      "leaf": "Daun Santai",
+      "users": "Keluarga & Teman"
     }
   },
   "visualStyles": {
