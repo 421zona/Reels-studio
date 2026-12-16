@@ -10,7 +10,7 @@ import {VISUAL_STYLES_EXTRA, VISUAL_STYLE_EXTRA_ORDER, drawStyleBackdropFx, draw
 import {SOUND_MOTION_KITS_EXTRA, SOUND_KIT_EXTRA_ORDER} from './audio/kits.js';
 import {scheduleExtraFoley} from './audio/extra-foley.js';
 import {audioBufferToWavBase64} from './audio/wav.js';
-import {ICON_MAX_BY_DENSITY, ICON_SCENE_PRIORITY} from './audio/icon-profiles.js';
+import {getIconProfile, ICON_MAX_BY_DENSITY, ICON_SCENE_PRIORITY} from './audio/icon-profiles.js';
 import {SOUND_DENSITY_ORDER, SOUND_DENSITIES, DEFAULT_SOUND_DENSITY, DENSITY_KEEP_IDS, WHOOSH_ALLOWED_IDS, pickCueVoice, isWhooshSfx} from './audio/cue-rules.js';
 import './styles.css';
 
@@ -3554,6 +3554,7 @@ import './styles.css';
           // cue lain, dan dihitung dalam aturan anti-pengulangan.
           var iconMax = ICON_MAX_BY_DENSITY[selectedSoundDensity];
           if (iconFoleyEnabled && iconMax > 0 && typeof SCENES !== 'undefined' && SCENES.length) {
+            var iconProfile = getIconProfile(kit.id);
             var iconCandidates = [];
             for (var sc = 0; sc < SCENES.length; sc++) {
               var sceneObj = SCENES[sc];
@@ -3576,8 +3577,8 @@ import './styles.css';
 
               var iconBaseDur = chosenFoley.durSec || 1.65;
               var iVol = 0.78 + prng() * 0.14;
-              var iDur = (0.94 + prng() * 0.12);
-              var iconDurSec = Math.min(0.6, Math.round(iconBaseDur * iDur * 100) / 100);
+              var iDur = (0.94 + prng() * 0.12) * iconProfile.durScale;
+              var iconDurSec = Math.min(iconProfile.maxDur, Math.round(iconBaseDur * iDur * 100) / 100);
               iDur = Math.max(0.3, Math.min(1.25, iconDurSec / iconBaseDur));
               var iPitch = 0.95 + prng() * 0.11;
               var iPan = (prng() * 2 - 1) * 0.18;
@@ -4267,8 +4268,9 @@ import './styles.css';
           // --- 7. REDESIGNED 3-LAYER ICON FOLEY (0.8-2.5s Recognizable Physical Object Textures: Main + Material Texture + Room Tone) ---
           // Strictly non-musical, non-melodic, routed identically to Live AudioContext (speakers + MediaStreamDestination) & OfflineAudioContext
           } else if (String(type || '').indexOf('icon_') === 0) {
-            var dScale = Math.max(0.6, Math.min(1.25, durMul));
-            var iconProfile = { maxDur: 0.6, fadeOut: 0.15, gain: 1, highpass: 0, lowpass: 0 };
+            var dScale = Math.max(0.45, Math.min(1.25, durMul));
+            var iconKitId = (opts && opts.kit) || (typeof getActiveSoundKitConfig === 'function' ? getActiveSoundKitConfig().id : '');
+            var iconProfile = getIconProfile(iconKitId);
 
             // Karakter kit + batas durasi 0,6 dtk: filter/gain per kit dan
             // fade-out halus di ujung (bukan pemotongan mendadak).
