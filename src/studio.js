@@ -12806,6 +12806,31 @@ import './styles.css';
           });
         }
 
+        // Cek apakah teks adegan akan terpotong elipsis oleh auto-fit kanvas.
+        // Memakai fungsi render yang sama supaya hasilnya identik dengan video.
+        var preExportFitCanvas = null;
+        function isSceneTextTruncatedForExport(index) {
+          var scene = SCENES[index];
+          if (!scene) return false;
+          var theme = VISUAL_STYLES[currentVisualStyle] || VISUAL_STYLES.warm;
+          if (!preExportFitCanvas) {
+            preExportFitCanvas = document.createElement('canvas');
+            preExportFitCanvas.width = 1080;
+            preExportFitCanvas.height = 1920;
+          }
+          var ctx = preExportFitCanvas.getContext('2d');
+          if (!ctx) return false;
+          var prevAudit = window.__textFitAuditActive;
+          window.__textFitAuditActive = true;
+          try {
+            window.__lastTextLayout = null;
+            drawAnimatedSceneContentCanvas(ctx, scene, index, 3000, theme, false);
+            return !!(window.__lastTextLayout && /…$/.test(String(window.__lastTextLayout.text || '').trim()));
+          } finally {
+            window.__textFitAuditActive = !!prevAudit;
+          }
+        }
+
         // Lightweight Pre-Export Quality Checklist (Non-Blocking Warning Before Unduh MP4)
         function runPreExportQualityCheck() {
           var issues = [];
@@ -12827,11 +12852,8 @@ import './styles.css';
             var txt = String((SCENES[rIdx] && SCENES[rIdx].text) || '').trim().replace(/\s+/g, ' ');
             if (!txt) {
               missingNames.push(reqName);
-            } else {
-              var wc = countWords(txt);
-              if (wc > 10 || txt.length > 64) {
-                tooLongNames.push(reqName);
-              }
+            } else if (isSceneTextTruncatedForExport(rIdx)) {
+              tooLongNames.push(reqName);
             }
           }
           if (missingNames.length) {
@@ -14283,6 +14305,9 @@ import './styles.css';
               });
             }
             return out;
+          };
+          window.__debugPreExportCheck = function () {
+            return runPreExportQualityCheck();
           };
 
           // Audit muat-teks kanvas: 13 gaya x 6 adegan x 5 pola teks.
