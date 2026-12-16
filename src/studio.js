@@ -547,7 +547,7 @@ import './styles.css';
             id: 'timer',
             label: 'Timer Cepat',
             category: 'kitchen',
-            keywords: ['timer', 'menit', 'cepat', 'mendadak', 'waktu', 'kilat', 'singkat', 'terburu'],
+            keywords: ['timer', 'menit', '5 detik', 'cepat', 'mendadak', 'waktu', 'kilat', 'singkat', 'terburu'],
             shapes: [
               { t: 'line', x1: 10, y1: 2.5, x2: 14, y2: 2.5, role: 'secondary' },
               { t: 'line', x1: 12, y1: 2.5, x2: 12, y2: 5.5, role: 'secondary' },
@@ -642,7 +642,7 @@ import './styles.css';
             id: 'home',
             label: 'Rumah Tenang',
             category: 'home',
-            keywords: ['rumah', 'ruang', 'keluarga', 'tamu', 'pasangan', 'harian', 'pekerjaan', 'pintu', 'kamar'],
+            keywords: ['rumah', 'ruang', 'keluarga', 'pasangan', 'harian', 'pekerjaan', 'pintu', 'kamar'],
             shapes: [
               { t: 'path', d: 'M3 10.5 L12 3 L21 10.5', role: 'primary' },
               { t: 'path', d: 'M5 9 V20 C5 20.6 5.4 21 6 21 H18 C18.6 21 19 20.6 19 20 V9', role: 'secondary' },
@@ -668,7 +668,7 @@ import './styles.css';
             id: 'key',
             label: 'Kunci Rumah',
             category: 'home',
-            keywords: ['kunci', 'pintu', 'berangkat', 'gantungan', 'keluar', 'aman', 'rumah'],
+            keywords: ['kunci', 'gantungan', 'berangkat', 'keluar'],
             shapes: [
               { t: 'circle', cx: 8, cy: 12, r: 4.2, role: 'primary' },
               { t: 'line', x1: 12.2, y1: 12, x2: 21, y2: 12, role: 'secondary' },
@@ -886,7 +886,7 @@ import './styles.css';
             id: 'bell',
             label: 'Lonceng Pengingat',
             category: 'selfcare',
-            keywords: ['bel', 'lonceng', 'notifikasi', 'pengingat', 'alarm', 'bunyi', 'bell', 'notification', 'notifications', 'reminder', 'alert'],
+            keywords: ['lonceng', 'notifikasi', 'pengingat', 'alarm', 'bunyi', 'bell', 'notification', 'notifications', 'reminder', 'alert'],
             shapes: [
               { t: 'path', d: 'M18 8.5 C18 5.4 15.3 3 12 3 C8.7 3 6 5.4 6 8.5 V13.5 L4 16.5 H20 L18 13.5 Z', role: 'secondary' },
               { t: 'path', d: 'M9.8 19 C10.3 20.2 11.1 21 12 21 C12.9 21 13.7 20.2 14.2 19', role: 'primary' },
@@ -1054,12 +1054,20 @@ import './styles.css';
           return bestScore > 0 ? bestCat : 'time';
         }
 
+        function keywordMatchesText(kw, lowerText) {
+          var k = String(kw || '').toLowerCase().trim();
+          if (!k) return false;
+          var esc = k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/\s+/g, '\\s+');
+          var suf = k.length >= 5 ? '(nya|kan|an|i|lah|kah)?' : '(nya|kan|an|lah|kah)?';
+          return new RegExp(esc + suf + '($|[^a-z0-9])').test(String(lowerText || '').toLowerCase());
+        }
+
         function getMatchedKeywords(def, lowerText) {
           var kws = def.keywords || [];
           var raw = [];
           for (var k = 0; k < kws.length; k++) {
-            var kw = String(kws[k] || '').toLowerCase();
-            if (kw && lowerText.indexOf(kw) !== -1) raw.push(String(kws[k]));
+            var kw = String(kws[k] || '');
+            if (kw && keywordMatchesText(kw, lowerText)) raw.push(kw);
           }
           var out = [];
           for (var r = 0; r < raw.length; r++) {
@@ -1075,6 +1083,10 @@ import './styles.css';
           var sceneMatches = getMatchedKeywords(def, sTxt);
           var titleMatches = getMatchedKeywords(def, tTxt);
           score += sceneMatches.length * 12;
+          // Kata kunci inti = kata kunci pertama ikon; bonus kecil agar saat
+          // skor seri ikon yang maknanya paling dekat yang menang.
+          var coreKw = String((def.keywords || [])[0] || '');
+          if (coreKw && keywordMatchesText(coreKw, sTxt)) score += 6;
           // Kecocokan judul hanya penentu kecil; kata kunci teks adegan selalu menang.
           score += titleMatches.length;
           if (def.category === primaryCat) score += 3;
@@ -14060,7 +14072,7 @@ import './styles.css';
                 var kws = def.keywords || [];
                 var match = false;
                 for (var k = 0; k < kws.length; k++) {
-                  if (low.indexOf(String(kws[k]).toLowerCase()) !== -1) { match = true; break; }
+                  if (keywordMatchesText(kws[k], low)) { match = true; break; }
                 }
                 return {
                   index: idx + 1,

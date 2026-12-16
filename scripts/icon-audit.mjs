@@ -192,13 +192,20 @@ try {
         badLines.push(`${theme.id} (${theme.group}) adegan ${scene.index} [${scene.icon}] skor ${scene.score}: ${scene.text}`);
       }
       const kws = Array.isArray(scene.keywords) ? scene.keywords : [];
+      const kwMatch = (kw, low) => {
+        const k = String(kw || '').toLowerCase().trim();
+        if (!k) return false;
+        const esc = k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/\s+/g, '\\s+');
+        const suf = k.length >= 5 ? '(nya|kan|an|i|lah|kah)?' : '(nya|kan|an|lah|kah)?';
+        return new RegExp(`${esc}${suf}($|[^a-z0-9])`).test(low);
+      };
       const matchInfo = (text) => {
         let count = 0;
         let len = 0;
         const low = String(text || '').toLowerCase();
         for (const kw of kws) {
           const k = String(kw || '').toLowerCase();
-          if (k && low.indexOf(k) !== -1) {
+          if (k && kwMatch(kw, low)) {
             count += 1;
             len += k.length;
           }
