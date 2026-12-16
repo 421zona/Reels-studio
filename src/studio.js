@@ -474,7 +474,9 @@ import './styles.css';
           { id: 'home', label: 'Rumah & Beres-beres' },
           { id: 'kids', label: 'Anak & Rutinitas' },
           { id: 'time', label: 'Manajemen & Waktu' },
-          { id: 'finance', label: 'Keuangan & Belanja' }
+          { id: 'finance', label: 'Keuangan & Belanja' },
+          { id: 'selfcare', label: 'Perawatan Diri' },
+          { id: 'tips', label: 'Tips & Panduan' }
         ];
 
         var ICON_LIBRARY = [
@@ -989,10 +991,14 @@ import './styles.css';
           home: ['home', 'sparkles', 'broom', 'box', 'hanger', 'basket', 'key', 'switch'],
           kids: ['blocks', 'book', 'backpack', 'moon-star', 'sun'],
           time: ['clock', 'calendar', 'list-checks', 'clipboard', 'check-circle', 'bookmark'],
-          finance: ['shopping-bag', 'coins', 'calculator', 'receipt']
+          finance: ['shopping-bag', 'coins', 'calculator', 'receipt'],
+          selfcare: ['bell', 'bell-off', 'bed', 'heart', 'smartphone', 'message', 'leaf', 'users', 'moon-star', 'cup', 'book', 'sparkles'],
+          tips: ['clipboard', 'list-checks', 'check-circle', 'bookmark', 'book', 'message', 'clock']
         };
 
         var THEME_ICON_BLUEPRINTS = [
+          { re: /\b(self[- ]?care|me[- ]?time|jeda|lelah|napas|istirahat|pantas|peluk|marah|skincare|recharge|rest)\b/i, icons: ['clock', 'bed', 'bell-off', 'book', 'bed', 'heart'] },
+          { re: /\b(tips|sopan|balas pesan|format singkat|pesan guru|liburan|bawaan|foto kenangan|stok bahan|anti bocor)\b/i, icons: ['message', 'check-circle', 'clipboard', 'book', 'bookmark', 'leaf'] },
           { re: /\b(bekal|lunchbox|lunch\s+box|school\s+lunch)\b/i, icons: ['lunchbox', 'apple', 'utensils', 'bottle', 'backpack', 'bookmark'] },
           { re: /\b(cuci|cucian|setrika|laundry|ironing|folding)\b/i, icons: ['hanger', 'basket', 'calendar', 'sparkles', 'box', 'check-circle'] },
           { re: /\b(tidur|dongeng|bedtime|sleep)\b/i, icons: ['moon-star', 'book', 'sparkles', 'clock', 'cup', 'bookmark'] },
@@ -1017,7 +1023,7 @@ import './styles.css';
 
         function detectThemeCategory(combinedText) {
           var txt = String(combinedText || '').toLowerCase();
-          var scores = { kitchen: 0, home: 0, kids: 0, time: 0, finance: 0 };
+          var scores = { kitchen: 0, home: 0, kids: 0, time: 0, finance: 0, selfcare: 0, tips: 0 };
           for (var i = 0; i < ICON_LIBRARY.length; i++) {
             var def = ICON_LIBRARY[i];
             var kws = def.keywords || [];
@@ -1033,10 +1039,12 @@ import './styles.css';
           if (/(kid|kids|child|toddler|bedtime|homework|school|toy|screen-free|teacher|parent)/.test(txt)) scores.kids += 3;
           if (/(home|house|tidy|clean|laundry|iron|guest|room|chore|chores|declutter|sink|corner)/.test(txt)) scores.home += 3;
           if (/(time|morning|minute|schedule|priority|priorities|reset|pause|breathe|evening|calm|routine|checklist|photo)/.test(txt)) scores.time += 2;
+          if (/(selfcare|self-care|self care|me-time|me time|rest|tired|lelah|jeda|napas|breathe|calm|tenang|skincare|sleep|evening|night|mom|mama|ibu)/.test(txt)) scores.selfcare += 3;
+          if (/(tip|tips|sopan|balas|format|template|cara|langkah|trik|hack|guide|kirim)/.test(txt)) scores.tips += 2;
 
           var bestCat = 'home';
           var bestScore = -1;
-          var cats = ['kitchen', 'finance', 'kids', 'home', 'time'];
+          var cats = ['kitchen', 'finance', 'kids', 'home', 'time', 'selfcare', 'tips'];
           for (var c = 0; c < cats.length; c++) {
             if (scores[cats[c]] > bestScore) {
               bestScore = scores[cats[c]];

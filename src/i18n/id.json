@@ -511,7 +511,9 @@
       "home": "Rumah & Beres-beres",
       "kids": "Anak & Rutinitas",
       "time": "Manajemen & Waktu",
-      "finance": "Keuangan & Belanja"
+      "finance": "Keuangan & Belanja",
+      "selfcare": "Perawatan Diri",
+      "tips": "Tips & Panduan"
     },
     "items": {
       "utensils": "Sendok & Garpu",

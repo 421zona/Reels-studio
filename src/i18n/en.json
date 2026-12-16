@@ -511,7 +511,9 @@
       "home": "Home & Tidying",
       "kids": "Kids & Routines",
       "time": "Time & Planning",
-      "finance": "Budget & Shopping"
+      "finance": "Budget & Shopping",
+      "selfcare": "Self-care",
+      "tips": "Tips & Guides"
     },
     "items": {
       "utensils": "Fork & Spoon",
