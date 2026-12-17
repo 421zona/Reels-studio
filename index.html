@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://gc.zgo.at 'sha256-dl7HMAkvPI01q/Uw7eM2RcO0RVIeaKYTPG8SA4hK9Jo='; connect-src 'self' https://gc.zgo.at https://reelstudio.goatcounter.com; worker-src 'self' blob:; child-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://gc.zgo.at https://reelstudio.goatcounter.com; media-src 'self' data: blob:; font-src 'self' data:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://gc.zgo.at 'sha256-dl7HMAkvPI01q/Uw7eM2RcO0RVIeaKYTPG8SA4hK9Jo='; connect-src 'self' https://gc.zgo.at https://reelstudio.goatcounter.com; worker-src 'self' blob:; child-src 'self' blob:; style-src 'self'; img-src 'self' data: blob: https://gc.zgo.at https://reelstudio.goatcounter.com; media-src 'self' data: blob:; font-src 'self' data:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests" />
     <title>Reel Studio — Reels Faceless Tanpa Musik (9:16)</title>
     <meta
       name="description"
@@ -84,11 +84,11 @@
               <div class="stage-progress-track" aria-hidden="true">
                 <div class="stage-progress-fill" id="stageProgressFill"></div>
                 <div class="stage-progress-ticks">
-                  <span class="stage-progress-tick" style="left: 15%"></span>
-                  <span class="stage-progress-tick" style="left: 35%"></span>
-                  <span class="stage-progress-tick" style="left: 51.5%"></span>
-                  <span class="stage-progress-tick" style="left: 68.5%"></span>
-                  <span class="stage-progress-tick" style="left: 85%"></span>
+                  <span class="stage-progress-tick tick-15"></span>
+                  <span class="stage-progress-tick tick-35"></span>
+                  <span class="stage-progress-tick tick-515"></span>
+                  <span class="stage-progress-tick tick-685"></span>
+                  <span class="stage-progress-tick tick-85"></span>
                 </div>
               </div>
 
@@ -263,10 +263,10 @@
                 <div class="scene-data-widget" aria-hidden="true">
                   <div class="barchart-card">
                     <div class="barchart-bars" id="scene4BarChart">
-                      <span class="barchart-bar" data-stepbar="0" style="height: 28px"></span>
-                      <span class="barchart-bar" data-stepbar="1" style="height: 48px"></span>
-                      <span class="barchart-bar is-warm" data-stepbar="2" style="height: 68px"></span>
-                      <span class="barchart-bar is-highlight" data-stepbar="3" style="height: 88px"></span>
+                      <span class="barchart-bar h-28" data-stepbar="0"></span>
+                      <span class="barchart-bar h-48" data-stepbar="1"></span>
+                      <span class="barchart-bar is-warm h-68" data-stepbar="2"></span>
+                      <span class="barchart-bar is-highlight h-88" data-stepbar="3"></span>
                     </div>
                     <span class="barchart-caption" id="scene4BarCaption">Progres bertahap</span>
                   </div>
@@ -359,7 +359,7 @@
                 <svg class="btn-icon" id="stageIconPlay" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true">
                   <polygon points="7,5 19,12 7,19" />
                 </svg>
-                <svg class="btn-icon" id="stageIconPause" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true" style="display: none">
+                <svg class="btn-icon is-hidden" id="stageIconPause" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true">
                   <rect x="6" y="5" width="4" height="14" rx="1" />
                   <rect x="14" y="5" width="4" height="14" rx="1" />
                 </svg>
@@ -974,11 +974,11 @@
                       <div class="scrubber-rail">
                         <div class="scrubber-fill" id="scrubberFill"></div>
                         <div class="scrubber-ticks" aria-hidden="true">
-                          <span class="scrubber-tick" style="left: 15%"></span>
-                          <span class="scrubber-tick" style="left: 35%"></span>
-                          <span class="scrubber-tick" style="left: 51.65%"></span>
-                          <span class="scrubber-tick" style="left: 68.35%"></span>
-                          <span class="scrubber-tick" style="left: 85%"></span>
+                          <span class="scrubber-tick tick-15"></span>
+                          <span class="scrubber-tick tick-35"></span>
+                          <span class="scrubber-tick tick-5165"></span>
+                          <span class="scrubber-tick tick-6835"></span>
+                          <span class="scrubber-tick tick-85"></span>
                         </div>
                       </div>
                     </div>
@@ -991,7 +991,7 @@
                           <rect x="6" y="4" width="4" height="16" rx="1" />
                           <rect x="14" y="4" width="4" height="16" rx="1" />
                         </g>
-                        <g id="iconPlay" style="display: none">
+                        <g id="iconPlay" class="is-hidden">
                           <polygon points="6,4 20,12 6,20" />
                         </g>
                       </svg>
@@ -1002,7 +1002,7 @@
                       <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                         <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
                         <path id="soundWavePath" d="M15.5 8.5a5 5 0 0 1 0 7M19 5a9.5 9.5 0 0 1 0 14" />
-                        <path id="soundMutePath" d="M16 9l6 6M22 9l-6 6" style="display: none" />
+                        <path id="soundMutePath" class="is-hidden" d="M16 9l6 6M22 9l-6 6" />
                       </svg>
                       <span id="toggleSoundLabel" data-i18n="studio.soundOn">Suara Aktif</span>
                     </button>

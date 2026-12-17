@@ -131,9 +131,27 @@ async function main() {
   });
 
   // Cegah panggilan jaringan eksternal (analytics) mengotori console WebKit.
+  const baseHttps = `https://127.0.0.1:${port}/`;
   await context.route('**/*', route => {
     const url = route.request().url();
     if (url.startsWith(baseUrl) || url.startsWith('http://127.0.0.1:')) return route.continue();
+    // CSP upgrade-insecure-requests membuat WebKit menaikkan aset loopback ke https.
+    // Layani dari dist/ dengan MIME yang benar agar tes tetap menguji build lokal.
+    if (url.startsWith(baseHttps)) {
+      try {
+        const pathname = decodeURIComponent(new URL(url).pathname);
+        const rel = pathname === '/' ? '/index.html' : pathname;
+        const file = path.resolve(dist, '.' + rel);
+        if (file.startsWith(dist) && fs.existsSync(file) && fs.statSync(file).isFile()) {
+          return route.fulfill({
+            status: 200,
+            contentType: MIME[path.extname(file).toLowerCase()] || 'application/octet-stream',
+            body: fs.readFileSync(file)
+          });
+        }
+      } catch (_) {}
+      return route.fulfill({ status: 404, contentType: 'text/plain', body: 'not found' });
+    }
     return route.fulfill({ status: 200, contentType: 'application/javascript', body: '/* blocked in test */' });
   });
 

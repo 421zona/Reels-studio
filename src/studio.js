@@ -3159,7 +3159,7 @@ import {resolveIconDef, detectThemeCategory, keywordContextAllowed, keywordMatch
               : (t('studio.soundOff') || 'Suara Mati');
           }
           if (soundWavePath) soundWavePath.style.display = soundEnabled ? '' : 'none';
-          if (soundMutePath) soundMutePath.style.display = soundEnabled ? 'none' : '';
+          if (soundMutePath) soundMutePath.classList.toggle('is-hidden', !!soundEnabled);
         }
 
         function clearAllHeadlineHighlights() {
@@ -5729,7 +5729,7 @@ import {resolveIconDef, detectThemeCategory, keywordContextAllowed, keywordMatch
             stagePlayLabel.textContent = isPlaying ? pauseTxt : playTxt;
           }
           if (stageIconPause) {
-            stageIconPause.style.display = isPlaying ? '' : 'none';
+            stageIconPause.classList.toggle('is-hidden', !isPlaying);
           }
           if (stageIconPlay) {
             stageIconPlay.style.display = isPlaying ? 'none' : '';
@@ -5747,7 +5747,7 @@ import {resolveIconDef, detectThemeCategory, keywordContextAllowed, keywordMatch
             iconPause.style.display = isPlaying ? '' : 'none';
           }
           if (iconPlay) {
-            iconPlay.style.display = isPlaying ? 'none' : '';
+            iconPlay.classList.toggle('is-hidden', !!isPlaying);
           }
         }
 
@@ -10602,7 +10602,7 @@ import {resolveIconDef, detectThemeCategory, keywordContextAllowed, keywordMatch
           if (!box) {
             box = document.createElement('div');
             box.id = 'audioDebugBox';
-            box.style.cssText = 'position:fixed;left:8px;bottom:8px;z-index:2147483000;padding:6px 8px;border-radius:8px;background:rgba(0,0,0,0.74);color:#fff;font:11px/1.35 ui-monospace,SFMono-Regular,Menlo,monospace;pointer-events:none;white-space:pre-wrap;max-width:calc(100vw - 24px);';
+            box.className = 'audio-debug-box';
             document.body.appendChild(box);
           }
           var update = function () {

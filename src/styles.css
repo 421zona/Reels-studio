@@ -1697,6 +1697,12 @@ body.is-record-mode .stage-placeholder {
   opacity: 0.72;
 }
 
+.stage-progress-tick.tick-15 { left: 15%; }
+.stage-progress-tick.tick-35 { left: 35%; }
+.stage-progress-tick.tick-515 { left: 51.5%; }
+.stage-progress-tick.tick-685 { left: 68.5%; }
+.stage-progress-tick.tick-85 { left: 85%; }
+
 /* Persistent 3-Step Indicator Bar: [1] [2] [3] — Appears Before Second 3 */
 .stage-step-bar-persistent {
   position: absolute;
@@ -2648,6 +2654,11 @@ body.is-record-mode .stage-placeholder {
   opacity: 0.3;
   transition: transform 380ms var(--spring-ease), opacity 220ms ease, background-color 240ms ease;
 }
+
+.barchart-bar.h-28 { height: 28px; }
+.barchart-bar.h-48 { height: 48px; }
+.barchart-bar.h-68 { height: 68px; }
+.barchart-bar.h-88 { height: 88px; }
 
 .barchart-bar.is-risen {
   transform: scaleY(1);
@@ -5683,6 +5694,12 @@ body.is-record-mode .stage-placeholder {
   background-color: var(--panel-bg);
 }
 
+.scrubber-tick.tick-15 { left: 15%; }
+.scrubber-tick.tick-35 { left: 35%; }
+.scrubber-tick.tick-5165 { left: 51.65%; }
+.scrubber-tick.tick-6835 { left: 68.35%; }
+.scrubber-tick.tick-85 { left: 85%; }
+
 /* Divider */
 .panel-divider {
   height: 1px;
@@ -7039,4 +7056,23 @@ body.is-record-mode.record-playing .record-overlay {
 }
 .vo-scene-btn.is-nudge {
   font-variant-numeric: tabular-nums;
+}
+
+
+/* Utilitas tampilan & kotak diagnosa audio (?audiodebug=1). */
+.is-hidden { display: none; }
+
+.audio-debug-box {
+  position: fixed;
+  left: 8px;
+  bottom: 8px;
+  z-index: 2147483000;
+  padding: 6px 8px;
+  border-radius: 8px;
+  background: rgba(0, 0, 0, 0.74);
+  color: #fff;
+  font: 11px/1.35 ui-monospace, SFMono-Regular, Menlo, monospace;
+  pointer-events: none;
+  white-space: pre-wrap;
+  max-width: calc(100vw - 24px);
 }
