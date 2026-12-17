@@ -2248,6 +2248,20 @@ import {resolveIconDef, detectThemeCategory, keywordContextAllowed, keywordMatch
             return streamDest;
           }
 
+          function ensurePlaybackAudioSession() {
+            // iOS: tanpa tipe "playback", Web Audio dibisukan oleh mode senyap.
+            // Dipanggil di gesture pengguna sebelum AudioContext.resume().
+            try {
+              if (typeof navigator !== 'undefined' && navigator.audioSession) {
+                navigator.audioSession.type = 'playback';
+              }
+            } catch (_) {}
+          }
+
+          function needsAudioResume(c) {
+            return !!c && (c.state === 'suspended' || c.state === 'interrupted');
+          }
+
           function ensureContext() {
             if (ctx) {
               ensureAudioDest();
@@ -2425,6 +2439,7 @@ import {resolveIconDef, detectThemeCategory, keywordContextAllowed, keywordMatch
           }
 
           function resumeAsync(reasonLabel) {
+            ensurePlaybackAudioSession();
             var c = ensureContext();
             if (!c) return Promise.resolve(null);
             var tag = reasonLabel || 'user-gesture';
@@ -2440,7 +2455,7 @@ import {resolveIconDef, detectThemeCategory, keywordContextAllowed, keywordMatch
               }
             }
             try {
-              if (c.state === 'suspended' && typeof c.resume === 'function') {
+              if (needsAudioResume(c) && typeof c.resume === 'function') {
                 var p = c.resume();
                 if (p && typeof p.then === 'function') {
                   lastResumePromise = p.then(function () {
@@ -2465,9 +2480,10 @@ import {resolveIconDef, detectThemeCategory, keywordContextAllowed, keywordMatch
           }
 
           function unlock(reasonLabel) {
+            ensurePlaybackAudioSession();
             var c = ensureContext();
             if (!c) return null;
-            if (c.state === 'suspended') {
+            if (needsAudioResume(c)) {
               resumeAsync(reasonLabel || 'unlock');
             }
             return c;
@@ -2564,7 +2580,7 @@ import {resolveIconDef, detectThemeCategory, keywordContextAllowed, keywordMatch
             if (!soundEnabled) return;
             var c = ensureContext();
             if (!c || !pinkBuf || !masterBus) return;
-            if (c.state === 'suspended') {
+            if (needsAudioResume(c)) {
               resumeAsync('startAmbience').then(function (resumedCtx) {
                 if (resumedCtx && resumedCtx.state === 'running' && isPlaying && soundEnabled) {
                   startAmbienceNow(resumedCtx);
@@ -2895,7 +2911,7 @@ import {resolveIconDef, detectThemeCategory, keywordContextAllowed, keywordMatch
               } catch (_) {}
             };
 
-            if (c.state === 'suspended') {
+            if (needsAudioResume(c)) {
               resumeAsync('play:' + type).then(fireNow);
               return;
             }
@@ -2939,7 +2955,8 @@ import {resolveIconDef, detectThemeCategory, keywordContextAllowed, keywordMatch
             var c = ensureContext();
             if (!c || !masterBus) return false;
             stopPreviewVo();
-            if (c.state === 'suspended') {
+            if (needsAudioResume(c)) {
+              ensurePlaybackAudioSession();
               try { c.resume(); } catch (_) {}
             }
             var token = previewVoToken;
@@ -10611,7 +10628,7 @@ import {resolveIconDef, detectThemeCategory, keywordContextAllowed, keywordMatch
           };
 
           window.__debugAudioState = function () {
-            return {state: SoundEngine.getState(), duck: SoundEngine.getDuckGainValue ? SoundEngine.getDuckGainValue() : null};
+            return {state: SoundEngine.getState(), duck: SoundEngine.getDuckGainValue ? SoundEngine.getDuckGainValue() : null, hasAudioSession: !!(typeof navigator !== 'undefined' && navigator.audioSession), audioSession: (typeof navigator !== 'undefined' && navigator.audioSession) ? navigator.audioSession.type : null};
           };
 
           window.__debugTimeline = function () {

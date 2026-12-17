@@ -103,6 +103,7 @@ async function main() {
       class TrackedAC extends OrigAC {
         constructor(...args) {
           super(...args);
+          window.__lastAudioCtx = this;
           window.__audioCtxCreated += 1;
         }
       }
@@ -215,14 +216,31 @@ async function main() {
     errors.push(`OfflineAudioContext dibuat ${afterClicks.offlineAudioCtxCreated} kali`);
   }
 
-  // Putar pratinjau 3 detik. Setelah Surprise, pratinjau biasanya sudah
-  // berjalan; kalau sedang berhenti, tekan tombol Putar dulu.
+  // Putar pratinjau 3 detik. Pastikan selalu diawali klik "Putar" (bila
+  // pratinjau sedang berjalan, jeda dulu baru putar lagi) supaya cek
+  // AudioContext.state dan audioSession.type diuji pada gesture nyata.
   try {
     const label = await page.evaluate(() => (document.getElementById('stagePlayLabel') || {}).textContent || '');
-    if (/^(Putar|Play)$/i.test(label.trim())) {
+    if (!/^(Putar|Play)$/i.test(label.trim())) {
       await page.evaluate(() => document.getElementById('replayBtn').click());
+      await page.waitForTimeout(250);
     }
-  } catch (_) {}
+    await page.evaluate(() => document.getElementById('replayBtn').click());
+    await page.waitForTimeout(450);
+  } catch (e) {
+    errors.push('klik Putar gagal: ' + String(e && e.message ? e.message : e).slice(0, 200));
+  }
+  const audioState = await page.evaluate(() => {
+    const ctx = window.__lastAudioCtx || null;
+    const ses = (typeof navigator !== 'undefined' && navigator.audioSession) ? navigator.audioSession : null;
+    return { state: ctx ? ctx.state : 'none', hasAudioSession: !!ses, audioSession: ses ? ses.type : null };
+  });
+  if (audioState.state !== 'running') {
+    errors.push(`AudioContext.state setelah Putar: ${audioState.state} (harus running)`);
+  }
+  if (audioState.hasAudioSession && audioState.audioSession !== 'playback') {
+    errors.push(`audioSession.type setelah Putar: ${audioState.audioSession} (harus playback)`);
+  }
   const clockBefore = await page.evaluate(() => (document.getElementById('clockDisplay') || {}).textContent || '');
   await page.waitForTimeout(3200);
   const clockAfter = await page.evaluate(() => (document.getElementById('clockDisplay') || {}).textContent || '');
@@ -253,10 +271,11 @@ async function main() {
     offlineAudioCtxCreated: finalMetrics.offlineAudioCtxCreated,
     clockBefore,
     clockAfter,
+    audioState,
     perClick
   };
   if (jsonOut) fs.writeFileSync(jsonOut, JSON.stringify(result, null, 2));
-  console.log(`webkit-smoke: OK (iPhone 390x844 DPR3, ${clickMs.length}x Surprise, maks ${result.maxClickMs} ms, kanvas ${baselinePx} -> ${finalMetrics.activeCanvasPx} px, AudioContext ${finalMetrics.audioCtxCreated}, pratinjau ${clockBefore || '?'} -> ${clockAfter || '?'})`);
+  console.log(`webkit-smoke: OK (iPhone 390x844 DPR3, ${clickMs.length}x Surprise, maks ${result.maxClickMs} ms, kanvas ${baselinePx} -> ${finalMetrics.activeCanvasPx} px, AudioContext ${finalMetrics.audioCtxCreated} (state ${audioState.state}${audioState.hasAudioSession ? ', audioSession ' + audioState.audioSession : ', audioSession n/a'}), pratinjau ${clockBefore || '?'} -> ${clockAfter || '?'})`);
 }
 
 try {
