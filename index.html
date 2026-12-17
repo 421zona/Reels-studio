@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://gc.zgo.at 'sha256-dl7HMAkvPI01q/Uw7eM2RcO0RVIeaKYTPG8SA4hK9Jo='; connect-src 'self' https://gc.zgo.at https://reelstudio.goatcounter.com; worker-src 'self' blob:; child-src 'self' blob:; style-src 'self'; img-src 'self' data: blob: https://gc.zgo.at https://reelstudio.goatcounter.com; media-src 'self' data: blob:; font-src 'self' data:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://gc.zgo.at 'sha256-ZYb110IbndBW0moS9dAb/5QxoDlM3oQ/cgqwF1tcw68='; connect-src 'self' https://gc.zgo.at https://reelstudio.goatcounter.com; worker-src 'self' blob:; child-src 'self' blob:; style-src 'self'; img-src 'self' data: blob: https://gc.zgo.at https://reelstudio.goatcounter.com; media-src 'self' data: blob:; font-src 'self' data:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests" />
     <title>Reel Studio — Reels Faceless Tanpa Musik (9:16)</title>
     <meta
       name="description"
@@ -46,6 +46,17 @@
           },
           true
         );
+        try {
+          if (navigator.doNotTrack !== '1' && navigator.globalPrivacyControl !== true) {
+            var gc = document.createElement('script');
+            gc.async = true;
+            gc.src = 'https://gc.zgo.at/count.v5.js';
+            gc.setAttribute('data-goatcounter', 'https://reelstudio.goatcounter.com/count');
+            gc.crossOrigin = 'anonymous';
+            gc.integrity = 'sha384-atnOLvQb9t+jTSipvd75X2yginT4PjVbqDdlJAmxMm+wYElFmeR6EmLP5bYeoRVQ';
+            document.head.appendChild(gc);
+          }
+        } catch (_) {}
       })();
     </script>
   </head>
@@ -814,8 +825,8 @@
                 <span data-i18n="buttons.advancedSettings">Atur Lanjutan</span>
               </button>
             </div>
-            <p class="app-privacy-footer" id="dailyPrivacyFooter" data-i18n="footer.privacyNote">
-              Kami hanya menghitung jumlah kunjungan, tanpa cookie dan tanpa data pribadi.
+            <p class="app-privacy-footer" id="dailyPrivacyFooter" data-i18n="footer.analyticsNote">
+              Statistik kunjungan anonim (GoatCounter, tanpa cookie). Video &amp; suara tidak pernah diunggah.
             </p>
           </div>
 
@@ -1436,9 +1447,5 @@
     <script type="module" src="./src/studio.js"></script>
     <script type="module" src="./src/i18n-bridge.ts"></script>
     <script type="module" src="./src/video-muxer-bridge.ts"></script>
-    <script data-goatcounter="https://reelstudio.goatcounter.com/count"
-            async src="https://gc.zgo.at/count.v5.js"
-            crossorigin="anonymous"
-            integrity="sha384-atnOLvQb9t+jTSipvd75X2yginT4PjVbqDdlJAmxMm+wYElFmeR6EmLP5bYeoRVQ"></script>
   </body>
 </html>

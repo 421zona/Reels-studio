@@ -33,12 +33,12 @@ if (bootstrap) {
 
 // 2. SRI GoatCounter: hash resmi versi terpin, sama di sumber dan artefak.
 const SRI = 'sha384-atnOLvQb9t+jTSipvd75X2yginT4PjVbqDdlJAmxMm+wYElFmeR6EmLP5bYeoRVQ';
-check(sourceHtml.includes(`integrity="${SRI}"`), 'SRI GoatCounter tidak ada di index.html');
-check(distHtml.includes(`integrity="${SRI}"`), 'SRI GoatCounter tidak ada di dist/index.html');
+check(sourceHtml.includes(SRI), 'SRI GoatCounter tidak ada di index.html');
+check(distHtml.includes(SRI), 'SRI GoatCounter tidak ada di dist/index.html');
 
 // 3. Analitik harus https eksplisit, bukan URL protocol-relative.
-check(!sourceHtml.includes('src="//gc.zgo.at/'), 'URL GoatCounter masih protocol-relative');
-check(sourceHtml.includes('src="https://gc.zgo.at/count.v5.js"'), 'URL GoatCounter https tidak ditemukan');
+check(!/(?:^|["'(])\/\/gc\.zgo\.at\//.test(sourceHtml), 'URL GoatCounter masih protocol-relative');
+check(sourceHtml.includes('https://gc.zgo.at/count.v5.js'), 'URL GoatCounter https tidak ditemukan');
 
 // 4. Tidak boleh ada kredensial atau variabel lingkungan bocor ke artefak publik.
 check(!/GEMINI_API_KEY|MY_APP_URL|MY_GEMINI_API_KEY/.test(distHtml), 'placeholder kredensial bocor ke dist');

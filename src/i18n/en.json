@@ -795,6 +795,7 @@
   "footer": {
     "aboutTitle": "About & Privacy",
     "privacyNote": "We only count page visits, with no cookies and no personal data.",
+    "analyticsNote": "Anonymous visit statistics (GoatCounter, no cookies). Video & audio are never uploaded.",
     "copyright": "Copyright © 2026 421zona."
   },
   "voiceOver": {

@@ -796,6 +796,7 @@
   "footer": {
     "aboutTitle": "Tentang & Privasi",
     "privacyNote": "Kami hanya menghitung jumlah kunjungan, tanpa cookie dan tanpa data pribadi.",
+    "analyticsNote": "Statistik kunjungan anonim (GoatCounter, tanpa cookie). Video & suara tidak pernah diunggah.",
     "copyright": "Hak cipta © 2026 421zona."
   },
   "voiceOver": {
