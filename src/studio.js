@@ -9740,6 +9740,33 @@ import {resolveIconDef, detectThemeCategory, keywordContextAllowed, keywordMatch
           return parts.join('\n\n');
         }
 
+        function copyVoScriptToClipboard() {
+          var text = buildVoScriptText();
+          var doneMsg = t('voiceOver.copyDone') || 'Naskah disalin. Buat suaranya (rekam/TTS), lalu unggah di sini.';
+          var fallback = function () {
+            if (voScriptFallback) {
+              voScriptFallback.hidden = false;
+              voScriptFallback.value = text;
+              try {
+                voScriptFallback.focus();
+                voScriptFallback.select();
+              } catch (_) {}
+            }
+            setVoRecordStatus('notice', t('voiceOver.copyFallback') || 'Clipboard tidak tersedia. Teks sudah dipilih — salin manual.');
+          };
+          SoundEngine.unlock();
+          SoundEngine.play('click', false);
+          if (typeof navigator !== 'undefined' && navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+            try {
+              navigator.clipboard.writeText(text).then(function () {
+                setVoRecordStatus('notice', doneMsg);
+              }, fallback);
+              return;
+            } catch (_) {}
+          }
+          fallback();
+        }
+
         // Hapus sumber VO yang sedang aktif (unggahan atau rekaman).
         function clearActiveVoiceOver() {
           clearUploadedNarrationState();
@@ -9749,6 +9776,7 @@ import {resolveIconDef, detectThemeCategory, keywordContextAllowed, keywordMatch
         }
 
         function bindVoiceOverControls() {
+          safeOn(voCopyScriptBtn, 'click', copyVoScriptToClipboard);
 
           safeOn(voRecordBtn, 'click', function () {
             SoundEngine.unlock();

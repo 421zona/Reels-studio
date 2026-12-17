@@ -858,7 +858,9 @@
     "listenSceneAria": "Play the voice for scene {scene}",
     "recordedName": "Microphone recording",
     "startAt": "Starts ",
-    "durationLocked": "Duration follows the narration. Remove the VO to use the theme duration."
+    "durationLocked": "Duration follows the narration. Remove the VO to use the theme duration.",
+    "copyDone": "Script copied. Generate the voice (record/TTS), then upload it here.",
+    "copyFallback": "Clipboard unavailable. The text is selected — copy it manually and paste into your TTS app."
   },
   "defaultHookPresets": [
     {

@@ -859,7 +859,9 @@
     "listenSceneAria": "Dengar suara adegan {scene}",
     "recordedName": "Rekaman mikrofon",
     "startAt": "Mulai ",
-    "durationLocked": "Durasi mengikuti suara narasi. Hapus VO untuk memakai durasi tema."
+    "durationLocked": "Durasi mengikuti suara narasi. Hapus VO untuk memakai durasi tema.",
+    "copyDone": "Naskah disalin. Buat suaranya (rekam/TTS), lalu unggah di sini.",
+    "copyFallback": "Clipboard tidak tersedia. Teks sudah dipilih — salin manual lalu tempel di aplikasi TTS."
   },
   "defaultHookPresets": [
     {
