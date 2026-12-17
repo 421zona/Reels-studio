@@ -2,6 +2,7 @@
 // AudioContext/OfflineAudioContext yang diberikan. Dipakai ekspor & SoundEngine.
 import {isWhooshSfx} from './cue-rules.js';
 import {scheduleExtraFoley} from './extra-foley.js';
+import {getIconProfile} from './icon-profiles.js';
 
 export function scheduleFoleyOnContext(targetCtx, destNode, whiteNoiseBuf, pinkNoiseBuf, type, startTime, trackList, opts) {
   if (!targetCtx || !destNode || !whiteNoiseBuf) return;

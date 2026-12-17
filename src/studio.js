@@ -10,6 +10,7 @@ import {drawStyleBackdropFx, drawStyleIconDecor, drawStyleWordText} from './moti
 import {SOUND_KIT_EXTRA_ORDER} from './audio/kits.js';
 import {scheduleExtraFoley} from './audio/extra-foley.js';
 import {audioBufferToWavBase64} from './audio/wav.js';
+import {detectSceneBreaks, proportionalStarts, buildVoBoundaries} from './audio/vo-sync.js';
 import {getIconProfile, ICON_MAX_BY_DENSITY, ICON_SCENE_PRIORITY} from './audio/icon-profiles.js';
 import {SOUND_DENSITY_ORDER, SOUND_DENSITIES, DEFAULT_SOUND_DENSITY, DENSITY_KEEP_IDS, WHOOSH_ALLOWED_IDS, pickCueVoice, isWhooshSfx} from './audio/cue-rules.js';
 import './styles.css';
@@ -374,6 +375,45 @@ import {resolveIconDef, detectThemeCategory, keywordContextAllowed, keywordMatch
           return total;
         }
 
+        // Versi applyTimeline yang memakai batas adegan eksplisit (ms[]).
+        // Dipakai saat durasi mengikuti VO: elemen terakhir = total durasi.
+        // applyTimeline lama tetap utuh untuk jalur tema biasa.
+        function applyTimelineFromBoundaries(boundariesMs) {
+          var list = boundariesMs || [];
+          var total = Math.round(Number(list[list.length - 1]) || BASE_DURATION_MS);
+          if (total < 8000) total = 8000;
+          if (total > 120000) total = 120000;
+          TOTAL_DURATION_MS = total;
+          for (var i = 0; i < SCENES.length; i++) {
+            var rawStart = Number(list[i]);
+            var rawEnd = i + 1 < SCENES.length ? Number(list[i + 1]) : total;
+            var startMs = Math.round(isFinite(rawStart) ? rawStart : 0);
+            var endMs = Math.round(isFinite(rawEnd) ? rawEnd : total);
+            if (startMs < 0) startMs = 0;
+            if (startMs > total) startMs = total;
+            if (endMs > total) endMs = total;
+            if (endMs < startMs) endMs = startMs;
+            SCENES[i].startMs = startMs;
+            SCENES[i].endMs = endMs;
+            SCENES[i].timeRange = formatSecondsLabel(startMs) + '\u2013' + formatSecondsLabel(endMs) + ' dtk';
+          }
+          var beat = Math.max(1, Math.min(1.5, total / BASE_DURATION_MS));
+          if (typeof document !== 'undefined' && document.documentElement && document.documentElement.style) {
+            document.documentElement.style.setProperty('--beat-scale', beat.toFixed(3));
+          }
+          syncDurationHint(total);
+          syncDurationLabels(total);
+          return total;
+        }
+
+        // Pilih jalur timeline yang benar: VO aktif memegang batas adegan.
+        function applyTimelineKeepingVo(fallbackMs) {
+          if (voTimelineActive && voBoundariesMs && voBoundariesMs.length) {
+            return applyTimelineFromBoundaries(voBoundariesMs);
+          }
+          return applyTimeline(fallbackMs);
+        }
+
         function beatScale() {
           return Math.max(1, Math.min(1.5, TOTAL_DURATION_MS / BASE_DURATION_MS));
         }
@@ -393,6 +433,10 @@ import {resolveIconDef, detectThemeCategory, keywordContextAllowed, keywordMatch
           if (!durationHintEl) return;
           var total = totalMs || TOTAL_DURATION_MS;
           var themeName = (VISUAL_STYLES[currentVisualStyle] || {}).name || '';
+          if (voTimelineActive) {
+            durationHintEl.textContent = (currentLang === 'en' ? 'Follows narration ' : 'Ikut narasi ') + formatSecondsLabel(total) + ' dtk';
+            return;
+          }
           durationHintEl.textContent = durationOverrideMs > 0
             ? 'Manual ' + formatSecondsLabel(total) + ' dtk'
             : 'Ikut tema' + (themeName ? ' (' + formatSecondsLabel(themeDurationMs(currentVisualStyle, BASE_DURATION_MS)) + ' dtk)' : '');
@@ -412,6 +456,12 @@ import {resolveIconDef, detectThemeCategory, keywordContextAllowed, keywordMatch
             durationSelectEl.value = durationOverrideMs > 0 ? String(durationOverrideMs) : 'auto';
             safeOn(durationSelectEl, 'change', function () {
               var raw = durationSelectEl.value;
+              if (voTimelineActive) {
+                // Durasi sedang mengikuti VO; kembalikan pilihan ke nilai lama.
+                durationSelectEl.value = durationOverrideMs > 0 ? String(durationOverrideMs) : 'auto';
+                showThemeFeedback(t('voiceOver.durationLocked') || 'Durasi mengikuti suara narasi. Hapus VO untuk memakai durasi tema.', false, 2800);
+                return;
+              }
               durationOverrideMs = raw === 'auto' ? 0 : (parseInt(raw, 10) || 0);
               try {
                 if (window.localStorage) window.localStorage.setItem(DURATION_OVERRIDE_KEY, raw);
@@ -748,25 +798,18 @@ import {resolveIconDef, detectThemeCategory, keywordContextAllowed, keywordMatch
         var narrationStatus = null;
         var narrationStatusName = null;
         var narrationClearBtn = null;
-        var voToggleBtn = null;
-        var voToggleLabel = null;
         var voBody = null;
-        var voModeRecordBtn = null;
-        var voModeTtsBtn = null;
-        var voPanelRecord = null;
-        var voPanelTts = null;
         var voRecordBtn = null;
         var voRecordBtnLabel = null;
         var voStopBtn = null;
         var voReplayBtn = null;
         var voReplayBtnLabel = null;
-        var voDeleteBtn = null;
         var voRecordStatus = null;
-        var voTtsTextarea = null;
-        var voTtsFillBtn = null;
-        var voTtsPlayBtn = null;
-        var voTtsStopBtn = null;
-        var voTtsStatus = null;
+        var voCopyScriptBtn = null;
+        var voScriptFallback = null;
+        var voSyncNote = null;
+        var voSceneListEl = null;
+        var voStateBadge = null;
         var voVolumeSlider = null;
         var voVolumeVal = null;
         var voSoundKitVolumeSlider = null;
@@ -1108,25 +1151,18 @@ import {resolveIconDef, detectThemeCategory, keywordContextAllowed, keywordMatch
           narrationStatus = document.getElementById('narrationStatus');
           narrationStatusName = document.getElementById('narrationStatusName');
           narrationClearBtn = document.getElementById('narrationClearBtn');
-          voToggleBtn = document.getElementById('voToggleBtn');
-          voToggleLabel = document.getElementById('voToggleLabel');
           voBody = document.getElementById('voBody');
-          voModeRecordBtn = document.getElementById('voModeRecordBtn');
-          voModeTtsBtn = document.getElementById('voModeTtsBtn');
-          voPanelRecord = document.getElementById('voPanelRecord');
-          voPanelTts = document.getElementById('voPanelTts');
           voRecordBtn = document.getElementById('voRecordBtn');
           voRecordBtnLabel = document.getElementById('voRecordBtnLabel');
           voStopBtn = document.getElementById('voStopBtn');
           voReplayBtn = document.getElementById('voReplayBtn');
           voReplayBtnLabel = document.getElementById('voReplayBtnLabel');
-          voDeleteBtn = document.getElementById('voDeleteBtn');
           voRecordStatus = document.getElementById('voRecordStatus');
-          voTtsTextarea = document.getElementById('voTtsTextarea');
-          voTtsFillBtn = document.getElementById('voTtsFillBtn');
-          voTtsPlayBtn = document.getElementById('voTtsPlayBtn');
-          voTtsStopBtn = document.getElementById('voTtsStopBtn');
-          voTtsStatus = document.getElementById('voTtsStatus');
+          voCopyScriptBtn = document.getElementById('voCopyScriptBtn');
+          voScriptFallback = document.getElementById('voScriptFallback');
+          voSyncNote = document.getElementById('voSyncNote');
+          voSceneListEl = document.getElementById('voSceneList');
+          voStateBadge = document.getElementById('voStateBadge');
           voVolumeSlider = document.getElementById('voVolumeSlider');
           voVolumeVal = document.getElementById('voVolumeVal');
           voSoundKitVolumeSlider = document.getElementById('voSoundKitVolumeSlider');
@@ -1217,6 +1253,15 @@ import {resolveIconDef, detectThemeCategory, keywordContextAllowed, keywordMatch
         // Durasi pilihan pengguna. 0 berarti ikut tema.
         var DURATION_OVERRIDE_KEY = 'mg_duration_override_v1';
         var durationOverrideMs = 0;
+        var voTimelineActive = false;
+        var voBaseDurationMs = 0;
+        var voBoundariesMs = [];
+        var voAutoStartsMs = [];
+        var voSyncNoteKey = '';
+        var voDuckEnvelope = null;
+        var voDuckEnvelopeBuffer = null;
+        var voIsReplaying = false;
+        var voClipSceneIdx = -1;
         var durationSelectEl = null;
         var durationHintEl = null;
         var favoriteVisualStyle = 'warm';
@@ -1524,6 +1569,24 @@ import {resolveIconDef, detectThemeCategory, keywordContextAllowed, keywordMatch
         }
 
 
+        // Waktu cue dasar (timeline 20 dtk) dipetakan ke batas adegan aktif.
+        // Tanpa VO hasilnya identik dengan penskalaan linear lama.
+        function mapSfxBaseMs(baseMs) {
+          if (!voTimelineActive || voBoundariesMs.length !== SCENES.length + 1) {
+            return baseMs * (TOTAL_DURATION_MS / BASE_DURATION_MS);
+          }
+          var frac = baseMs / BASE_DURATION_MS;
+          for (var i = 0; i < SCENE_FRACTIONS.length - 1; i++) {
+            var f0 = SCENE_FRACTIONS[i];
+            var f1 = SCENE_FRACTIONS[i + 1];
+            if (frac >= f0 && frac < f1) {
+              var local = (frac - f0) / (f1 - f0);
+              return voBoundariesMs[i] + local * (voBoundariesMs[i + 1] - voBoundariesMs[i]);
+            }
+          }
+          return TOTAL_DURATION_MS;
+        }
+
         function buildDynamicSfxTimeline() {
           var prof = getActiveMotionProfile();
           var kit = getActiveSoundKitConfig();
@@ -1610,7 +1673,7 @@ import {resolveIconDef, detectThemeCategory, keywordContextAllowed, keywordMatch
 
             var jitterOffset = item.jitter > 0 ? Math.round((prng() * 2 - 1) * item.jitter) : 0;
             // Rencana cue ditulis untuk 20 dtk; tema lain menskalakan posisinya.
-            var ms = item.ms * (TOTAL_DURATION_MS / BASE_DURATION_MS) + jitterOffset;
+            var ms = mapSfxBaseMs(item.ms) + jitterOffset;
 
             // Enforce 150-350ms minimum silence gap between foley accents so audio stays crisp & breathable
             var minGapMs = 185 + Math.round(prng() * 55);
@@ -2128,7 +2191,12 @@ import {resolveIconDef, detectThemeCategory, keywordContextAllowed, keywordMatch
           var ctx = null;
           var masterBus = null;
           var kitBus = null;
+          var duckNode = null;
           var kitBusGainValue = 1;
+          var previewVoToken = 0;
+          var previewVoSource = null;
+          var previewVoGain = null;
+          var previewVoEndTimer = null;
           var speakerGain = null;
           var streamDest = null;
           var whiteBuf = null;
@@ -2204,7 +2272,10 @@ import {resolveIconDef, detectThemeCategory, keywordContextAllowed, keywordMatch
 
               kitBus = ctx.createGain();
               kitBus.gain.value = kitBusGainValue;
-              kitBus.connect(masterBus);
+              duckNode = ctx.createGain();
+              duckNode.gain.value = 1;
+              kitBus.connect(duckNode);
+              duckNode.connect(masterBus);
 
               speakerGain = ctx.createGain();
               speakerGain.gain.value = 1;
@@ -2225,6 +2296,7 @@ import {resolveIconDef, detectThemeCategory, keywordContextAllowed, keywordMatch
               ctx = null;
               masterBus = null;
               kitBus = null;
+              duckNode = null;
               speakerGain = null;
               streamDest = null;
             }
@@ -2650,6 +2722,7 @@ import {resolveIconDef, detectThemeCategory, keywordContextAllowed, keywordMatch
                 var recKitBus = c.createGain();
                 recKitBus.gain.setValueAtTime(recSoundKitGainVal, now);
                 recKitBus.connect(masterBus);
+
                 activeRecordingNodes.push(recKitBus);
 
                 var recAmbCfg = getActiveSoundKitConfig().ambience || { hp: 85, lp: 640, gain: 0.036 };
@@ -2690,8 +2763,8 @@ import {resolveIconDef, detectThemeCategory, keywordContextAllowed, keywordMatch
                   narrationMediaEl.src = activeUrl;
                 }
                 narrationMediaGain.gain.cancelScheduledValues(now);
-                narrationMediaGain.gain.setValueAtTime(0.95, t0);
-                narrationMediaGain.gain.setValueAtTime(0.95, t0 + Math.max(0.1, durationSec - 0.25));
+                narrationMediaGain.gain.setValueAtTime(recVoiceOverGainVal, t0);
+                narrationMediaGain.gain.setValueAtTime(recVoiceOverGainVal, t0 + Math.max(0.1, durationSec - 0.25));
                 narrationMediaGain.gain.linearRampToValueAtTime(0.0001, t0 + durationSec);
 
                 var startElementNarration = function () {
@@ -2728,7 +2801,7 @@ import {resolveIconDef, detectThemeCategory, keywordContextAllowed, keywordMatch
               }
 
               // 4. Optional Mode A microphone Voice Over recording mixed cleanly with independent volume
-              if (recVoiceOverBuf && recVoiceOverGainVal > 0.001) {
+              if (!activeUrl && recVoiceOverBuf && recVoiceOverGainVal > 0.001) {
                 try {
                   var voSrc = c.createBufferSource();
                   voSrc.buffer = recVoiceOverBuf;
@@ -2821,6 +2894,96 @@ import {resolveIconDef, detectThemeCategory, keywordContextAllowed, keywordMatch
             fireNow(c);
           }
 
+          // Geser batas manual / playback clip butuh AudioParam yang sama.
+          function stopPreviewVo() {
+            previewVoToken += 1;
+            if (previewVoEndTimer) {
+              clearTimeout(previewVoEndTimer);
+              previewVoEndTimer = null;
+            }
+            if (previewVoSource) {
+              try {
+                if (typeof previewVoSource.stop === 'function') previewVoSource.stop();
+              } catch (_) {}
+              try {
+                if (typeof previewVoSource.disconnect === 'function') previewVoSource.disconnect();
+              } catch (_) {}
+            }
+            if (previewVoGain) {
+              try {
+                if (typeof previewVoGain.disconnect === 'function') previewVoGain.disconnect();
+              } catch (_) {}
+            }
+            previewVoSource = null;
+            previewVoGain = null;
+            if (duckNode && ctx) {
+              try {
+                duckNode.gain.cancelScheduledValues(ctx.currentTime);
+                duckNode.gain.setValueAtTime(1, ctx.currentTime);
+              } catch (_) {}
+            }
+          }
+
+          // Pratinjau VO lewat AudioContext supaya ducking Sound Kit memakai
+          // kurva yang sama dengan ekspor. offset/end dalam detik.
+          function startPreviewVo(buffer, offsetSec, volume, envelope, endOffsetSec, onEnd) {
+            if (!buffer) return false;
+            var c = ensureContext();
+            if (!c || !masterBus) return false;
+            stopPreviewVo();
+            if (c.state === 'suspended') {
+              try { c.resume(); } catch (_) {}
+            }
+            var token = previewVoToken;
+            var dur = typeof buffer.duration === 'number' && isFinite(buffer.duration) ? buffer.duration : 0;
+            if (dur <= 0) return false;
+            var startAt = Math.max(0, Math.min(Math.max(0, dur - 0.01), Number(offsetSec) || 0));
+            var endAt = typeof endOffsetSec === 'number' && isFinite(endOffsetSec)
+              ? Math.min(dur, Math.max(startAt + 0.01, endOffsetSec))
+              : dur;
+            var playLen = Math.max(0.01, endAt - startAt);
+            try {
+              var src = c.createBufferSource();
+              src.buffer = buffer;
+              var gain = c.createGain();
+              gain.gain.value = Math.max(0, Math.min(1, typeof volume === 'number' ? volume : 1));
+              src.connect(gain);
+              gain.connect(masterBus);
+              var t0 = c.currentTime + 0.02;
+              src.onended = function () {
+                if (token !== previewVoToken) return;
+                previewVoSource = null;
+                previewVoGain = null;
+                if (typeof onEnd === 'function') {
+                  try { onEnd(); } catch (_) {}
+                }
+              };
+              src.start(t0, startAt, playLen);
+              previewVoSource = src;
+              previewVoGain = gain;
+              if (previewVoEndTimer) clearTimeout(previewVoEndTimer);
+              previewVoEndTimer = setTimeout(function () {
+                previewVoEndTimer = null;
+                if (token !== previewVoToken) return;
+                if (typeof onEnd === 'function') {
+                  try { onEnd(); } catch (_) {}
+                }
+              }, Math.round((playLen + 0.2) * 1000));
+              return true;
+            } catch (_) {
+              return false;
+            }
+          }
+
+          function setPreviewVoVolume(volume) {
+            if (!previewVoGain || !ctx) return;
+            try {
+              previewVoGain.gain.setTargetAtTime(Math.max(0, Math.min(1, Number(volume) || 0)), ctx.currentTime, 0.02);
+            } catch (_) {
+              previewVoGain.gain.value = Math.max(0, Math.min(1, Number(volume) || 0));
+            }
+          }
+
           return {
             unlock: unlock,
             resumeAsync: resumeAsync,
@@ -2838,7 +3001,10 @@ import {resolveIconDef, detectThemeCategory, keywordContextAllowed, keywordMatch
             getCaptureStream: getCaptureStream,
             getSampleRate: getSampleRate,
             startRecordingMix: startRecordingMix,
-            stopRecordingMix: stopRecordingMix
+            stopRecordingMix: stopRecordingMix,
+            startPreviewVo: startPreviewVo,
+            stopPreviewVo: stopPreviewVo,
+            setPreviewVoVolume: setPreviewVoVolume
           };
         })();
 
@@ -3147,7 +3313,7 @@ import {resolveIconDef, detectThemeCategory, keywordContextAllowed, keywordMatch
           }
           // Durasi video mengikuti tema: tema 20 dtk tetap 20 dtk, tema
           // panjang (mis. Blueprint) membagi ulang semua adegan.
-          var styleMs = applyTimeline(effectiveDurationMs());
+          var styleMs = applyTimelineKeepingVo(effectiveDurationMs());
           if (typeof elapsedMs === 'number' && elapsedMs > styleMs) elapsedMs = 0;
           // Daftar adegan & jam timeline dibangun saat init, jadi labelnya
           // disegarkan setelah DOM selesai (satu tick) agar tidak ditimpa
@@ -5875,7 +6041,7 @@ import {resolveIconDef, detectThemeCategory, keywordContextAllowed, keywordMatch
             }
           });
           safeOn(narrationFileInput, 'change', handleNarrationFileChange);
-          safeOn(narrationClearBtn, 'click', clearUploadedNarration);
+          safeOn(narrationClearBtn, 'click', clearActiveVoiceOver);
 
           safeOn(exportFramesBtn, 'click', exportAllFramesPng);
           safeOn(openPreviewBtn, 'click', openPreviewModal);
@@ -6220,7 +6386,7 @@ import {resolveIconDef, detectThemeCategory, keywordContextAllowed, keywordMatch
           if (videoProgressFill) videoProgressFill.style.width = clamped + '%';
         }
 
-        function clearUploadedNarration() {
+        function clearUploadedNarrationState() {
           uploadedNarrationBuffer = null;
           if (uploadedNarrationUrl && typeof URL !== 'undefined' && typeof URL.revokeObjectURL === 'function') {
             try { URL.revokeObjectURL(uploadedNarrationUrl); } catch (_) {}
@@ -6229,8 +6395,12 @@ import {resolveIconDef, detectThemeCategory, keywordContextAllowed, keywordMatch
           uploadedNarrationName = '';
           SoundEngine.setNarrationSourceUrl('');
           if (narrationFileInput) narrationFileInput.value = '';
-          if (narrationStatus) narrationStatus.classList.remove('is-visible');
           if (narrationStatusName) narrationStatusName.textContent = '';
+        }
+
+        function clearUploadedNarration() {
+          clearUploadedNarrationState();
+          refreshVoiceOverAfterChange('deleted', '');
         }
 
         function handleNarrationFileChange(e) {
@@ -6243,8 +6413,7 @@ import {resolveIconDef, detectThemeCategory, keywordContextAllowed, keywordMatch
             return;
           }
 
-          if (narrationStatus) narrationStatus.classList.add('is-visible');
-          if (narrationStatusName) narrationStatusName.textContent = t('export.narrationLoading') || 'Memuat narasi...';
+          setVoRecordStatus('notice', t('export.narrationLoading') || 'Memuat narasi...');
 
           var nextObjectUrl = '';
           if (typeof URL !== 'undefined' && typeof URL.createObjectURL === 'function') {
@@ -6263,6 +6432,20 @@ import {resolveIconDef, detectThemeCategory, keywordContextAllowed, keywordMatch
               var onDecoded = function (audioBuf) {
                 if (settled) return;
                 settled = true;
+                if (!audioBuf || !(audioBuf.duration > 0)) {
+                  if (nextObjectUrl && typeof URL !== 'undefined' && typeof URL.revokeObjectURL === 'function') {
+                    try { URL.revokeObjectURL(nextObjectUrl); } catch (_) {}
+                  }
+                  setVoRecordStatus('error', t('export.narrationReadError') || 'File audio narasi tidak dapat dibaca. Gunakan format MP3, M4A, atau WAV.');
+                  return;
+                }
+                if (audioBuf.duration * 1000 + 600 > 120000) {
+                  if (nextObjectUrl && typeof URL !== 'undefined' && typeof URL.revokeObjectURL === 'function') {
+                    try { URL.revokeObjectURL(nextObjectUrl); } catch (_) {}
+                  }
+                  setVoRecordStatus('error', t('voiceOver.voTooLong') || 'Suara narasi lebih dari 119,4 dtk (batas video 120 dtk). Pilih file yang lebih pendek.');
+                  return;
+                }
                 if (uploadedNarrationUrl && uploadedNarrationUrl !== nextObjectUrl && typeof URL !== 'undefined' && typeof URL.revokeObjectURL === 'function') {
                   try { URL.revokeObjectURL(uploadedNarrationUrl); } catch (_) {}
                 }
@@ -6270,12 +6453,9 @@ import {resolveIconDef, detectThemeCategory, keywordContextAllowed, keywordMatch
                 uploadedNarrationUrl = nextObjectUrl;
                 uploadedNarrationName = file.name || 'narasi-audio';
                 SoundEngine.setNarrationSourceUrl(uploadedNarrationUrl);
-                var secUnit = t('export.secShort') || 'dtk';
-                var durText = audioBuf && audioBuf.duration ? audioBuf.duration.toFixed(1) + ' ' + secUnit : '';
-                if (narrationStatusName) {
-                  narrationStatusName.textContent = uploadedNarrationName + (durText ? ' \u00B7 ' + durText : '');
-                }
-                if (narrationStatus) narrationStatus.classList.add('is-visible');
+                // Satu sumber aktif: unggahan menggantikan rekaman mikrofon.
+                clearRecordedVoiceOverState();
+                refreshVoiceOverAfterChange('ready', '');
                 hideVideoFeedback();
               };
               var onError = function () {
@@ -6284,7 +6464,7 @@ import {resolveIconDef, detectThemeCategory, keywordContextAllowed, keywordMatch
                 if (nextObjectUrl && typeof URL !== 'undefined' && typeof URL.revokeObjectURL === 'function') {
                   try { URL.revokeObjectURL(nextObjectUrl); } catch (_) {}
                 }
-                clearUploadedNarration();
+                setVoRecordStatus('error', t('export.narrationReadError') || 'File audio narasi tidak dapat dibaca. Gunakan format MP3, M4A, atau WAV.');
                 showVideoFeedback(t('export.narrationReadError') || 'File audio narasi tidak dapat dibaca. Gunakan format MP3, M4A, atau WAV.', true);
               };
               // Reuse the single master AudioContext inside SoundEngine (no second AudioContext!)
@@ -6293,7 +6473,7 @@ import {resolveIconDef, detectThemeCategory, keywordContextAllowed, keywordMatch
               if (nextObjectUrl && typeof URL !== 'undefined' && typeof URL.revokeObjectURL === 'function') {
                 try { URL.revokeObjectURL(nextObjectUrl); } catch (_) {}
               }
-              clearUploadedNarration();
+              setVoRecordStatus('error', t('export.narrationReadError') || 'File audio narasi tidak dapat dibaca. Gunakan format MP3, M4A, atau WAV.');
               showVideoFeedback(t('export.narrationReadError') || 'File audio narasi tidak dapat dibaca. Gunakan format MP3, M4A, atau WAV.', true);
             }
           };
@@ -6301,7 +6481,7 @@ import {resolveIconDef, detectThemeCategory, keywordContextAllowed, keywordMatch
             if (nextObjectUrl && typeof URL !== 'undefined' && typeof URL.revokeObjectURL === 'function') {
               try { URL.revokeObjectURL(nextObjectUrl); } catch (_) {}
             }
-            clearUploadedNarration();
+            setVoRecordStatus('error', t('export.narrationReadError') || 'File audio narasi tidak dapat dibaca. Gunakan format MP3, M4A, atau WAV.');
             showVideoFeedback(t('export.narrationReadError') || 'File audio narasi tidak dapat dibaca. Gunakan format MP3, M4A, atau WAV.', true);
           };
           reader.readAsArrayBuffer(file);
@@ -7672,7 +7852,7 @@ import {resolveIconDef, detectThemeCategory, keywordContextAllowed, keywordMatch
             recordedVoiceOverBuffer: recordedVoiceOverBuffer,
             setVideoProgressUI: setVideoProgressUI,
             t: t,
-            buildVideoBackdropCanvas: buildVideoBackdropCanvas,
+            buildVideoBackdropCanvas: function (theme) { return buildVideoBackdropCanvas(theme, getActiveMotionProfile()); },
             renderVideoFrameAtTime: renderVideoFrameAtTime,
             stripAdtsHeaderIfPresent: stripAdtsHeaderIfPresent,
             isValidStereoAacAsc: isValidStereoAacAsc,
@@ -7697,7 +7877,7 @@ import {resolveIconDef, detectThemeCategory, keywordContextAllowed, keywordMatch
             resumePromise: resumePromise,
             visualStyles: VISUAL_STYLES,
             currentVisualStyle: currentVisualStyle,
-            buildVideoBackdropCanvas: buildVideoBackdropCanvas,
+            buildVideoBackdropCanvas: function (theme) { return buildVideoBackdropCanvas(theme, getActiveMotionProfile()); },
             totalDurationMs: TOTAL_DURATION_MS,
             setVideoProgressUI: setVideoProgressUI,
             t: t,
@@ -8533,13 +8713,6 @@ import {resolveIconDef, detectThemeCategory, keywordContextAllowed, keywordMatch
               issues.push(t('sharia.issueScene', { scene: scLbl, terms: sHits.join(', ') }) || (scLbl + ' mengandung kata terlarang: ' + sHits.join(', ')));
             }
           }
-          if (voiceOverEnabled && voTtsText) {
-            var voHits = findShariaForbiddenTerms(voTtsText);
-            if (voHits.length) {
-              issues.push(t('voiceOver.shariaIssueVoiceOver', { terms: voHits.join(', ') }) || ('Teks narasi Voice Over mengandung istilah terlarang: ' + voHits.join(', ')));
-            }
-          }
-
           // 4. Audit deskripsi Sound Motion Kit (non-musik & tanpa ambience hiburan haram, ID & EN)
           var kitKeys = Object.keys(SOUND_MOTION_KITS);
           for (var kl = 0; kl < langsToAudit.length; kl++) {
@@ -8933,14 +9106,6 @@ import {resolveIconDef, detectThemeCategory, keywordContextAllowed, keywordMatch
           if (shariaExportHits.length) {
             issues.push(t('exportCheck.shariaViolation', { term: shariaExportHits[0] }) || ('Konten mengandung kata yang tidak sesuai panduan aplikasi (' + shariaExportHits[0] + ').'));
           }
-          if (voiceOverEnabled && voTtsText) {
-            var voExportHits = findShariaForbiddenTerms(voTtsText);
-            if (voExportHits.length) {
-              issues.push(t('voiceOver.ttsBlockedSharia', { terms: voExportHits.join(', ') }) || ('Narasi diblokir QC Syariat: mengandung istilah terlarang (' + voExportHits.join(', ') + ').'));
-              fixTab = 'suara';
-            }
-          }
-
           // (d) Audio dan video stream tersedia
           var hasCanvasCapture = typeof HTMLCanvasElement !== 'undefined' && typeof HTMLCanvasElement.prototype.captureStream === 'function';
           var hasWebCodecs = typeof window !== 'undefined' && typeof window.VideoEncoder === 'function';
@@ -9037,10 +9202,8 @@ import {resolveIconDef, detectThemeCategory, keywordContextAllowed, keywordMatch
         }
 
         // =========================================================================
-        // OPTIONAL VOICE OVER ENGINE (MODE A: MEDIARECORDER + MP4 MIX | MODE B: TTS PREVIEW + SHARIA QC)
+        // SUARA NARASI (VO): satu sumber aktif (unggah atau rekam), durasi ikut VO
         // =========================================================================
-        var voiceOverEnabled = false; // Default OFF
-        var voiceOverMode = 'record'; // 'record' | 'tts'
         var voiceOverVolume = 1.0;
         var voiceOverSoundKitVolume = 0.75;
         var recordedVoiceOverBuffer = null;
@@ -9052,21 +9215,31 @@ import {resolveIconDef, detectThemeCategory, keywordContextAllowed, keywordMatch
         var voIsRecording = false;
         var voRecordTimer = null;
         var voRecordStartedAt = 0;
-        var voRecordStatusKey = 'empty'; // 'empty' | 'recording' | 'processing' | 'ready' | 'deleted' | 'error'
+        var voRecordStatusKey = 'empty'; // 'empty' | 'recording' | 'processing' | 'ready' | 'notice' | 'error'
         var voRecordStatusCustomText = '';
         var voReplayAudioEl = null;
-        var voIsReplaying = false;
-        var voTtsText = '';
-        var voTtsIsSpeaking = false;
-        var voTtsStatusMode = 'none'; // 'none' | 'info' | 'error'
-        var voTtsStatusText = '';
+        var voRecordLimitSec = 20;
+
+        function getActiveVoBuffer() {
+          if (uploadedNarrationBuffer) return uploadedNarrationBuffer;
+          if (recordedVoiceOverBuffer) return recordedVoiceOverBuffer;
+          return null;
+        }
+
+        function hasActiveVo() {
+          return !!getActiveVoBuffer();
+        }
 
         function hasActiveRecordedVoiceOver() {
-          return !!(voiceOverEnabled && voiceOverMode === 'record' && (recordedVoiceOverBuffer || recordedVoiceOverUrl));
+          return !!(recordedVoiceOverBuffer || recordedVoiceOverUrl);
         }
 
         function getEffectiveSoundKitGain() {
-          return voiceOverEnabled ? voiceOverSoundKitVolume : 1.0;
+          return (hasActiveVo() || uploadedNarrationUrl) ? voiceOverSoundKitVolume : 1.0;
+        }
+
+        function getActiveVoDuckEnvelope() {
+          return null;
         }
 
 
@@ -9080,55 +9253,82 @@ import {resolveIconDef, detectThemeCategory, keywordContextAllowed, keywordMatch
           voMediaStream = null;
         }
 
-        function stopVoTtsPreview() {
-          voTtsIsSpeaking = false;
-          try {
-            if (typeof window !== 'undefined' && window.speechSynthesis && typeof window.speechSynthesis.cancel === 'function') {
-              window.speechSynthesis.cancel();
-            }
-          } catch (_) {}
-        }
-
         function stopVoiceOverPlayback() {
           voIsReplaying = false;
+          voClipSceneIdx = -1;
           if (voReplayAudioEl) {
             try {
               if (typeof voReplayAudioEl.pause === 'function') voReplayAudioEl.pause();
               voReplayAudioEl.currentTime = 0;
             } catch (_) {}
           }
-          stopVoTtsPreview();
+          if (typeof SoundEngine !== 'undefined' && SoundEngine.stopPreviewVo) {
+            SoundEngine.stopPreviewVo();
+          }
           syncVoiceOverUI();
+          renderVoSceneList();
         }
 
-        function syncRecordedVoiceOverWithPreview(startOffsetSec) {
-          if (!hasActiveRecordedVoiceOver() || !recordedVoiceOverUrl) return;
+        // Mainkan VO aktif lewat AudioContext (ducking ikut). Bila buffer
+        // belum ada tetapi URL rekaman tersedia, jatuh ke elemen audio lama.
+        function playActiveVoFrom(offsetSec, endOffsetSec, standalone) {
+          var buf = getActiveVoBuffer();
+          var offset = typeof offsetSec === 'number' && isFinite(offsetSec) ? Math.max(0, offsetSec) : 0;
+          if (buf && typeof SoundEngine !== 'undefined' && SoundEngine.startPreviewVo) {
+            var ok = SoundEngine.startPreviewVo(buf, offset, voiceOverVolume, getActiveVoDuckEnvelope(), endOffsetSec, function () {
+              if (standalone) voIsReplaying = false;
+              voClipSceneIdx = -1;
+              syncVoiceOverUI();
+              renderVoSceneList();
+            });
+            if (ok) return true;
+          }
+          if (!recordedVoiceOverUrl) return false;
           try {
             if (!voReplayAudioEl) {
               voReplayAudioEl = typeof window.Audio === 'function' ? new window.Audio() : document.createElement('audio');
               voReplayAudioEl.playsInline = true;
               safeOn(voReplayAudioEl, 'ended', function () {
                 voIsReplaying = false;
+                voClipSceneIdx = -1;
                 syncVoiceOverUI();
+                renderVoSceneList();
               });
             }
             if (voReplayAudioEl.src !== recordedVoiceOverUrl) {
               voReplayAudioEl.src = recordedVoiceOverUrl;
             }
             voReplayAudioEl.volume = Math.max(0, Math.min(1, voiceOverVolume));
-            var offset = typeof startOffsetSec === 'number' && isFinite(startOffsetSec) ? Math.max(0, startOffsetSec) : 0;
             if (recordedVoiceOverDuration > 0 && offset >= recordedVoiceOverDuration) {
               voReplayAudioEl.pause();
-              return;
+              return false;
             }
-            try {
-              voReplayAudioEl.currentTime = offset;
-            } catch (_) {}
+            try { voReplayAudioEl.currentTime = offset; } catch (_) {}
             var p = voReplayAudioEl.play();
-            if (p && typeof p.then === 'function') {
-              p.then(function () {}, function () {});
-            }
-          } catch (_) {}
+            if (p && typeof p.then === 'function') p.then(function () {}, function () {});
+            return true;
+          } catch (_) {
+            return false;
+          }
+        }
+
+        function syncRecordedVoiceOverWithPreview(startOffsetSec) {
+          playActiveVoFrom(startOffsetSec, null, false);
+        }
+
+        // Hentikan pratinjau video saja (dipakai sebelum memutar klip adegan).
+        function stopPreviewForVoiceCheck() {
+          if (!isPlaying) return;
+          isPlaying = false;
+          if (rafId !== null) {
+            cancelFrame(rafId);
+            rafId = null;
+          }
+          lastFrameTime = null;
+          SoundEngine.stopLiveFoley();
+          SoundEngine.stopAmbience(true);
+          stopVoiceOverPlayback();
+          syncPlayButtonUI();
         }
 
         function setVoRecordStatus(key, customText) {
@@ -9137,67 +9337,60 @@ import {resolveIconDef, detectThemeCategory, keywordContextAllowed, keywordMatch
           syncVoiceOverUI();
         }
 
-        function setVoTtsStatus(mode, text) {
-          voTtsStatusMode = mode || 'none';
-          voTtsStatusText = text || '';
-          syncVoiceOverUI();
-        }
-
         function syncVoiceOverUI() {
           SoundEngine.setSoundKitGain(getEffectiveSoundKitGain());
 
-          if (voToggleBtn) {
-            setClassState(voToggleBtn, 'is-active', voiceOverEnabled);
-            voToggleBtn.setAttribute('aria-pressed', voiceOverEnabled ? 'true' : 'false');
-          }
-          if (voToggleLabel) {
-            voToggleLabel.textContent = voiceOverEnabled
-              ? (t('voiceOver.statusOn') || 'Aktif')
-              : (t('voiceOver.statusOff') || 'Mati');
-          }
-          if (voBody) {
-            setClassState(voBody, 'is-open', voiceOverEnabled);
-          }
+          var buf = getActiveVoBuffer();
+          var hasVo = !!buf;
+          var hasUpload = !!uploadedNarrationBuffer;
+          var hasRec = !!recordedVoiceOverBuffer;
 
-          var isRecMode = voiceOverMode === 'record';
-          if (voModeRecordBtn) {
-            setClassState(voModeRecordBtn, 'is-active', isRecMode);
-            voModeRecordBtn.setAttribute('aria-selected', isRecMode ? 'true' : 'false');
-          }
-          if (voModeTtsBtn) {
-            setClassState(voModeTtsBtn, 'is-active', !isRecMode);
-            voModeTtsBtn.setAttribute('aria-selected', !isRecMode ? 'true' : 'false');
-          }
-          if (voPanelRecord) setClassState(voPanelRecord, 'is-active', isRecMode);
-          if (voPanelTts) setClassState(voPanelTts, 'is-active', !isRecMode);
-
-          var hasRec = !!(recordedVoiceOverUrl || recordedVoiceOverBuffer);
           if (voRecordBtn) {
             voRecordBtn.disabled = voIsRecording;
             setClassState(voRecordBtn, 'is-recording', voIsRecording);
           }
           if (voRecordBtnLabel) {
-            voRecordBtnLabel.textContent = t('voiceOver.btnRecord') || 'Rekam';
+            voRecordBtnLabel.textContent = voIsRecording
+              ? (t('voiceOver.btnStop') || 'Henti')
+              : (t('voiceOver.btnRecord') || 'Rekam');
           }
           if (voStopBtn) {
+            voStopBtn.hidden = !voIsRecording;
             voStopBtn.disabled = !voIsRecording;
           }
           if (voReplayBtn) {
-            voReplayBtn.disabled = voIsRecording || !hasRec;
+            voReplayBtn.hidden = !hasVo || voIsRecording;
+            voReplayBtn.disabled = !hasVo || voIsRecording;
           }
           if (voReplayBtnLabel) {
             voReplayBtnLabel.textContent = voIsReplaying
               ? (t('voiceOver.btnStopReplay') || 'Henti Putar')
-              : (t('voiceOver.btnReplay') || 'Putar Ulang');
+              : (t('voiceOver.btnReplay') || 'Dengar');
           }
-          if (voDeleteBtn) {
-            voDeleteBtn.disabled = voIsRecording || !hasRec;
+          if (narrationClearBtn) {
+            narrationClearBtn.hidden = !hasVo || voIsRecording;
+            narrationClearBtn.disabled = voIsRecording;
+          }
+          if (narrationStatus) {
+            setClassState(narrationStatus, 'is-visible', hasVo);
+          }
+          if (narrationStatusName) {
+            var durSec = buf && buf.duration ? buf.duration : 0;
+            var nameLabel = hasUpload ? uploadedNarrationName : (t('voiceOver.recordedName') || 'Rekaman mikrofon');
+            narrationStatusName.textContent = hasVo
+              ? (nameLabel + (durSec ? ' · ' + durSec.toFixed(1) + ' ' + (t('export.secShort') || 'dtk') : ''))
+              : '';
+          }
+          if (voStateBadge) {
+            if (voIsRecording) voStateBadge.textContent = t('voiceOver.stateRecording') || 'Merekam…';
+            else if (hasVo && buf && buf.duration) voStateBadge.textContent = buf.duration.toFixed(1) + ' ' + (t('export.secShort') || 'dtk');
+            else voStateBadge.textContent = t('voiceOver.stateEmpty') || 'Belum ada';
           }
 
           if (voRecordStatus) {
             var statusMsg = '';
             setClassState(voRecordStatus, 'is-recording', voRecordStatusKey === 'recording');
-            setClassState(voRecordStatus, 'is-ready', voRecordStatusKey === 'ready');
+            setClassState(voRecordStatus, 'is-ready', voRecordStatusKey === 'ready' || voRecordStatusKey === 'notice');
             setClassState(voRecordStatus, 'is-error', voRecordStatusKey === 'error');
             if (voRecordStatusKey === 'recording') {
               var elapsedSec = voRecordStartedAt ? (Date.now() - voRecordStartedAt) / 1000 : 0;
@@ -9205,23 +9398,18 @@ import {resolveIconDef, detectThemeCategory, keywordContextAllowed, keywordMatch
             } else if (voRecordStatusKey === 'processing') {
               statusMsg = t('voiceOver.recordingProcessing') || 'Memproses rekaman suara…';
             } else if (voRecordStatusKey === 'ready') {
-              var durLabel = recordedVoiceOverDuration ? recordedVoiceOverDuration.toFixed(1) : '0.0';
-              statusMsg = t('voiceOver.recordingReady', { duration: durLabel }) || ('Rekaman siap (' + durLabel + ' dtk) · Akan masuk ke ekspor MP4.');
+              var readyDur = buf && buf.duration ? buf.duration.toFixed(1) : (recordedVoiceOverDuration ? recordedVoiceOverDuration.toFixed(1) : '0.0');
+              statusMsg = t('voiceOver.voiceReady', { duration: readyDur }) || ('Suara narasi siap (' + readyDur + ' dtk) · Durasi adegan & ekspor MP4 mengikuti suara ini.');
+            } else if (voRecordStatusKey === 'notice') {
+              statusMsg = voRecordStatusCustomText;
             } else if (voRecordStatusKey === 'deleted') {
-              statusMsg = t('voiceOver.recordingDeleted') || 'Rekaman suara dihapus.';
+              statusMsg = t('voiceOver.voRemoved') || 'Suara narasi dihapus. Durasi kembali ke pengaturan tema.';
             } else if (voRecordStatusKey === 'error') {
               statusMsg = voRecordStatusCustomText || (t('voiceOver.recordingFailed') || 'Rekaman suara tidak dapat dimulai pada perangkat ini.');
             } else {
-              statusMsg = t('voiceOver.recordingEmpty') || 'Belum ada rekaman. Tekan Rekam untuk mulai (izin mikrofon hanya diminta saat merekam).';
+              statusMsg = t('voiceOver.recordingEmpty') || 'Belum ada suara narasi. Salin naskah, buat suaranya, lalu unggah di sini.';
             }
             voRecordStatus.textContent = statusMsg;
-          }
-
-          if (voTtsStatus) {
-            setClassState(voTtsStatus, 'is-error', voTtsStatusMode === 'error');
-            setClassState(voTtsStatus, 'is-ready', voTtsStatusMode === 'info' && !!voTtsStatusText);
-            voTtsStatus.style.display = voTtsStatusText ? '' : 'none';
-            voTtsStatus.textContent = voTtsStatusText;
           }
 
           if (voVolumeVal) voVolumeVal.textContent = Math.round(voiceOverVolume * 100) + '%';
@@ -9247,15 +9435,107 @@ import {resolveIconDef, detectThemeCategory, keywordContextAllowed, keywordMatch
           return '';
         }
 
-        function clearRecordedVoiceOver(showDeletedNotice) {
-          stopVoiceOverPlayback();
+        function clearRecordedVoiceOverState() {
           recordedVoiceOverBuffer = null;
           recordedVoiceOverDuration = 0;
           if (recordedVoiceOverUrl && typeof URL !== 'undefined' && typeof URL.revokeObjectURL === 'function') {
             try { URL.revokeObjectURL(recordedVoiceOverUrl); } catch (_) {}
           }
           recordedVoiceOverUrl = '';
-          setVoRecordStatus(showDeletedNotice ? 'deleted' : 'empty', '');
+        }
+
+        function clearRecordedVoiceOver(showDeletedNotice) {
+          clearRecordedVoiceOverState();
+          refreshVoiceOverAfterChange(showDeletedNotice ? 'deleted' : 'empty', '');
+        }
+
+        // Kembalikan timeline tema/manual persis seperti sebelum VO dipasang.
+        function restoreBaseTimelineAfterVo() {
+          var restore = voBaseDurationMs > 0 ? voBaseDurationMs : effectiveDurationMs();
+          voTimelineActive = false;
+          voBaseDurationMs = 0;
+          voBoundariesMs = [];
+          voAutoStartsMs = [];
+          voSyncNoteKey = '';
+          voDuckEnvelope = null;
+          voDuckEnvelopeBuffer = null;
+          voClipSceneIdx = -1;
+          applyTimeline(restore);
+          TIMELINE_SFX_CUES = buildDynamicSfxTimeline();
+          if (typeof elapsedMs === 'number' && elapsedMs > TOTAL_DURATION_MS) elapsedMs = 0;
+        }
+
+        // Terapkan durasi & batas adegan dari VO aktif (atau kembali ke semula).
+        function applyVoFromActiveBuffer() {
+          var buf = getActiveVoBuffer();
+          if (!buf || !(buf.duration > 0)) {
+            restoreBaseTimelineAfterVo();
+            return;
+          }
+          var voEndMs = Math.round(buf.duration * 1000);
+          if (voEndMs + 600 > 120000) {
+            setVoRecordStatus('error', t('voiceOver.voTooLong') || 'Suara narasi lebih dari 119,4 dtk (batas video 120 dtk). Pilih file yang lebih pendek.');
+            return;
+          }
+          var analysis = detectSceneBreaks(buf, SCENES.length);
+          var starts = null;
+          var noteKey = '';
+          if (analysis.usedSilence && analysis.startsMs && analysis.startsMs.length === SCENES.length) {
+            starts = analysis.startsMs.slice();
+            noteKey = 'voiceOver.syncDetected';
+          } else {
+            var weights = SCENES.map(function (sc) {
+              return Math.max(1, String(sc.text || '').trim().length);
+            });
+            starts = proportionalStarts(weights, voEndMs);
+            noteKey = 'voiceOver.syncUnclear';
+          }
+          var boundaries = buildVoBoundaries(starts, voEndMs);
+          if (!boundaries) {
+            setVoRecordStatus('error', t('voiceOver.voTooLong') || 'Suara narasi lebih dari 119,4 dtk (batas video 120 dtk). Pilih file yang lebih pendek.');
+            return;
+          }
+          if (!voTimelineActive) voBaseDurationMs = TOTAL_DURATION_MS;
+          voTimelineActive = true;
+          voAutoStartsMs = starts.slice();
+          voBoundariesMs = boundaries;
+          voSyncNoteKey = noteKey;
+          applyTimelineFromBoundaries(boundaries);
+          TIMELINE_SFX_CUES = buildDynamicSfxTimeline();
+          voDuckEnvelope = null;
+          voDuckEnvelopeBuffer = null;
+          getActiveVoDuckEnvelope();
+          if (typeof elapsedMs === 'number' && elapsedMs > TOTAL_DURATION_MS) elapsedMs = 0;
+        }
+
+        // Setelah sumber VO berubah: hitung ulang timeline, status, dan daftar.
+        function refreshVoiceOverAfterChange(statusKey, customText) {
+          stopVoiceOverPlayback();
+          if (getActiveVoBuffer()) applyVoFromActiveBuffer();
+          else restoreBaseTimelineAfterVo();
+          updateVoSceneUI();
+          if (statusKey) setVoRecordStatus(statusKey, customText || '');
+          if (isPlaying) syncRecordedVoiceOverWithPreview(elapsedMs / 1000);
+        }
+
+        function updateVoSceneUI() {
+          if (voSyncNote) {
+            if (voTimelineActive && voSyncNoteKey) {
+              voSyncNote.hidden = false;
+              voSyncNote.textContent = t(voSyncNoteKey) || '';
+            } else {
+              voSyncNote.hidden = true;
+              voSyncNote.textContent = '';
+            }
+          }
+          renderVoSceneList();
+          syncVoiceOverUI();
+        }
+
+        function renderVoSceneList() {
+          if (!voSceneListEl) return;
+          while (voSceneListEl.firstChild) voSceneListEl.removeChild(voSceneListEl.firstChild);
+          voSceneListEl.hidden = true;
         }
 
         function stopVoiceOverRecording() {
@@ -9336,7 +9616,7 @@ import {resolveIconDef, detectThemeCategory, keywordContextAllowed, keywordMatch
                   clearInterval(voRecordTimer);
                   voRecordTimer = null;
                 }
-                var elapsedSec = Math.max(0.2, Math.min(TOTAL_DURATION_MS / 1000, (Date.now() - voRecordStartedAt) / 1000));
+                var elapsedSec = Math.max(0.2, Math.min(voRecordLimitSec, (Date.now() - voRecordStartedAt) / 1000));
                 stopVoMicStream();
 
                 if (!voRecordedChunks.length) {
@@ -9367,9 +9647,11 @@ import {resolveIconDef, detectThemeCategory, keywordContextAllowed, keywordMatch
                     function (decodedBuf) {
                       recordedVoiceOverBuffer = decodedBuf;
                       if (decodedBuf && decodedBuf.duration && isFinite(decodedBuf.duration)) {
-                        recordedVoiceOverDuration = Math.min(TOTAL_DURATION_MS / 1000, decodedBuf.duration);
+                        recordedVoiceOverDuration = decodedBuf.duration;
                       }
-                      setVoRecordStatus('ready', '');
+                      // Satu sumber aktif: rekaman menggantikan narasi unggahan.
+                      clearUploadedNarrationState();
+                      refreshVoiceOverAfterChange('ready', '');
                       hideExportCheckBanner();
                     },
                     function () {
@@ -9407,7 +9689,7 @@ import {resolveIconDef, detectThemeCategory, keywordContextAllowed, keywordMatch
               voRecordTimer = setInterval(function () {
                 if (!voIsRecording) return;
                 var sec = (Date.now() - voRecordStartedAt) / 1000;
-                if (sec >= TOTAL_DURATION_MS / 1000) {
+                if (sec >= voRecordLimitSec) {
                   stopVoiceOverRecording();
                   return;
                 }
@@ -9431,140 +9713,50 @@ import {resolveIconDef, detectThemeCategory, keywordContextAllowed, keywordMatch
         }
 
         function toggleVoiceOverReplay() {
-          if (voIsReplaying) {
+          var buf = getActiveVoBuffer();
+          if (!buf || voIsRecording) return;
+          if (voIsReplaying || voClipSceneIdx >= 0) {
             stopVoiceOverPlayback();
             return;
           }
-          if (!recordedVoiceOverUrl) return;
+          if (isPlaying) stopPreviewForVoiceCheck();
+          SoundEngine.unlock();
           voIsReplaying = true;
           syncVoiceOverUI();
-          syncRecordedVoiceOverWithPreview(0);
-        }
-
-        function validateVoiceOverNarrationText(rawText, recordAttempt) {
-          var hits = findShariaForbiddenTerms(rawText);
-          if (hits.length > 0) {
-            if (recordAttempt) {
-              shariaBlockedAttemptCount += 1;
-            }
-            var msg = t('voiceOver.ttsBlockedSharia', { terms: hits.join(', ') }) || ('Narasi diblokir QC Syariat: mengandung istilah terlarang (“' + hits.join(', ') + '”). Hapus atau ganti kata tersebut.');
-            setVoTtsStatus('error', msg);
-            renderShariaQcReport();
-            return { ok: false, hits: hits };
+          renderVoSceneList();
+          if (!playActiveVoFrom(0, null, true)) {
+            voIsReplaying = false;
+            syncVoiceOverUI();
+            renderVoSceneList();
           }
-          renderShariaQcReport();
-          return { ok: true, hits: [] };
         }
 
-        function fillVoiceOverTtsFromScenes() {
+        function buildVoScriptText() {
           var parts = [];
           for (var i = 0; i < SCENES.length; i++) {
             var line = String(SCENES[i].text || '').trim();
             if (line) parts.push(line);
           }
-          voTtsText = parts.join('. ');
-          if (voTtsTextarea) voTtsTextarea.value = voTtsText;
-          var check = validateVoiceOverNarrationText(voTtsText, false);
-          if (check.ok) {
-            setVoTtsStatus('none', '');
-          }
+          return parts.join('\n\n');
         }
 
-        function playVoiceOverTtsPreview() {
-          stopVoTtsPreview();
-          var textVal = voTtsTextarea ? String(voTtsTextarea.value || '').trim() : String(voTtsText || '').trim();
-          voTtsText = textVal;
-
-          if (!textVal) {
-            setVoTtsStatus('error', t('voiceOver.ttsEmpty') || 'Tulis teks narasi terlebih dahulu atau tekan Isi dari Teks Adegan.');
-            return;
-          }
-
-          // Mandatory Sharia QC validation (59 forbidden terms) — block immediately if violated
-          var check = validateVoiceOverNarrationText(textVal, true);
-          if (!check.ok) {
-            return;
-          }
-
-          if (typeof window === 'undefined' || !window.speechSynthesis || typeof window.SpeechSynthesisUtterance !== 'function') {
-            setVoTtsStatus('error', t('voiceOver.ttsUnsupported') || 'Browser ini belum mendukung pratinjau teks-ke-suara (speechSynthesis).');
-            return;
-          }
-
-          try {
-            var utter = new window.SpeechSynthesisUtterance(textVal);
-            utter.lang = currentLang === 'en' ? 'en-US' : 'id-ID';
-            utter.volume = Math.max(0, Math.min(1, voiceOverVolume));
-            utter.rate = 0.96;
-
-            try {
-              var voices = window.speechSynthesis.getVoices ? window.speechSynthesis.getVoices() : [];
-              var langPrefix = currentLang === 'en' ? 'en' : 'id';
-              for (var v = 0; v < voices.length; v++) {
-                if (voices[v] && voices[v].lang && String(voices[v].lang).toLowerCase().indexOf(langPrefix) === 0) {
-                  utter.voice = voices[v];
-                  break;
-                }
-              }
-            } catch (_) {}
-
-            voTtsIsSpeaking = true;
-            setVoTtsStatus('info', t('voiceOver.ttsPlaying') || 'Memutar pratinjau teks-ke-suara (tidak masuk MP4)…');
-
-            utter.onend = function () {
-              voTtsIsSpeaking = false;
-              setVoTtsStatus('none', '');
-            };
-            utter.onerror = function () {
-              voTtsIsSpeaking = false;
-              setVoTtsStatus('none', '');
-            };
-
-            window.speechSynthesis.speak(utter);
-          } catch (_) {
-            voTtsIsSpeaking = false;
-            setVoTtsStatus('error', t('voiceOver.ttsUnsupported') || 'Browser ini belum mendukung pratinjau teks-ke-suara (speechSynthesis).');
-          }
+        // Hapus sumber VO yang sedang aktif (unggahan atau rekaman).
+        function clearActiveVoiceOver() {
+          clearUploadedNarrationState();
+          clearRecordedVoiceOverState();
+          refreshVoiceOverAfterChange('deleted', '');
+          hideExportCheckBanner();
         }
 
         function bindVoiceOverControls() {
-          safeOn(voToggleBtn, 'click', function () {
-            voiceOverEnabled = !voiceOverEnabled;
-            if (!voiceOverEnabled) {
-              if (voIsRecording) stopVoiceOverRecording();
-              stopVoiceOverPlayback();
-            }
-            SoundEngine.unlock();
-            SoundEngine.play('click', false);
-            syncVoiceOverUI();
-            renderShariaQcReport();
-            hideExportCheckBanner();
-          });
-
-          safeOn(voModeRecordBtn, 'click', function () {
-            if (voiceOverMode === 'record') return;
-            stopVoTtsPreview();
-            voiceOverMode = 'record';
-            SoundEngine.unlock();
-            SoundEngine.play('click', false);
-            syncVoiceOverUI();
-            hideExportCheckBanner();
-          });
-
-          safeOn(voModeTtsBtn, 'click', function () {
-            if (voiceOverMode === 'tts') return;
-            if (voIsRecording) stopVoiceOverRecording();
-            stopVoiceOverPlayback();
-            voiceOverMode = 'tts';
-            SoundEngine.unlock();
-            SoundEngine.play('click', false);
-            syncVoiceOverUI();
-            hideExportCheckBanner();
-          });
 
           safeOn(voRecordBtn, 'click', function () {
             SoundEngine.unlock();
-            startVoiceOverRecording();
+            if (voIsRecording) {
+              stopVoiceOverRecording();
+            } else {
+              startVoiceOverRecording();
+            }
           });
 
           safeOn(voStopBtn, 'click', function () {
@@ -9575,51 +9767,24 @@ import {resolveIconDef, detectThemeCategory, keywordContextAllowed, keywordMatch
             toggleVoiceOverReplay();
           });
 
-          safeOn(voDeleteBtn, 'click', function () {
-            clearRecordedVoiceOver(true);
-            hideExportCheckBanner();
-          });
-
-          safeOn(voTtsFillBtn, 'click', function () {
-            SoundEngine.unlock();
-            SoundEngine.play('click', false);
-            fillVoiceOverTtsFromScenes();
-          });
-
-          safeOn(voTtsTextarea, 'input', function () {
-            voTtsText = voTtsTextarea ? String(voTtsTextarea.value || '') : '';
-            var check = validateVoiceOverNarrationText(voTtsText, false);
-            if (check.ok && voTtsStatusMode === 'error') {
-              setVoTtsStatus('none', '');
-            }
-            hideExportCheckBanner();
-          });
-
-          safeOn(voTtsPlayBtn, 'click', function () {
-            playVoiceOverTtsPreview();
-          });
-
-          safeOn(voTtsStopBtn, 'click', function () {
-            stopVoTtsPreview();
-            setVoTtsStatus('info', t('voiceOver.ttsStopped') || 'Pratinjau teks-ke-suara dihentikan.');
-          });
-
           safeOn(voVolumeSlider, 'input', function () {
             var raw = parseInt(voVolumeSlider.value, 10);
             voiceOverVolume = isNaN(raw) ? 1 : Math.max(0, Math.min(1, raw / 100));
             if (voReplayAudioEl) {
               try { voReplayAudioEl.volume = voiceOverVolume; } catch (_) {}
             }
+            if (SoundEngine.setPreviewVoVolume) SoundEngine.setPreviewVoVolume(voiceOverVolume);
             syncVoiceOverUI();
           });
 
           safeOn(voSoundKitVolumeSlider, 'input', function () {
             var raw = parseInt(voSoundKitVolumeSlider.value, 10);
-            voiceOverSoundKitVolume = isNaN(raw) ? 0.75 : Math.max(0, Math.min(1, raw / 100));
+            voiceOverSoundKitVolume = isNaN(raw) ? 75 : Math.max(0, Math.min(1, raw / 100));
             syncVoiceOverUI();
+            hideExportCheckBanner();
           });
 
-          syncVoiceOverUI();
+          updateVoSceneUI();
         }
 
         // =========================================================================
@@ -9904,7 +10069,7 @@ import {resolveIconDef, detectThemeCategory, keywordContextAllowed, keywordMatch
           }
           // Durasi bisa bukan 20 dtk (mis. Blueprint 30 dtk); hitung ulang
           // label waktu supaya tidak kembali ke angka tema dasar.
-          applyTimeline(TOTAL_DURATION_MS);
+          applyTimelineKeepingVo(TOTAL_DURATION_MS);
 
           if (!shouldRefreshActiveContent) return;
 
@@ -10076,6 +10241,7 @@ import {resolveIconDef, detectThemeCategory, keywordContextAllowed, keywordMatch
           syncSoundButtonUI();
           syncIconFoleyUI();
           syncVoiceOverUI();
+          if (typeof updateVoSceneUI === 'function') updateVoSceneUI();
           renderProgressUI(elapsedMs);
           renderFavoriteThemes();
           evaluateQualityChecklist();

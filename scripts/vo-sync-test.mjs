@@ -1,0 +1,148 @@
+// Tes sinkronisasi VO: jeda adegan, fallback proporsional, dan kurva ducking.
+// Audio sintetis murni (tanpa file), jadi bisa dijalankan di Node mana pun.
+//
+//   node scripts/vo-sync-test.mjs
+import assert from 'node:assert/strict';
+import {
+  detectSceneBreaks,
+  proportionalStarts,
+  buildVoBoundaries,
+  computeFrameRms,
+} from '../src/audio/vo-sync.js';
+
+const SR = 8000;
+
+// Bangun AudioBuffer palsu: blok sine dengan amplitudo tertentu.
+function makeBuffer(durationMs, blocks) {
+  const n = Math.round((durationMs / 1000) * SR);
+  const data = new Float32Array(n);
+  for (const b of blocks) {
+    const from = Math.round((b.fromMs / 1000) * SR);
+    const to = Math.min(n, Math.round((b.toMs / 1000) * SR));
+    const freq = b.freq || 220;
+    const amp = b.amp == null ? 0.4 : b.amp;
+    for (let i = from; i < to; i++) {
+      data[i] = amp * Math.sin((2 * Math.PI * freq * i) / SR);
+    }
+  }
+  return {
+    sampleRate: SR,
+    numberOfChannels: 1,
+    length: n,
+    duration: n / SR,
+    getChannelData: () => data
+  };
+}
+
+function near(actual, expected, tolerance, label) {
+  assert.ok(
+    Math.abs(actual - expected) <= tolerance,
+    `${label}: dapat ${actual}, harusnya ${expected} +-${tolerance}`
+  );
+}
+
+let passed = 0;
+
+// ---------------------------------------------------------------- kasus 1
+// 6 blok nada + 5 jeda dengan panjang berbeda, plus hening di awal/akhir
+// yang harus diabaikan.
+{
+  const blocks = [
+    {fromMs: 300, toMs: 1500},     // jeda awal 300 ms (diabaikan)
+    {fromMs: 2000, toMs: 3300},    // jeda 500 ms
+    {fromMs: 4200, toMs: 5400},    // jeda 900 ms
+    {fromMs: 5900, toMs: 7100},    // jeda 500 ms
+    {fromMs: 8200, toMs: 9400},    // jeda 1100 ms
+    {fromMs: 9900, toMs: 11100}    // sisa 400 ms (diabaikan)
+  ];
+  const buf = makeBuffer(11500, blocks);
+  const res = detectSceneBreaks(buf, 6);
+  assert.equal(res.usedSilence, true, '6 blok + 5 jeda harus terdeteksi');
+  assert.equal(res.startsMs.length, 6);
+  // Batas = awal suara lagi setelah tiap jeda.
+  const exp = [0, 2000, 4200, 5900, 8200, 9900];
+  for (let i = 0; i < exp.length; i++) {
+    near(res.startsMs[i], exp[i], 50, `starts[${i}]`);
+  }
+  // Semua naik monoton.
+  for (let i = 1; i < res.startsMs.length; i++) {
+    assert.ok(res.startsMs[i] > res.startsMs[i - 1], 'batas harus naik');
+  }
+  // Ujung adegan terakhir = durasi VO.
+  near(res.durationMs, 11500, 5, 'duration');
+  passed++;
+  console.log(`ok 1 – 6 blok, 5 jeda: ${JSON.stringify(res.startsMs)}`);
+}
+
+// ---------------------------------------------------------------- kasus 2
+// Hanya 3 jeda: tidak boleh memaksa, harus fallback.
+{
+  const buf = makeBuffer(9000, [
+    {fromMs: 0, toMs: 1500},
+    {fromMs: 1900, toMs: 3400},
+    {fromMs: 4000, toMs: 5500},
+    {fromMs: 6000, toMs: 8000}
+  ]);
+  const res = detectSceneBreaks(buf, 6);
+  assert.equal(res.usedSilence, false, '3 jeda harus fallback');
+  assert.equal(res.startsMs, null);
+  const starts = proportionalStarts([10, 20, 30, 40, 50, 60], res.durationMs);
+  assert.equal(starts.length, 6);
+  assert.equal(starts[0], 0);
+  near(starts[5], (9000 * 150) / 210, 5, 'proporsional[5]');
+  passed++;
+  console.log(`ok 2 – 3 jeda fallback proporsional: ${JSON.stringify(starts)}`);
+}
+
+// ---------------------------------------------------------------- kasus 3
+// Hening penuh: tidak ada suara sama sekali.
+{
+  const buf = makeBuffer(8000, []);
+  const res = detectSceneBreaks(buf, 6);
+  assert.equal(res.usedSilence, false);
+  assert.equal(res.startsMs, null);
+  assert.equal(res.gaps.length, 0, 'hening penuh tidak boleh dianggap 5 jeda');
+  const starts = proportionalStarts([1, 1, 1, 1, 1, 1], res.durationMs);
+  assert.deepEqual(starts, [0, 1333, 2667, 4000, 5333, 6667]);
+  passed++;
+  console.log('ok 3 – hening penuh: fallback proporsional seragam');
+}
+
+// ---------------------------------------------------------------- kasus 4
+// 7 jeda: ambil 5 terpanjang, terurut waktu.
+{
+  const buf = makeBuffer(12000, [
+    {fromMs: 0, toMs: 800},
+    {fromMs: 900, toMs: 1700},   // gap 100 ms (terlalu pendek)
+    {fromMs: 1900, toMs: 2800},  // gap 200 ms
+    {fromMs: 3100, toMs: 3800},  // gap 300
+    {fromMs: 4400, toMs: 5000},  // gap 600
+    {fromMs: 5600, toMs: 6200},  // gap 600
+    {fromMs: 7000, toMs: 7600},  // gap 800
+    {fromMs: 8200, toMs: 8800},  // gap 600
+    {fromMs: 9600, toMs: 10200}  // gap 800
+  ]);
+  const res = detectSceneBreaks(buf, 6);
+  assert.equal(res.usedSilence, true);
+  assert.equal(res.startsMs.length, 6);
+  for (let i = 1; i < res.startsMs.length; i++) {
+    assert.ok(res.startsMs[i] > res.startsMs[i - 1]);
+  }
+  passed++;
+  console.log(`ok 4 – 7 jeda, ambil 5 terpanjang: ${JSON.stringify(res.startsMs)}`);
+}
+
+// ---------------------------------------------------------------- kasus 5
+// Batas penuh: ekor 0,6 dtk, batas aman 8 dtk, tolak > 120 dtk.
+{
+  const full = buildVoBoundaries([0, 2000, 4000, 6000, 8000, 10000], 25000);
+  assert.equal(full.length, 7);
+  assert.equal(full[6], 25600);
+  const clamped = buildVoBoundaries([0, 1000, 2000, 3000, 4000, 5000], 6000);
+  assert.equal(clamped[6], 8000, 'minimum 8 dtk');
+  assert.equal(buildVoBoundaries([0, 2000, 4000, 6000, 8000, 10000], 120000), null);
+  passed++;
+  console.log('ok 5 – batas penuh + ekor 0,6 dtk + clamp 8-120 dtk');
+}
+
+console.log(`\nvo-sync-test: ${passed} kasus lolos`);

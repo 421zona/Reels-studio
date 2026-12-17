@@ -27,6 +27,10 @@ export function renderMixedVideoAudioBuffer(params) {
       var offline = new OfflineCtx(2, frameCount, sr);
       var masterInput = attachMasterBus(offline);
 
+      // Satu sumber suara narasi: unggahan menang atas rekaman mic.
+      var voBuffer = uploadedNarrationBuffer ||
+        (hasActiveRecordedVoiceOver() ? recordedVoiceOverBuffer : null);
+
       // Build true 2-channel stereo noise buffers for non-musical ambience, ripple & 1-per-transition whoosh
       var effectiveKitGain = getEffectiveSoundKitGain();
       if (soundEnabled && effectiveKitGain > 0.001) {
@@ -100,34 +104,16 @@ export function renderMixedVideoAudioBuffer(params) {
         }
       }
 
-      // Mix user-uploaded narration audio cleanly from t = 0
-      if (uploadedNarrationBuffer) {
-        var nSrc = offline.createBufferSource();
-        nSrc.buffer = uploadedNarrationBuffer;
-        var nGain = offline.createGain();
-        nGain.gain.setValueAtTime(0.95, 0);
-        if (uploadedNarrationBuffer.duration > durationSec - 0.2) {
-          nGain.gain.setValueAtTime(0.95, Math.max(0.1, durationSec - 0.25));
-          nGain.gain.linearRampToValueAtTime(0.0001, durationSec);
-        }
-        nSrc.connect(nGain);
-        nGain.connect(masterInput);
-        nSrc.start(0, 0, durationSec);
-      }
-
-      // Mix optional Mode A recorded Voice Over from t = 0 with independent volume control
-      if (hasActiveRecordedVoiceOver() && recordedVoiceOverBuffer && voiceOverVolume > 0.001) {
+      // Suara narasi utuh dari t = 0. Tidak dipotong lagi: durasi video
+      // dihitung dari durasi VO + 0,6 dtk ekor (lihat vo-sync.js).
+      if (voBuffer && voiceOverVolume > 0.001) {
         var voSrc = offline.createBufferSource();
-        voSrc.buffer = recordedVoiceOverBuffer;
+        voSrc.buffer = voBuffer;
         var voGain = offline.createGain();
         voGain.gain.setValueAtTime(voiceOverVolume, 0);
-        if (recordedVoiceOverBuffer.duration > durationSec - 0.2) {
-          voGain.gain.setValueAtTime(voiceOverVolume, Math.max(0.1, durationSec - 0.25));
-          voGain.gain.linearRampToValueAtTime(0.0001, durationSec);
-        }
         voSrc.connect(voGain);
         voGain.connect(masterInput);
-        voSrc.start(0, 0, durationSec);
+        voSrc.start(0);
       }
 
       var resolved = false;
