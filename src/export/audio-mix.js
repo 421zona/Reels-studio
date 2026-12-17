@@ -1,6 +1,7 @@
 // Campuran audio offline (Web Audio OfflineAudioContext) untuk jalur ekspor.
 // Semua state masuk lewat satu objek params; tidak membaca variabel global.
 import {attachMasterBus, normalizeBufferPeak} from '../audio/mastering.js';
+import {buildDuckingEnvelope, scheduleDuckEnvelope} from '../audio/vo-sync.js';
 
 export function renderMixedVideoAudioBuffer(params) {
   var TOTAL_DURATION_MS = params.totalDurationMs;
@@ -36,7 +37,17 @@ export function renderMixedVideoAudioBuffer(params) {
       if (soundEnabled && effectiveKitGain > 0.001) {
         var offKitGain = offline.createGain();
         offKitGain.gain.setValueAtTime(effectiveKitGain, 0);
-        offKitGain.connect(masterInput);
+        if (voBuffer) {
+          // Ducking -8 dB (attack 60 ms, release 250 ms) dengan kurva yang sama
+          // seperti pratinjau. Tanpa VO, jalur audio lama tidak berubah.
+          var duckNode = offline.createGain();
+          duckNode.gain.setValueAtTime(1, 0);
+          offKitGain.connect(duckNode);
+          duckNode.connect(masterInput);
+          scheduleDuckEnvelope(duckNode.gain, buildDuckingEnvelope(voBuffer), 0, 0, null);
+        } else {
+          offKitGain.connect(masterInput);
+        }
 
         var noiseLen = Math.floor(sr * 2);
         var whiteBuf = offline.createBuffer(2, noiseLen, sr);

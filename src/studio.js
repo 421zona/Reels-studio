@@ -10,7 +10,7 @@ import {drawStyleBackdropFx, drawStyleIconDecor, drawStyleWordText} from './moti
 import {SOUND_KIT_EXTRA_ORDER} from './audio/kits.js';
 import {scheduleExtraFoley} from './audio/extra-foley.js';
 import {audioBufferToWavBase64} from './audio/wav.js';
-import {detectSceneBreaks, proportionalStarts, buildVoBoundaries} from './audio/vo-sync.js';
+import {detectSceneBreaks, proportionalStarts, buildVoBoundaries, buildDuckingEnvelope, scheduleDuckEnvelope} from './audio/vo-sync.js';
 import {getIconProfile, ICON_MAX_BY_DENSITY, ICON_SCENE_PRIORITY} from './audio/icon-profiles.js';
 import {SOUND_DENSITY_ORDER, SOUND_DENSITIES, DEFAULT_SOUND_DENSITY, DENSITY_KEEP_IDS, WHOOSH_ALLOWED_IDS, pickCueVoice, isWhooshSfx} from './audio/cue-rules.js';
 import './styles.css';
@@ -2721,8 +2721,16 @@ import {resolveIconDef, detectThemeCategory, keywordContextAllowed, keywordMatch
               if (includeFoley && pinkBuf && whiteBuf && recSoundKitGainVal > 0.001) {
                 var recKitBus = c.createGain();
                 recKitBus.gain.setValueAtTime(recSoundKitGainVal, now);
-                recKitBus.connect(masterBus);
-
+                if (opts.duckEnvelope) {
+                  // Ducking yang sama dengan pratinjau & ekspor WebCodecs.
+                  var recDuckNode = c.createGain();
+                  recDuckNode.gain.setValueAtTime(1, now);
+                  recKitBus.connect(recDuckNode);
+                  recDuckNode.connect(masterBus);
+                  scheduleDuckEnvelope(recDuckNode.gain, opts.duckEnvelope, t0, 0, null);
+                } else {
+                  recKitBus.connect(masterBus);
+                }
                 activeRecordingNodes.push(recKitBus);
 
                 var recAmbCfg = getActiveSoundKitConfig().ambience || { hp: 85, lp: 640, gain: 0.036 };
@@ -2950,6 +2958,9 @@ import {resolveIconDef, detectThemeCategory, keywordContextAllowed, keywordMatch
               src.connect(gain);
               gain.connect(masterBus);
               var t0 = c.currentTime + 0.02;
+              if (envelope && duckNode) {
+                scheduleDuckEnvelope(duckNode.gain, envelope, t0, startAt, endAt);
+              }
               src.onended = function () {
                 if (token !== previewVoToken) return;
                 previewVoSource = null;
@@ -3004,7 +3015,8 @@ import {resolveIconDef, detectThemeCategory, keywordContextAllowed, keywordMatch
             stopRecordingMix: stopRecordingMix,
             startPreviewVo: startPreviewVo,
             stopPreviewVo: stopPreviewVo,
-            setPreviewVoVolume: setPreviewVoVolume
+            setPreviewVoVolume: setPreviewVoVolume,
+            getDuckGainValue: function () { return duckNode ? duckNode.gain.value : null; }
           };
         })();
 
@@ -7889,6 +7901,7 @@ import {resolveIconDef, detectThemeCategory, keywordContextAllowed, keywordMatch
             hasActiveRecordedVoiceOver: hasActiveRecordedVoiceOver,
             recordedVoiceOverBuffer: recordedVoiceOverBuffer,
             voiceOverVolume: voiceOverVolume,
+            duckEnvelope: getActiveVoDuckEnvelope(),
             isCancelled: function () { return cancelVideoRequested; },
             setActiveMediaRecorder: function (recorder) { activeMediaRecorder = recorder; },
             renderVideoFrameAtTime: renderVideoFrameAtTime,
@@ -9239,7 +9252,12 @@ import {resolveIconDef, detectThemeCategory, keywordContextAllowed, keywordMatch
         }
 
         function getActiveVoDuckEnvelope() {
-          return null;
+          var buf = getActiveVoBuffer();
+          if (!buf) return null;
+          if (voDuckEnvelope && voDuckEnvelopeBuffer === buf) return voDuckEnvelope;
+          voDuckEnvelope = buildDuckingEnvelope(buf, {frameMs: 20, duckDb: -8, attackMs: 60, releaseMs: 250});
+          voDuckEnvelopeBuffer = buf;
+          return voDuckEnvelope;
         }
 
 
@@ -9314,6 +9332,29 @@ import {resolveIconDef, detectThemeCategory, keywordContextAllowed, keywordMatch
 
         function syncRecordedVoiceOverWithPreview(startOffsetSec) {
           playActiveVoFrom(startOffsetSec, null, false);
+        }
+
+        function playVoSceneClip(sceneIdx) {
+          var buf = getActiveVoBuffer();
+          if (!buf || !voBoundariesMs.length) {
+            setVoRecordStatus('notice', t('voiceOver.voNoSource') || 'Belum ada suara narasi. Rekam atau unggah dulu.');
+            return;
+          }
+          if (isPlaying) stopPreviewForVoiceCheck();
+          SoundEngine.unlock();
+          var startMs = Math.max(0, voBoundariesMs[sceneIdx] || 0);
+          var endMs = Math.min(Math.round(buf.duration * 1000), (voBoundariesMs[sceneIdx + 1] || voBoundariesMs[voBoundariesMs.length - 1] || 0));
+          if (endMs - startMs < 60) return;
+          voClipSceneIdx = sceneIdx;
+          voIsReplaying = true;
+          syncVoiceOverUI();
+          renderVoSceneList();
+          if (!playActiveVoFrom(startMs / 1000, endMs / 1000, true)) {
+            voClipSceneIdx = -1;
+            voIsReplaying = false;
+            syncVoiceOverUI();
+            renderVoSceneList();
+          }
         }
 
         // Hentikan pratinjau video saja (dipakai sebelum memutar klip adegan).
@@ -9535,7 +9576,89 @@ import {resolveIconDef, detectThemeCategory, keywordContextAllowed, keywordMatch
         function renderVoSceneList() {
           if (!voSceneListEl) return;
           while (voSceneListEl.firstChild) voSceneListEl.removeChild(voSceneListEl.firstChild);
-          voSceneListEl.hidden = true;
+          var hasVo = !!getActiveVoBuffer() && voBoundariesMs.length === SCENES.length + 1;
+          voSceneListEl.hidden = !hasVo;
+          if (!hasVo) return;
+
+          var title = document.createElement('p');
+          title.className = 'vo-scene-title';
+          title.textContent = t('voiceOver.sceneListTitle') || 'Batas adegan (mulai suara)';
+          voSceneListEl.appendChild(title);
+
+          for (var idx = 0; idx < SCENES.length; idx++) {
+            (function (sceneIdx) {
+              var row = document.createElement('div');
+              row.className = 'vo-scene-row';
+
+              var meta = document.createElement('span');
+              meta.className = 'vo-scene-meta';
+              var nameEl = document.createElement('span');
+              nameEl.className = 'vo-scene-name';
+              nameEl.textContent = (sceneIdx + 1) + '. ' + (SCENES[sceneIdx].panelLabel || 'Scene ' + (sceneIdx + 1));
+              var startEl = document.createElement('span');
+              startEl.className = 'vo-scene-start';
+              startEl.textContent = (t('voiceOver.startAt') || 'Mulai ') + (formatSecondsLabel(voBoundariesMs[sceneIdx]) + ' ' + (t('export.secShort') || 'dtk'));
+              meta.appendChild(nameEl);
+              meta.appendChild(startEl);
+
+              var actions = document.createElement('span');
+              actions.className = 'vo-scene-actions';
+
+              if (sceneIdx > 0) {
+                var backBtn = document.createElement('button');
+                backBtn.type = 'button';
+                backBtn.className = 'vo-scene-btn is-nudge';
+                backBtn.textContent = t('voiceOver.nudgeBack') || '−0,2 dtk';
+                backBtn.setAttribute('aria-label', t('voiceOver.nudgeBackAria', { scene: sceneIdx + 1 }) || 'Majukan batas adegan 0,2 detik');
+                safeOn(backBtn, 'click', function () { nudgeVoBoundary(sceneIdx, -200); });
+                var fwdBtn = document.createElement('button');
+                fwdBtn.type = 'button';
+                fwdBtn.className = 'vo-scene-btn is-nudge';
+                fwdBtn.textContent = t('voiceOver.nudgeForward') || '+0,2 dtk';
+                fwdBtn.setAttribute('aria-label', t('voiceOver.nudgeForwardAria', { scene: sceneIdx + 1 }) || 'Mundurkan batas adegan 0,2 detik');
+                safeOn(fwdBtn, 'click', function () { nudgeVoBoundary(sceneIdx, 200); });
+                actions.appendChild(backBtn);
+                actions.appendChild(fwdBtn);
+              }
+
+              var listenBtn = document.createElement('button');
+              listenBtn.type = 'button';
+              listenBtn.className = 'vo-scene-btn' + (voIsReplaying && voClipSceneIdx === sceneIdx ? ' is-active' : '');
+              listenBtn.textContent = t('voiceOver.listenScene') || 'Dengar adegan ini';
+              listenBtn.setAttribute('aria-label', t('voiceOver.listenSceneAria', { scene: sceneIdx + 1 }) || 'Dengar suara adegan ini');
+              safeOn(listenBtn, 'click', function () { playVoSceneClip(sceneIdx); });
+              actions.appendChild(listenBtn);
+
+              row.appendChild(meta);
+              row.appendChild(actions);
+              voSceneListEl.appendChild(row);
+            })(idx);
+          }
+        }
+
+        // Geser satu batas manual; jaga jarak minimal 0,8 dtk ke tetangga.
+        function nudgeVoBoundary(sceneIdx, deltaMs) {
+          if (!voTimelineActive || !voBoundariesMs.length) return;
+          if (sceneIdx <= 0 || sceneIdx >= voBoundariesMs.length - 1) return;
+          var b = voBoundariesMs.slice();
+          var minDur = 800;
+          var prev = b[sceneIdx - 1];
+          var next = b[sceneIdx + 1];
+          var target = b[sceneIdx] + deltaMs;
+          var lo = prev + minDur;
+          var hi = next - minDur;
+          if (hi < lo) return;
+          target = Math.max(lo, Math.min(hi, target));
+          if (target === b[sceneIdx]) return;
+          b[sceneIdx] = Math.round(target);
+          voBoundariesMs = b;
+          voSyncNoteKey = 'voiceOver.syncManual';
+          applyTimelineFromBoundaries(b);
+          TIMELINE_SFX_CUES = buildDynamicSfxTimeline();
+          if (typeof elapsedMs === 'number' && elapsedMs > TOTAL_DURATION_MS) elapsedMs = 0;
+          hideExportCheckBanner();
+          updateVoSceneUI();
+          if (isPlaying) syncRecordedVoiceOverWithPreview(elapsedMs / 1000);
         }
 
         function stopVoiceOverRecording() {
@@ -10485,6 +10608,10 @@ import {resolveIconDef, detectThemeCategory, keywordContextAllowed, keywordMatch
               return { t: sec, rms: Math.round(Math.sqrt(sum / Math.max(1, n)) * 10000) / 10000 };
             });
             return { sampleRate: sr, durationSec: Math.round(buf.duration * 100) / 100, cues: out, ambience: ambience };
+          };
+
+          window.__debugAudioState = function () {
+            return {state: SoundEngine.getState(), duck: SoundEngine.getDuckGainValue ? SoundEngine.getDuckGainValue() : null};
           };
 
           window.__debugTimeline = function () {

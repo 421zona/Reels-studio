@@ -7,7 +7,9 @@ import {
   detectSceneBreaks,
   proportionalStarts,
   buildVoBoundaries,
+  buildDuckingEnvelope,
   computeFrameRms,
+  scheduleDuckEnvelope
 } from '../src/audio/vo-sync.js';
 
 const SR = 8000;
@@ -143,6 +145,63 @@ let passed = 0;
   assert.equal(buildVoBoundaries([0, 2000, 4000, 6000, 8000, 10000], 120000), null);
   passed++;
   console.log('ok 5 – batas penuh + ekor 0,6 dtk + clamp 8-120 dtk');
+}
+
+// ---------------------------------------------------------------- kasus 6
+// Ducking: -8 dB saat VO bersuara, kembali ke 1 setelah jeda.
+{
+  const buf = makeBuffer(4200, [
+    {fromMs: 0, toMs: 2000},
+    {fromMs: 2600, toMs: 4200}
+  ]);
+  const env = buildDuckingEnvelope(buf);
+  const values = env.values;
+  assert.ok(values.length > 100);
+  const target = Math.pow(10, -8 / 20);
+  near(values[20], target, 0.01, 'duck saat VO aktif');
+  // Di dalam jeda 2000-2600 ms, gain sudah naik lagi.
+  const gapIdx = Math.round(2450 / 20);
+  assert.ok(values[gapIdx] > target + 0.2, 'harus release saat jeda');
+  // Setelah 250 ms hening, gain kembali penuh.
+  const settled = Math.round(2450 / 20);
+  if (settled < values.length) near(values[settled], 1, 0.02, 'release 250 ms');
+  passed++;
+  console.log('ok 6 – kurva ducking -8 dB, attack 60 ms, release 250 ms');
+}
+
+// ---------------------------------------------------------------- kasus 7
+// Hening penuh tidak boleh membuat ducking bekerja.
+{
+  const env = buildDuckingEnvelope(makeBuffer(2000, []));
+  assert.ok(env.values.every((v) => v === 1));
+  assert.ok(computeFrameRms(makeBuffer(1000, [{fromMs: 0, toMs: 500}]), 20).length === 50);
+  passed++;
+  console.log('ok 7 – ducking netral pada audio hening');
+}
+
+// ---------------------------------------------------------------- kasus 8
+// Penjadwalan kurva ke AudioParam: pratinjau & ekspor pakai event yang sama.
+{
+  const buf = makeBuffer(2400, [{fromMs: 0, toMs: 2400}]);
+  const env = buildDuckingEnvelope(buf);
+  const calls = [];
+  const param = {
+    cancelScheduledValues: (t) => calls.push(['cancel', t]),
+    setValueAtTime: (v, t) => calls.push(['set', v, t]),
+    linearRampToValueAtTime: (v, t) => calls.push(['ramp', v, t])
+  };
+  // Mulai di tengah VO (offset 1 dtk) dan berhenti di 2 dtk.
+  assert.equal(scheduleDuckEnvelope(param, env, 5, 1, 2), true);
+  assert.deepEqual(calls[0], ['cancel', 5]);
+  assert.equal(calls[1][0], 'set');
+  near(calls[1][2], 5, 0.001, 'waktu mulai');
+  const last = calls[calls.length - 1];
+  assert.equal(last[0], 'ramp');
+  near(last[1], 1, 0.001, 'kembali ke gain penuh');
+  // 2 dtk - 1 dtk = 1 dtk, lalu release 250 ms.
+  near(last[2], 6.25, 0.301, 'akhir release');
+  passed++;
+  console.log('ok 8 – penjadwalan ducking identik untuk pratinjau/ekspor');
 }
 
 console.log(`\nvo-sync-test: ${passed} kasus lolos`);

@@ -196,11 +196,70 @@ export function buildVoBoundaries(startsMs, voEndMs, options) {
   return out;
 }
 
+// Kurva ducking Sound Kit: 1 = tanpa duck, 10^(DUCK_DB/20) saat VO bersuara.
+// Attack dan release dihaluskan per frame 20 ms, jadi pratinjau dan ekspor
+// memakai angka yang identik.
+export function buildDuckingEnvelope(audioBuffer, options) {
+  var opts = options || {};
+  var frameMs = opts.frameMs || DEFAULT_FRAME_MS;
+  var duckDb = typeof opts.duckDb === 'number' ? opts.duckDb : DUCK_DB;
+  var attackMs = typeof opts.attackMs === 'number' ? opts.attackMs : DUCK_ATTACK_MS;
+  var releaseMs = typeof opts.releaseMs === 'number' ? opts.releaseMs : DUCK_RELEASE_MS;
+  var rmsFrames = computeFrameRms(audioBuffer, frameMs);
+  var threshold = computeSilenceThreshold(rmsFrames);
+  var duckLinear = Math.pow(10, duckDb / 20);
+  var depth = 1 - duckLinear;
+  var attackStep = depth * (frameMs / Math.max(frameMs, attackMs));
+  var releaseStep = depth * (frameMs / Math.max(frameMs, releaseMs));
+  var values = new Float32Array(rmsFrames.length);
+  var g = 1;
+  for (var i = 0; i < rmsFrames.length; i++) {
+    var active = rmsFrames[i] > threshold;
+    if (active) {
+      g = Math.max(duckLinear, g - attackStep);
+    } else {
+      g = Math.min(1, g + releaseStep);
+    }
+    values[i] = g;
+  }
+  return {frameMs: frameMs, values: values, threshold: threshold, duckLinear: duckLinear, releaseMs: releaseMs};
+}
+
+// Jadwalkan kurva ducking ke AudioParam. Dipakai pratinjau (AudioContext)
+// dan ekspor (OfflineAudioContext) dengan urutan event yang sama persis.
+export function scheduleDuckEnvelope(gainParam, envelope, startTimeSec, offsetSec, endOffsetSec) {
+  if (!gainParam || !envelope || !envelope.values || !envelope.values.length) return false;
+  var values = envelope.values;
+  var frameSec = (envelope.frameMs || DEFAULT_FRAME_MS) / 1000;
+  var startOffset = Math.max(0, Number(offsetSec) || 0);
+  var endOffset = typeof endOffsetSec === 'number' && isFinite(endOffsetSec)
+    ? endOffsetSec
+    : values.length * frameSec;
+  var startIdx = Math.min(values.length - 1, Math.max(0, Math.floor(startOffset / frameSec)));
+  var endIdx = Math.min(values.length, Math.max(startIdx + 1, Math.floor(endOffset / frameSec)));
+  var t = Math.max(0, Number(startTimeSec) || 0);
+  try {
+    gainParam.cancelScheduledValues(t);
+    gainParam.setValueAtTime(values[startIdx], t);
+    for (var k = startIdx + 1; k < endIdx; k++) {
+      gainParam.linearRampToValueAtTime(values[k], t + (k - startIdx) * frameSec);
+    }
+    var endT = t + (endIdx - startIdx) * frameSec;
+    gainParam.linearRampToValueAtTime(1, endT + (envelope.releaseMs || DUCK_RELEASE_MS) / 1000);
+  } catch (_) {
+    return false;
+  }
+  return true;
+}
+
 export {
   DEFAULT_FRAME_MS,
   MIN_GAP_MS,
   TAIL_MS,
   MIN_TOTAL_MS,
   MAX_TOTAL_MS,
+  DUCK_DB,
+  DUCK_ATTACK_MS,
+  DUCK_RELEASE_MS,
   percentile
 };

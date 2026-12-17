@@ -15,6 +15,7 @@ export function exportVideoViaMediaRecorder(params) {
   var hasActiveRecordedVoiceOver = params.hasActiveRecordedVoiceOver;
   var recordedVoiceOverBuffer = params.recordedVoiceOverBuffer;
   var voiceOverVolume = params.voiceOverVolume;
+  var duckEnvelope = params.duckEnvelope || null;
   var isCancelled = params.isCancelled;
   var setActiveMediaRecorder = params.setActiveMediaRecorder;
   var renderVideoFrameAtTime = params.renderVideoFrameAtTime;
@@ -60,7 +61,8 @@ export function exportVideoViaMediaRecorder(params) {
         {
           soundKitGain: getEffectiveSoundKitGain(),
           voiceOverBuf: hasActiveRecordedVoiceOver() ? recordedVoiceOverBuffer : null,
-          voiceOverGain: voiceOverVolume
+          voiceOverGain: voiceOverVolume,
+          duckEnvelope: duckEnvelope
         }
       );
 
