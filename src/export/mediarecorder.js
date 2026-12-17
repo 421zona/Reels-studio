@@ -22,6 +22,7 @@ export function exportVideoViaMediaRecorder(params) {
   var scheduleFrame = params.scheduleFrame;
   var format = params.format;
   var resumePromise = params.resumePromise;
+  var renderExportAudioBuffer = params.renderExportAudioBuffer || null;
   return new Promise(function (resolve, reject) {
     var theme = VISUAL_STYLES[currentVisualStyle] || VISUAL_STYLES.warm;
     var canvas = document.createElement('canvas');
@@ -48,6 +49,13 @@ export function exportVideoViaMediaRecorder(params) {
         return;
       }
 
+      // Campuran audio offline (normalisasi -1 dBFS) dibuat lebih dulu supaya
+      // level MediaRecorder sama dengan ekspor WebCodecs. Bila gagal, jalur
+      // live lama tetap dipakai.
+      var mixPromise = typeof renderExportAudioBuffer === 'function'
+        ? renderExportAudioBuffer().catch(function () { return null; })
+        : Promise.resolve(null);
+      return mixPromise.then(function (mixBuffer) {
       // Draw frame 0 first so canvas track is immediately active
       renderVideoFrameAtTime(ctx, 0, backdropCanvas, theme);
 
@@ -62,7 +70,8 @@ export function exportVideoViaMediaRecorder(params) {
           soundKitGain: getEffectiveSoundKitGain(),
           voiceOverBuf: hasActiveRecordedVoiceOver() ? recordedVoiceOverBuffer : null,
           voiceOverGain: voiceOverVolume,
-          duckEnvelope: duckEnvelope
+          duckEnvelope: duckEnvelope,
+          mixBuffer: mixBuffer
         }
       );
 
@@ -188,6 +197,10 @@ export function exportVideoViaMediaRecorder(params) {
 
         scheduleFrame(stepRecordFrame);
       }, warmupMs);
+      }).catch(function (err) {
+        SoundEngine.stopRecordingMix();
+        reject(err || new Error('MediaRecorder error'));
+      });
     }, function (err) {
       SoundEngine.stopRecordingMix();
       reject(err || new Error('AudioContext resume failed'));

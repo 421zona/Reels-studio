@@ -2733,6 +2733,36 @@ import {resolveIconDef, detectThemeCategory, keywordContextAllowed, keywordMatch
                 activeRecordingNodes.push(keepSrc);
               }
 
+              // 0. MediaRecorder: pakai campuran offline yang sudah dinormalisasi
+              // puncak -1 dBFS (sama persis dengan ekspor WebCodecs), lewat limiter
+              // DynamicsCompressor supaya tidak pernah clipping.
+              if (opts.mixBuffer) {
+                try {
+                  var mixSrc = c.createBufferSource();
+                  mixSrc.buffer = opts.mixBuffer;
+                  // -0,9 dB headroom untuk overshoot encoder Opus/AAC.
+                  var mixTrim = c.createGain();
+                  mixTrim.gain.setValueAtTime(0.9, now);
+                  mixSrc.connect(mixTrim);
+                  if (typeof c.createDynamicsCompressor === 'function') {
+                    var mixLimiter = c.createDynamicsCompressor();
+                    mixLimiter.threshold.setValueAtTime(-1, now);
+                    mixLimiter.knee.setValueAtTime(0, now);
+                    mixLimiter.ratio.setValueAtTime(20, now);
+                    mixLimiter.attack.setValueAtTime(0.001, now);
+                    mixLimiter.release.setValueAtTime(0.05, now);
+                    mixTrim.connect(mixLimiter);
+                    mixLimiter.connect(masterBus);
+                    activeRecordingNodes.push(mixLimiter);
+                  } else {
+                    mixTrim.connect(masterBus);
+                  }
+                  mixSrc.start(t0);
+                  activeRecordingNodes.push(mixSrc, mixTrim);
+                  return audioDest.stream;
+                } catch (_) {}
+              }
+
               // 2. Complete synthesized Sound Motion Kit foley + kit-tailored ~-28 dB room-air ambience routed through recKitBus -> masterBus -> audioDest
               if (includeFoley && pinkBuf && whiteBuf && recSoundKitGainVal > 0.001) {
                 var recKitBus = c.createGain();
@@ -7919,6 +7949,7 @@ import {resolveIconDef, detectThemeCategory, keywordContextAllowed, keywordMatch
             recordedVoiceOverBuffer: recordedVoiceOverBuffer,
             voiceOverVolume: voiceOverVolume,
             duckEnvelope: getActiveVoDuckEnvelope(),
+            renderExportAudioBuffer: function () { return renderMixedVideoAudioBuffer(48000); },
             isCancelled: function () { return cancelVideoRequested; },
             setActiveMediaRecorder: function (recorder) { activeMediaRecorder = recorder; },
             renderVideoFrameAtTime: renderVideoFrameAtTime,
