@@ -5975,7 +5975,10 @@ import {resolveIconDef, detectThemeCategory, keywordContextAllowed, keywordMatch
           }
           triggerSceneChange(index, true);
           renderProgressUI();
+          if (voIsReplaying || voClipSceneIdx >= 0) stopVoiceOverPlayback();
+          else if (typeof SoundEngine !== 'undefined' && SoundEngine.stopPreviewVo) SoundEngine.stopPreviewVo();
           if (isPlaying) {
+            syncRecordedVoiceOverWithPreview(elapsedMs / 1000);
             startLoop();
           } else {
             syncPlayButtonUI();
@@ -6001,6 +6004,9 @@ import {resolveIconDef, detectThemeCategory, keywordContextAllowed, keywordMatch
           if (elapsedMs >= TOTAL_DURATION_MS) {
             isPlaying = false;
           }
+          if (voIsReplaying || voClipSceneIdx >= 0) stopVoiceOverPlayback();
+          else if (typeof SoundEngine !== 'undefined' && SoundEngine.stopPreviewVo) SoundEngine.stopPreviewVo();
+          if (isPlaying) syncRecordedVoiceOverWithPreview(elapsedMs / 1000);
           syncPlayButtonUI();
           if (changed && !isPlaying && stageCanvas) {
             stageCanvas.classList.remove('is-paused');
@@ -9321,7 +9327,6 @@ import {resolveIconDef, detectThemeCategory, keywordContextAllowed, keywordMatch
         var voRecordStartedAt = 0;
         var voRecordStatusKey = 'empty'; // 'empty' | 'recording' | 'processing' | 'ready' | 'notice' | 'error'
         var voRecordStatusCustomText = '';
-        var voReplayAudioEl = null;
         var voRecordLimitSec = 20;
 
         function getActiveVoBuffer() {
@@ -9365,12 +9370,6 @@ import {resolveIconDef, detectThemeCategory, keywordContextAllowed, keywordMatch
         function stopVoiceOverPlayback() {
           voIsReplaying = false;
           voClipSceneIdx = -1;
-          if (voReplayAudioEl) {
-            try {
-              if (typeof voReplayAudioEl.pause === 'function') voReplayAudioEl.pause();
-              voReplayAudioEl.currentTime = 0;
-            } catch (_) {}
-          }
           if (typeof SoundEngine !== 'undefined' && SoundEngine.stopPreviewVo) {
             SoundEngine.stopPreviewVo();
           }
@@ -9378,8 +9377,8 @@ import {resolveIconDef, detectThemeCategory, keywordContextAllowed, keywordMatch
           renderVoSceneList();
         }
 
-        // Mainkan VO aktif lewat AudioContext (ducking ikut). Bila buffer
-        // belum ada tetapi URL rekaman tersedia, jatuh ke elemen audio lama.
+        // Mainkan VO aktif lewat AudioContext (ducking ikut). Hanya buffer
+        // (uploadedNarrationBuffer / recordedVoiceOverBuffer), tanpa elemen audio.
         function playActiveVoFrom(offsetSec, endOffsetSec, standalone) {
           var buf = getActiveVoBuffer();
           var offset = typeof offsetSec === 'number' && isFinite(offsetSec) ? Math.max(0, offsetSec) : 0;
@@ -9392,37 +9391,15 @@ import {resolveIconDef, detectThemeCategory, keywordContextAllowed, keywordMatch
             });
             if (ok) return true;
           }
-          if (!recordedVoiceOverUrl) return false;
-          try {
-            if (!voReplayAudioEl) {
-              voReplayAudioEl = typeof window.Audio === 'function' ? new window.Audio() : document.createElement('audio');
-              voReplayAudioEl.playsInline = true;
-              safeOn(voReplayAudioEl, 'ended', function () {
-                voIsReplaying = false;
-                voClipSceneIdx = -1;
-                syncVoiceOverUI();
-                renderVoSceneList();
-              });
-            }
-            if (voReplayAudioEl.src !== recordedVoiceOverUrl) {
-              voReplayAudioEl.src = recordedVoiceOverUrl;
-            }
-            voReplayAudioEl.volume = Math.max(0, Math.min(1, voiceOverVolume));
-            if (recordedVoiceOverDuration > 0 && offset >= recordedVoiceOverDuration) {
-              voReplayAudioEl.pause();
-              return false;
-            }
-            try { voReplayAudioEl.currentTime = offset; } catch (_) {}
-            var p = voReplayAudioEl.play();
-            if (p && typeof p.then === 'function') p.then(function () {}, function () {});
-            return true;
-          } catch (_) {
-            return false;
-          }
+          return false;
         }
 
         function syncRecordedVoiceOverWithPreview(startOffsetSec) {
-          playActiveVoFrom(startOffsetSec, null, false);
+          var buf = getActiveVoBuffer();
+          if (!buf) return;
+          var off = typeof startOffsetSec === 'number' && isFinite(startOffsetSec) ? Math.max(0, startOffsetSec) : 0;
+          if (off >= buf.duration) return;
+          playActiveVoFrom(off, null, false);
         }
 
         function playVoSceneClip(sceneIdx) {
@@ -10012,9 +9989,6 @@ import {resolveIconDef, detectThemeCategory, keywordContextAllowed, keywordMatch
           safeOn(voVolumeSlider, 'input', function () {
             var raw = parseInt(voVolumeSlider.value, 10);
             voiceOverVolume = isNaN(raw) ? 1 : Math.max(0, Math.min(1, raw / 100));
-            if (voReplayAudioEl) {
-              try { voReplayAudioEl.volume = voiceOverVolume; } catch (_) {}
-            }
             if (SoundEngine.setPreviewVoVolume) SoundEngine.setPreviewVoVolume(voiceOverVolume);
             syncVoiceOverUI();
           });
