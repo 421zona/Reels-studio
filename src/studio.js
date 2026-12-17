@@ -11,6 +11,7 @@ import {SOUND_KIT_EXTRA_ORDER} from './audio/kits.js';
 import {scheduleExtraFoley} from './audio/extra-foley.js';
 import {audioBufferToWavBase64} from './audio/wav.js';
 import {detectSceneBreaks, proportionalStarts, buildVoBoundaries, buildDuckingEnvelope, scheduleDuckEnvelope} from './audio/vo-sync.js';
+import {validateVoFileMeta, isVoDurationAllowed} from './audio/vo-limits.js';
 import {getIconProfile, ICON_MAX_BY_DENSITY, ICON_SCENE_PRIORITY} from './audio/icon-profiles.js';
 import {SOUND_DENSITY_ORDER, SOUND_DENSITIES, DEFAULT_SOUND_DENSITY, DENSITY_KEEP_IDS, WHOOSH_ALLOWED_IDS, pickCueVoice, isWhooshSfx} from './audio/cue-rules.js';
 import './styles.css';
@@ -6525,10 +6526,32 @@ import {resolveIconDef, detectThemeCategory, keywordContextAllowed, keywordMatch
           refreshVoiceOverAfterChange('deleted', '');
         }
 
+        function rejectNarrationUpload(messageKey, fallbackText) {
+          var msg = t(messageKey) || fallbackText;
+          if (narrationFileInput) {
+            try { narrationFileInput.value = ''; } catch (_) {}
+          }
+          setVoRecordStatus('error', msg);
+          showVideoFeedback(msg, true);
+          return msg;
+        }
+
         function handleNarrationFileChange(e) {
           var files = e && e.target && e.target.files ? e.target.files : null;
           if (!files || !files.length) return;
           var file = files[0];
+
+          // Batas awal: tolak sebelum FileReader/decode; state VO lama tidak disentuh.
+          var metaProblem = validateVoFileMeta(file);
+          if (metaProblem === 'type') {
+            rejectNarrationUpload('voiceOver.uploadTypeError', 'Format tidak didukung. Gunakan file audio MP3, WAV, M4A, AAC, OGG, atau WEBM.');
+            return;
+          }
+          if (metaProblem === 'size') {
+            rejectNarrationUpload('voiceOver.uploadTooLarge', 'Ukuran file lebih dari 25 MB. Kompres atau potong audionya lalu unggah lagi.');
+            return;
+          }
+
           var AudioCtx = window.AudioContext || window.webkitAudioContext;
           if (typeof AudioCtx !== 'function' || typeof FileReader !== 'function') {
             showVideoFeedback(t('export.narrationUnsupported') || 'Browser tidak dapat membaca file audio narasi.', true);
@@ -6546,6 +6569,16 @@ import {resolveIconDef, detectThemeCategory, keywordContextAllowed, keywordMatch
             }
           }
 
+          var revokeNext = function () {
+            if (nextObjectUrl && typeof URL !== 'undefined' && typeof URL.revokeObjectURL === 'function') {
+              try { URL.revokeObjectURL(nextObjectUrl); } catch (_) {}
+            }
+          };
+          var rejectUnreadable = function () {
+            revokeNext();
+            rejectNarrationUpload('voiceOver.uploadUnreadable', 'File audio tidak bisa dibaca. Pastikan isinya audio yang valid, bukan file teks atau file rusak.');
+          };
+
           var reader = new FileReader();
           reader.onload = function () {
             try {
@@ -6555,17 +6588,12 @@ import {resolveIconDef, detectThemeCategory, keywordContextAllowed, keywordMatch
                 if (settled) return;
                 settled = true;
                 if (!audioBuf || !(audioBuf.duration > 0)) {
-                  if (nextObjectUrl && typeof URL !== 'undefined' && typeof URL.revokeObjectURL === 'function') {
-                    try { URL.revokeObjectURL(nextObjectUrl); } catch (_) {}
-                  }
-                  setVoRecordStatus('error', t('export.narrationReadError') || 'File audio narasi tidak dapat dibaca. Gunakan format MP3, M4A, atau WAV.');
+                  rejectUnreadable();
                   return;
                 }
-                if (audioBuf.duration * 1000 + 600 > 120000) {
-                  if (nextObjectUrl && typeof URL !== 'undefined' && typeof URL.revokeObjectURL === 'function') {
-                    try { URL.revokeObjectURL(nextObjectUrl); } catch (_) {}
-                  }
-                  setVoRecordStatus('error', t('voiceOver.voTooLong') || 'Suara narasi lebih dari 119,4 dtk (batas video 120 dtk). Pilih file yang lebih pendek.');
+                if (!isVoDurationAllowed(audioBuf.duration)) {
+                  revokeNext();
+                  rejectNarrationUpload('voiceOver.uploadTooLong', 'Durasi audio lebih dari 120 detik. Potong audionya lalu unggah lagi.');
                   return;
                 }
                 if (uploadedNarrationUrl && uploadedNarrationUrl !== nextObjectUrl && typeof URL !== 'undefined' && typeof URL.revokeObjectURL === 'function') {
@@ -6583,28 +6611,16 @@ import {resolveIconDef, detectThemeCategory, keywordContextAllowed, keywordMatch
               var onError = function () {
                 if (settled) return;
                 settled = true;
-                if (nextObjectUrl && typeof URL !== 'undefined' && typeof URL.revokeObjectURL === 'function') {
-                  try { URL.revokeObjectURL(nextObjectUrl); } catch (_) {}
-                }
-                setVoRecordStatus('error', t('export.narrationReadError') || 'File audio narasi tidak dapat dibaca. Gunakan format MP3, M4A, atau WAV.');
-                showVideoFeedback(t('export.narrationReadError') || 'File audio narasi tidak dapat dibaca. Gunakan format MP3, M4A, atau WAV.', true);
+                rejectUnreadable();
               };
               // Reuse the single master AudioContext inside SoundEngine (no second AudioContext!)
               SoundEngine.decodeAudioData(arrBuf, onDecoded, onError);
             } catch (_) {
-              if (nextObjectUrl && typeof URL !== 'undefined' && typeof URL.revokeObjectURL === 'function') {
-                try { URL.revokeObjectURL(nextObjectUrl); } catch (_) {}
-              }
-              setVoRecordStatus('error', t('export.narrationReadError') || 'File audio narasi tidak dapat dibaca. Gunakan format MP3, M4A, atau WAV.');
-              showVideoFeedback(t('export.narrationReadError') || 'File audio narasi tidak dapat dibaca. Gunakan format MP3, M4A, atau WAV.', true);
+              rejectUnreadable();
             }
           };
           reader.onerror = function () {
-            if (nextObjectUrl && typeof URL !== 'undefined' && typeof URL.revokeObjectURL === 'function') {
-              try { URL.revokeObjectURL(nextObjectUrl); } catch (_) {}
-            }
-            setVoRecordStatus('error', t('export.narrationReadError') || 'File audio narasi tidak dapat dibaca. Gunakan format MP3, M4A, atau WAV.');
-            showVideoFeedback(t('export.narrationReadError') || 'File audio narasi tidak dapat dibaca. Gunakan format MP3, M4A, atau WAV.', true);
+            rejectUnreadable();
           };
           reader.readAsArrayBuffer(file);
         }

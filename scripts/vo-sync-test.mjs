@@ -11,6 +11,7 @@ import {
   computeFrameRms,
   scheduleDuckEnvelope
 } from '../src/audio/vo-sync.js';
+import {validateVoFileMeta, isVoDurationAllowed, VO_MAX_UPLOAD_BYTES} from '../src/audio/vo-limits.js';
 
 const SR = 8000;
 
@@ -202,6 +203,22 @@ let passed = 0;
   near(last[2], 6.25, 0.301, 'akhir release');
   passed++;
   console.log('ok 8 – penjadwalan ducking identik untuk pratinjau/ekspor');
+}
+
+// ---------------------------------------------------------------- kasus 9
+// Batas unggah VO: tipe/ekstensi dan ukuran diplomasikan sebelum decode,
+// durasi > 120 dtk ditolak setelah decode.
+{
+  assert.equal(validateVoFileMeta({ name: 'nyata.mp3', type: 'audio/mpeg', size: 1024 }), null);
+  assert.equal(validateVoFileMeta({ name: 'palsu.mp3', type: 'text/plain', size: 1024 }), 'type');
+  assert.equal(validateVoFileMeta({ name: 'audio.exe', type: 'audio/mpeg', size: 1024 }), 'type');
+  assert.equal(validateVoFileMeta({ name: 'besar.mp3', type: 'audio/mpeg', size: 30 * 1024 * 1024 }), 'size');
+  assert.equal(validateVoFileMeta({ name: 'pas.mp3', type: 'audio/mpeg', size: VO_MAX_UPLOAD_BYTES }), null);
+  assert.equal(isVoDurationAllowed(150), false);
+  assert.equal(isVoDurationAllowed(120), true);
+  assert.equal(isVoDurationAllowed(120.01), false);
+  passed++;
+  console.log('ok 9 – batas unggah VO (tipe/ekstensi, 25 MB, 120 dtk)');
 }
 
 console.log(`\nvo-sync-test: ${passed} kasus lolos`);
