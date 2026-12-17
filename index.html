@@ -659,6 +659,77 @@
               <select class="daily-theme-select" id="quickHookSelect" data-i18n-aria="daily.hookAria" aria-label="Pilih teks hook pembuka"></select>
             </div>
 
+                <!-- SUARA NARASI (VO): satu blok lipat, tertutup default -->
+                <div class="inspector-block">
+                  <details class="daily-fold vo-fold" id="voiceOverCard">
+                    <summary class="daily-fold-summary vo-fold-summary">
+                      <span class="daily-fold-title" data-i18n="voiceOver.sectionTitle">Suara narasi (VO)</span>
+                      <span class="daily-fold-right">
+                        <span class="vo-fold-state" id="voStateBadge">Belum ada</span>
+                        <svg class="daily-fold-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9" /></svg>
+                      </span>
+                    </summary>
+                    <div class="daily-fold-body vo-fold-body">
+                      <div class="vo-fold-inner" id="voBody">
+                        <p class="vo-hint" data-i18n="voiceOver.blockHint">
+                          Rekam atau unggah satu file suara. Durasi video dan awal tiap adegan mengikuti narasi; Sound Kit turun otomatis saat suara berbunyi.
+                        </p>
+                        <div class="vo-action-grid">
+                          <button type="button" class="btn btn-secondary" id="voCopyScriptBtn" data-i18n="voiceOver.copyScript">Salin naskah</button>
+                          <button type="button" class="btn btn-secondary btn-narration-upload" id="narrationUploadBtn">
+                            <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                              <path d="M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3z" />
+                              <path d="M19 10v2a7 7 0 0 1-14 0v-2" />
+                              <line x1="12" y1="19" x2="12" y2="22" />
+                            </svg>
+                            <span data-i18n="voiceOver.uploadFile">Unggah file suara</span>
+                          </button>
+                          <button type="button" class="btn btn-primary vo-btn-record" id="voRecordBtn">
+                            <span id="voRecordBtnLabel">Rekam</span>
+                          </button>
+                        </div>
+                        <input type="file" id="narrationFileInput" class="narration-file-input" accept="audio/*" data-i18n-aria="studio.narrationInputAria" aria-label="Unggah file audio narasi opsional" />
+                        <div class="vo-rec-actions" id="voRecActions">
+                          <button type="button" class="btn btn-secondary" id="voStopBtn" hidden>
+                            <span data-i18n="voiceOver.btnStop">Henti</span>
+                          </button>
+                          <button type="button" class="btn btn-secondary" id="voReplayBtn" hidden>
+                            <span id="voReplayBtnLabel">Dengar</span>
+                          </button>
+                        </div>
+                        <div class="narration-status" id="narrationStatus" aria-live="polite">
+                          <span class="narration-status-name" id="narrationStatusName"></span>
+                          <button type="button" class="btn-narration-clear" id="narrationClearBtn" data-i18n="buttons.remove">Hapus</button>
+                        </div>
+                        <p class="vo-status-box" id="voRecordStatus" role="status" aria-live="polite">
+                          Belum ada suara narasi. Salin naskah, buat suaranya, lalu unggah di sini.
+                        </p>
+                        <textarea class="vo-script-fallback" id="voScriptFallback" rows="6" readonly hidden></textarea>
+                        <p class="vo-sync-note" id="voSyncNote" role="status" aria-live="polite" hidden></p>
+
+                        <div class="vo-vol-grid">
+                          <div class="vo-vol-row">
+                            <div class="vo-vol-head">
+                              <label for="voVolumeSlider">Volume Suara Narasi</label>
+                              <span id="voVolumeVal">100%</span>
+                            </div>
+                            <input type="range" class="vo-vol-slider" id="voVolumeSlider" min="0" max="100" step="5" value="100" aria-label="Atur volume suara narasi" />
+                          </div>
+                          <div class="vo-vol-row">
+                            <div class="vo-vol-head">
+                              <label for="voSoundKitVolumeSlider">Volume Sound Kit</label>
+                              <span id="voSoundKitVolumeVal">75%</span>
+                            </div>
+                            <input type="range" class="vo-vol-slider" id="voSoundKitVolumeSlider" min="0" max="100" step="5" value="75" aria-label="Atur volume Sound Kit" />
+                          </div>
+                        </div>
+
+                        <div class="vo-scene-list" id="voSceneList" hidden></div>
+                      </div>
+                    </div>
+                  </details>
+                </div>
+
                   <div class="field-group daily-hook-cycle-group">
               <button type="button" class="btn-cycle-hook" id="cycleHookBtn">
                 <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -866,145 +937,6 @@
                   <p class="sound-kit-desc" id="soundKitDescText">Otomatis (Clean) · Klik halus, swish pendek, tap lembut · Variasi #1</p>
                 </div>
 
-                <!-- VOICE OVER OPSIONAL (DEFAULT MATI) -->
-                <div class="inspector-block">
-                  <div class="vo-card" id="voiceOverCard">
-                    <div class="vo-header-row">
-                      <h2 class="section-heading" data-i18n="voiceOver.sectionTitle">Voice Over (Opsional)</h2>
-                      <button
-                        type="button"
-                        class="vo-toggle-btn"
-                        id="voToggleBtn"
-                        aria-pressed="false"
-                        aria-controls="voBody"
-                        data-i18n-aria="voiceOver.toggleAria"
-                        aria-label="Aktifkan atau matikan Voice Over opsional"
-                      >
-                        <span class="vo-toggle-dot" aria-hidden="true"></span>
-                        <span id="voToggleLabel" data-i18n="voiceOver.statusOff">Mati</span>
-                      </button>
-                    </div>
-
-                    <div class="vo-body" id="voBody">
-                      <div class="vo-mode-tabs" role="tablist" data-i18n-aria="voiceOver.modeAria" aria-label="Pilih mode Voice Over">
-                        <button
-                          type="button"
-                          class="vo-mode-btn is-active"
-                          id="voModeRecordBtn"
-                          data-vo-mode="record"
-                          role="tab"
-                          aria-selected="true"
-                          data-i18n="voiceOver.modeRecord"
-                        >
-                          Mode A · Rekam Suara
-                        </button>
-                        <button
-                          type="button"
-                          class="vo-mode-btn"
-                          id="voModeTtsBtn"
-                          data-vo-mode="tts"
-                          role="tab"
-                          aria-selected="false"
-                          data-i18n="voiceOver.modeTts"
-                        >
-                          Mode B · Teks ke Suara
-                        </button>
-                      </div>
-
-                      <!-- MODE A: REKAM SUARA MIKROFON (MASUK KE MP4) -->
-                      <div class="vo-panel is-active" id="voPanelRecord" role="tabpanel" aria-labelledby="voModeRecordBtn">
-                        <p class="vo-hint" data-i18n="voiceOver.recordHint">
-                          Rekam narasi langsung lewat mikrofon (maks. 20 detik). Rekaman akan digabung ke file MP4 bersama Sound Kit.
-                        </p>
-                        <div class="vo-btn-grid">
-                          <button type="button" class="btn btn-primary vo-btn-record" id="voRecordBtn">
-                            <span id="voRecordBtnLabel" data-i18n="voiceOver.btnRecord">Rekam</span>
-                          </button>
-                          <button type="button" class="btn btn-secondary" id="voStopBtn" disabled>
-                            <span data-i18n="voiceOver.btnStop">Henti</span>
-                          </button>
-                          <button type="button" class="btn btn-secondary" id="voReplayBtn" disabled>
-                            <span id="voReplayBtnLabel" data-i18n="voiceOver.btnReplay">Putar Ulang</span>
-                          </button>
-                          <button type="button" class="btn btn-secondary" id="voDeleteBtn" disabled>
-                            <span data-i18n="voiceOver.btnDelete">Hapus</span>
-                          </button>
-                        </div>
-                        <p class="vo-status-box" id="voRecordStatus" role="status" aria-live="polite" data-i18n="voiceOver.recordingEmpty">
-                          Belum ada rekaman. Tekan Rekam untuk mulai (izin mikrofon hanya diminta saat merekam).
-                        </p>
-                      </div>
-
-                      <!-- MODE B: TEKS KE SUARA (KHUSUS PRATINJAU, TIDAK MASUK MP4) -->
-                      <div class="vo-panel" id="voPanelTts" role="tabpanel" aria-labelledby="voModeTtsBtn">
-                        <p class="vo-tts-notice" data-i18n="voiceOver.ttsNotice">
-                          Catatan: Suara teks-ke-suara hanya untuk pratinjau dan tidak masuk ke file MP4.
-                        </p>
-                        <div class="vo-tts-label-row">
-                          <label class="vo-tts-label" for="voTtsTextarea" data-i18n="voiceOver.ttsLabel">Teks Narasi (Pratinjau)</label>
-                          <button type="button" class="vo-tts-fill-btn" id="voTtsFillBtn" data-i18n="voiceOver.ttsFillFromScenes">
-                            Isi dari Teks Adegan
-                          </button>
-                        </div>
-                        <textarea
-                          class="vo-tts-textarea"
-                          id="voTtsTextarea"
-                          rows="3"
-                          data-i18n-placeholder="voiceOver.ttsPlaceholder"
-                          placeholder="Tulis atau isi teks narasi untuk pratinjau suara…"
-                        ></textarea>
-                        <div class="vo-btn-grid">
-                          <button type="button" class="btn btn-primary" id="voTtsPlayBtn">
-                            <span data-i18n="voiceOver.ttsPlay">Putar Pratinjau</span>
-                          </button>
-                          <button type="button" class="btn btn-secondary" id="voTtsStopBtn">
-                            <span data-i18n="voiceOver.ttsStop">Henti</span>
-                          </button>
-                        </div>
-                        <p class="vo-status-box" id="voTtsStatus" role="status" aria-live="polite"></p>
-                      </div>
-
-                      <!-- KONTROL VOLUME TERPISAH (VOICE OVER & SOUND KIT) -->
-                      <div class="vo-vol-grid">
-                        <div class="vo-vol-row">
-                          <div class="vo-vol-head">
-                            <label for="voVolumeSlider" data-i18n="voiceOver.volVoiceLabel">Volume Voice Over</label>
-                            <span id="voVolumeVal">100%</span>
-                          </div>
-                          <input
-                            type="range"
-                            class="vo-vol-slider"
-                            id="voVolumeSlider"
-                            min="0"
-                            max="100"
-                            step="5"
-                            value="100"
-                            data-i18n-aria="voiceOver.volVoiceAria"
-                            aria-label="Atur volume Voice Over"
-                          />
-                        </div>
-                        <div class="vo-vol-row">
-                          <div class="vo-vol-head">
-                            <label for="voSoundKitVolumeSlider" data-i18n="voiceOver.volSoundKitLabel">Volume Sound Kit</label>
-                            <span id="voSoundKitVolumeVal">75%</span>
-                          </div>
-                          <input
-                            type="range"
-                            class="vo-vol-slider"
-                            id="voSoundKitVolumeSlider"
-                            min="0"
-                            max="100"
-                            step="5"
-                            value="75"
-                            data-i18n-aria="voiceOver.volSoundKitAria"
-                            aria-label="Atur volume Sound Kit"
-                          />
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-
                 <div class="inspector-block">
                   <div class="section-heading-row">
                     <h2 class="section-heading" data-i18n="studio.motionMoodTitle">Mood Gerak</h2>
@@ -1102,23 +1034,6 @@
                       </svg>
                       <span data-i18n="buttons.saveTheme">Simpan Tema</span>
                     </button>
-                  </div>
-
-                  <div class="narration-upload-row">
-                    <input type="file" id="narrationFileInput" class="narration-file-input" accept="audio/*" data-i18n-aria="studio.narrationInputAria" aria-label="Unggah file audio narasi opsional" />
-                    <button type="button" class="btn btn-secondary btn-narration-upload" id="narrationUploadBtn">
-                      <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                        <path d="M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3z" />
-                        <path d="M19 10v2a7 7 0 0 1-14 0v-2" />
-                        <line x1="12" y1="19" x2="12" y2="22" />
-                      </svg>
-                      <span data-i18n="buttons.uploadNarration">Unggah Narasi (Opsional)</span>
-                    </button>
-                  </div>
-
-                  <div class="narration-status" id="narrationStatus" aria-live="polite">
-                    <span class="narration-status-name" id="narrationStatusName"></span>
-                    <button type="button" class="btn-narration-clear" id="narrationClearBtn" data-i18n="buttons.remove">Hapus</button>
                   </div>
 
                   <div class="secondary-export-row">

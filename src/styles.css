@@ -6886,3 +6886,157 @@ body.is-record-mode.record-playing .record-overlay {
 .daily-fold:not([open]) > .daily-fold-body {
   display: none;
 }
+
+/* ===== Blok Suara narasi (VO) — PUTARAN 9 ===== */
+.vo-fold {
+  background-color: var(--ui-card-bg);
+}
+.vo-fold .vo-fold-summary {
+  min-height: 44px;
+}
+.vo-fold-state {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--ink-muted);
+  white-space: nowrap;
+}
+.vo-fold-body {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  border-top: 1px solid var(--border-subtle);
+}
+.vo-fold-inner {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+.vo-fold [hidden] {
+  display: none !important;
+}
+.vo-action-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+.vo-action-grid #voRecordBtn {
+  grid-column: 1 / -1;
+}
+.vo-action-grid .btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-height: 38px;
+  padding: 6px 6px;
+  border-radius: 10px;
+  font-size: 11.4px;
+  line-height: 1.2;
+  text-align: center;
+}
+.vo-action-grid .btn-icon {
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+}
+.vo-rec-actions {
+  display: flex;
+  gap: 6px;
+  min-width: 0;
+}
+.vo-rec-actions .btn {
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 34px;
+  padding: 5px 8px;
+  border-radius: 9px;
+  font-size: 11.4px;
+}
+.vo-script-fallback {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 8px 10px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background-color: var(--input-bg);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 11.8px;
+  line-height: 1.45;
+  resize: vertical;
+}
+.vo-sync-note {
+  margin: 0;
+  padding: 7px 9px;
+  border-radius: 9px;
+  border: 1px solid rgba(135, 101, 72, 0.32);
+  background-color: rgba(135, 101, 72, 0.08);
+  font-size: 11.2px;
+  line-height: 1.4;
+  color: #6f4c2c;
+}
+.vo-scene-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.vo-scene-row {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: space-between;
+  gap: 7px;
+  flex-wrap: wrap;
+  padding: 7px 8px;
+  border: 1px solid var(--border-subtle);
+  border-radius: 10px;
+  background-color: var(--panel-bg);
+}
+.vo-scene-meta {
+  display: flex;
+  flex-direction: column;
+  flex: 0 0 auto;
+  min-width: 0;
+}
+.vo-scene-name {
+  font-size: 11.6px;
+  font-weight: 600;
+  color: var(--ink);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.vo-scene-start {
+  font-size: 11px;
+  color: var(--ink-muted);
+  font-variant-numeric: tabular-nums;
+}
+.vo-scene-actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-wrap: nowrap;
+  width: 100%;
+}
+.vo-scene-btn {
+  flex: 1 1 0;
+  min-height: 30px;
+  padding: 3px 6px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background-color: var(--input-bg);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 10.8px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.vo-scene-btn.is-active {
+  background-color: var(--sage-soft);
+  border-color: var(--sage-action);
+}
+.vo-scene-btn.is-nudge {
+  font-variant-numeric: tabular-nums;
+}

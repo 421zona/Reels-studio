@@ -1,5 +1,5 @@
 {
-  "note": "Snapshot layar awal sebelum restrukturisasi PUTARAN 7.",
+  "note": "Snapshot layar awal; id VO Mode B & tombol duplikat dihapus di PUTARAN 9 (satu blok Suara narasi).",
   "viewports": {
     "390x844": {
       "visibleControls": 5,
@@ -240,11 +240,6 @@
     "videoResultTheme",
     "visualFeedback",
     "voBody",
-    "voDeleteBtn",
-    "voModeRecordBtn",
-    "voModeTtsBtn",
-    "voPanelRecord",
-    "voPanelTts",
     "voRecordBtn",
     "voRecordBtnLabel",
     "voRecordStatus",
@@ -253,13 +248,6 @@
     "voSoundKitVolumeSlider",
     "voSoundKitVolumeVal",
     "voStopBtn",
-    "voToggleBtn",
-    "voToggleLabel",
-    "voTtsFillBtn",
-    "voTtsPlayBtn",
-    "voTtsStatus",
-    "voTtsStopBtn",
-    "voTtsTextarea",
     "voVolumeSlider",
     "voVolumeVal",
     "voiceOverCard",
