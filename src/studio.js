@@ -2501,9 +2501,12 @@ import {resolveIconDef, detectThemeCategory, keywordContextAllowed, keywordMatch
             ensurePlaybackAudioSession();
             var c = ensureContext();
             if (!c) return null;
-            var label = reasonLabel || 'unlock';
-            lastUnlockAt = Date.now();
-            lastUnlockEvent = label;
+            var rawLabel = reasonLabel;
+            var label = rawLabel || 'unlock';
+            if (rawLabel) {
+              lastUnlockAt = Date.now();
+              lastUnlockEvent = rawLabel;
+            }
             var isGestureEnd = label === 'touchend' || label === 'click';
             var shouldPlaySilent = !silentUnlockPlayed || (isGestureEnd && !silentUnlockGestureDone);
             if (shouldPlaySilent) {
@@ -3070,10 +3073,21 @@ import {resolveIconDef, detectThemeCategory, keywordContextAllowed, keywordMatch
             }
           }
 
+          function getAudioDebugInfo() {
+            return {
+              state: ctx ? ctx.state : 'uninitialized',
+              sampleRate: ctx && ctx.sampleRate ? ctx.sampleRate : 0,
+              lastUnlockAt: lastUnlockAt,
+              lastUnlockEvent: lastUnlockEvent,
+              voPlaying: !!previewVoSource
+            };
+          }
+
           return {
             unlock: unlock,
             resumeAsync: resumeAsync,
             getState: getState,
+            getAudioDebugInfo: getAudioDebugInfo,
             decodeAudioData: decodeAudioData,
             setNarrationSourceUrl: setNarrationSourceUrl,
             primeNarrationElement: primeNarrationElement,
@@ -10574,6 +10588,37 @@ import {resolveIconDef, detectThemeCategory, keywordContextAllowed, keywordMatch
           };
         }
 
+        // Diagnosa ringan: ?audiodebug=1 menampilkan status audio kecil di layar.
+        function setupAudioDebugBox() {
+          if (typeof location === 'undefined' || typeof document === 'undefined' || !document.body) return null;
+          var enabled = false;
+          try {
+            enabled = new URLSearchParams(location.search).get('audiodebug') === '1';
+          } catch (_) {
+            enabled = /[?&]audiodebug=1(&|$)/.test(location.search);
+          }
+          if (!enabled) return null;
+          var box = document.getElementById('audioDebugBox');
+          if (!box) {
+            box = document.createElement('div');
+            box.id = 'audioDebugBox';
+            box.style.cssText = 'position:fixed;left:8px;bottom:8px;z-index:2147483000;padding:6px 8px;border-radius:8px;background:rgba(0,0,0,0.74);color:#fff;font:11px/1.35 ui-monospace,SFMono-Regular,Menlo,monospace;pointer-events:none;white-space:pre-wrap;max-width:calc(100vw - 24px);';
+            document.body.appendChild(box);
+          }
+          var update = function () {
+            var info = SoundEngine.getAudioDebugInfo ? SoundEngine.getAudioDebugInfo() : null;
+            if (!info) return;
+            var when = info.lastUnlockAt ? new Date(info.lastUnlockAt).toLocaleTimeString() : '-';
+            box.textContent = 'ctx.state: ' + info.state +
+              '\nsampleRate: ' + (info.sampleRate || '-') +
+              '\nunlock: ' + when + ' · ' + (info.lastUnlockEvent || '-') +
+              '\nVO: ' + (info.voPlaying ? 'ya' : 'tidak');
+          };
+          update();
+          if (!box.__audioDebugTimer) box.__audioDebugTimer = setInterval(update, 400);
+          return box;
+        }
+
         function initApp() {
           if (hasInitialized) return;
           hasInitialized = true;
@@ -10603,6 +10648,7 @@ import {resolveIconDef, detectThemeCategory, keywordContextAllowed, keywordMatch
             applyLanguage(currentLang, { initial: true, silent: true });
             initializePreviewIdleState();
             hydrateFirstRunPreview();
+            setupAudioDebugBox();
             updateStageScale();
             scheduleFrame(updateStageScale);
           } catch (_) {
