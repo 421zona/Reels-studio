@@ -2193,6 +2193,11 @@ import {resolveIconDef, detectThemeCategory, keywordContextAllowed, keywordMatch
           var kitBus = null;
           var duckNode = null;
           var kitBusGainValue = 1;
+          var silentUnlockPlayed = false;
+          var silentUnlockGestureDone = false;
+          var lastUnlockAt = 0;
+          var lastUnlockEvent = '';
+          var silentUnlockBuffer = null;
           var previewVoToken = 0;
           var previewVoSource = null;
           var previewVoGain = null;
@@ -2479,12 +2484,35 @@ import {resolveIconDef, detectThemeCategory, keywordContextAllowed, keywordMatch
             return Promise.resolve(c);
           }
 
+          function playSilentUnlockBuffer(c) {
+            if (!c || typeof c.createBuffer !== 'function' || typeof c.createBufferSource !== 'function') return;
+            try {
+              if (!silentUnlockBuffer || silentUnlockBuffer.sampleRate !== c.sampleRate) {
+                silentUnlockBuffer = c.createBuffer(1, 1, c.sampleRate);
+              }
+              var src = c.createBufferSource();
+              src.buffer = silentUnlockBuffer;
+              src.connect(c.destination);
+              src.start(0);
+            } catch (_) {}
+          }
+
           function unlock(reasonLabel) {
             ensurePlaybackAudioSession();
             var c = ensureContext();
             if (!c) return null;
+            var label = reasonLabel || 'unlock';
+            lastUnlockAt = Date.now();
+            lastUnlockEvent = label;
+            var isGestureEnd = label === 'touchend' || label === 'click';
+            var shouldPlaySilent = !silentUnlockPlayed || (isGestureEnd && !silentUnlockGestureDone);
+            if (shouldPlaySilent) {
+              playSilentUnlockBuffer(c);
+            }
+            silentUnlockPlayed = true;
+            if (isGestureEnd) silentUnlockGestureDone = true;
             if (needsAudioResume(c)) {
-              resumeAsync(reasonLabel || 'unlock');
+              resumeAsync(label);
             }
             return c;
           }
@@ -5987,6 +6015,21 @@ import {resolveIconDef, detectThemeCategory, keywordContextAllowed, keywordMatch
           var rect = scrubberBar.getBoundingClientRect();
           if (!rect || !rect.width) return;
           seekToRatio((clientX - rect.left) / rect.width);
+        }
+
+        function bindGlobalAudioUnlock() {
+          if (typeof document === 'undefined' || typeof document.addEventListener !== 'function') return;
+          var events = ['pointerdown', 'touchend', 'click'];
+          for (var i = 0; i < events.length; i++) {
+            (function (evt) {
+              var handler = function () { SoundEngine.unlock(evt); };
+              try {
+                document.addEventListener(evt, handler, { capture: true, passive: true });
+              } catch (_) {
+                try { document.addEventListener(evt, handler, true); } catch (_) {}
+              }
+            })(events[i]);
+          }
         }
 
         function bindControls() {
@@ -10580,6 +10623,7 @@ import {resolveIconDef, detectThemeCategory, keywordContextAllowed, keywordMatch
             bindTemplateEditor();
             bindProductionFeatures();
             bindControls();
+            bindGlobalAudioUnlock();
             bindLanguageSwitcher();
             bindPwaAndOfflineHandlers();
             applyLanguage(currentLang, { initial: true, silent: true });
