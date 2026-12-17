@@ -12,7 +12,8 @@
     "verify": "node scripts/verify-build.mjs",
     "smoke": "node scripts/smoke-test.mjs",
     "webkit-smoke": "node scripts/webkit-smoke.mjs",
-    "vo-upload-test": "node scripts/vo-upload-limits-test.mjs"
+    "vo-upload-test": "node scripts/vo-upload-limits-test.mjs",
+    "security-audit": "node scripts/security-audit.mjs"
   },
   "dependencies": {
     "mp4-muxer": "^5.2.2"
