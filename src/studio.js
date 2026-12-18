@@ -2257,6 +2257,8 @@ import {resolveIconDef, detectThemeCategory, keywordContextAllowed, keywordMatch
           function ensurePlaybackAudioSession() {
             // iOS: tanpa tipe "playback", Web Audio dibisukan oleh mode senyap.
             // Dipanggil di gesture pengguna sebelum AudioContext.resume().
+            // Saat sesi mikrofon aktif, jangan menimpa 'play-and-record'.
+            if (voMicSessionActive) return;
             try {
               if (typeof navigator !== 'undefined' && navigator.audioSession) {
                 navigator.audioSession.type = 'playback';
@@ -9351,6 +9353,7 @@ import {resolveIconDef, detectThemeCategory, keywordContextAllowed, keywordMatch
         var recordedVoiceOverDuration = 0;
         var voMediaRecorder = null;
         var voMediaStream = null;
+        var voMicSessionActive = false;
         var voRecordedChunks = [];
         var voIsRecording = false;
         var voRecordTimer = null;
@@ -9387,6 +9390,14 @@ import {resolveIconDef, detectThemeCategory, keywordContextAllowed, keywordMatch
         }
 
 
+        function setVoiceOverAudioSessionType(type) {
+          try {
+            if (typeof navigator !== 'undefined' && navigator.audioSession) {
+              navigator.audioSession.type = type;
+            }
+          } catch (_) {}
+        }
+
         function stopVoMicStream() {
           if (voMediaStream && typeof voMediaStream.getTracks === 'function') {
             var tracks = voMediaStream.getTracks();
@@ -9395,6 +9406,8 @@ import {resolveIconDef, detectThemeCategory, keywordContextAllowed, keywordMatch
             }
           }
           voMediaStream = null;
+          voMicSessionActive = false;
+          setVoiceOverAudioSessionType('playback');
         }
 
         function stopVoiceOverPlayback() {
@@ -9791,8 +9804,13 @@ import {resolveIconDef, detectThemeCategory, keywordContextAllowed, keywordMatch
             return;
           }
 
-          // Request microphone permission strictly on user clicking Record
+          // Request microphone permission strictly on user clicking Record.
+          // Safari iOS: getUserMedia harus dipanggil di handler click yang sama,
+          // tanpa await sebelumnya, dan audioSession harus 'play-and-record'
+          // (mode 'playback' bisa membuat permintaan mikrofon gagal).
           try {
+            voMicSessionActive = true;
+            setVoiceOverAudioSessionType('play-and-record');
             navigator.mediaDevices.getUserMedia({ audio: true }).then(function (stream) {
               voMediaStream = stream;
               voRecordedChunks = [];

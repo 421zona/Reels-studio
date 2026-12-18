@@ -67,6 +67,25 @@ function listen(server) {
 }
 
 const sleep = ms => new Promise(r => setTimeout(r, ms));
+function makeWav(seconds, sampleRate = 8000) {
+  const samples = Math.round(seconds * sampleRate);
+  const dataBytes = samples * 2;
+  const buf = Buffer.alloc(44 + dataBytes);
+  buf.write('RIFF', 0);
+  buf.writeUInt32LE(36 + dataBytes, 4);
+  buf.write('WAVE', 8);
+  buf.write('fmt ', 12);
+  buf.writeUInt32LE(16, 16);
+  buf.writeUInt16LE(1, 20);
+  buf.writeUInt16LE(1, 22);
+  buf.writeUInt32LE(sampleRate, 24);
+  buf.writeUInt32LE(sampleRate * 2, 28);
+  buf.writeUInt16LE(2, 32);
+  buf.writeUInt16LE(16, 34);
+  buf.write('data', 36);
+  buf.writeUInt32LE(dataBytes, 40);
+  return buf;
+}
 const errors = [];
 const notes = [];
 let browser = null;
@@ -128,6 +147,62 @@ async function main() {
       if (String(tag).toLowerCase() === 'canvas') window.__canvases.push(el);
       return el;
     };
+
+    // Simulasi iOS untuk jalur rekam VO: WebKitGTK tidak punya audioSession /
+    // MediaRecorder, jadi pasang objek palsu. getUserMedia meniru Safari yang
+    // menolak bila audioSession masih 'playback'.
+    window.__audioSessionLog = [];
+    let sessionType = 'playback';
+    const fakeSession = {};
+    Object.defineProperty(fakeSession, 'type', {
+      get() { return sessionType; },
+      set(v) { window.__audioSessionLog.push(String(v)); sessionType = String(v); }
+    });
+    try {
+      Object.defineProperty(navigator, 'audioSession', { get() { return fakeSession; }, configurable: true });
+    } catch (_) {}
+    window.__voGumCalls = [];
+    const fakeGum = function () {
+      window.__voGumCalls.push(navigator.audioSession.type);
+      if (window.__voGumFailNext) {
+        window.__voGumFailNext = false;
+        return Promise.reject(new DOMException('No microphone', 'NotFoundError'));
+      }
+      if (navigator.audioSession.type !== 'play-and-record') {
+        return Promise.reject(new DOMException('Permission denied', 'NotAllowedError'));
+      }
+      return Promise.resolve({ getTracks() { return [{ stop() {} }]; } });
+    };
+    try {
+      Object.defineProperty(navigator, 'mediaDevices', { get() { return { getUserMedia: fakeGum }; }, configurable: true });
+    } catch (_) {}
+    const makeTestWav = function (seconds) {
+      const sr = 8000;
+      const n = Math.floor(seconds * sr);
+      const buf = new ArrayBuffer(44 + n * 2);
+      const v = new DataView(buf);
+      const str = (o, t) => { for (let i = 0; i < t.length; i++) v.setUint8(o + i, t.charCodeAt(i)); };
+      str(0, 'RIFF'); v.setUint32(4, 36 + n * 2, true); str(8, 'WAVE'); str(12, 'fmt ');
+      v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+      v.setUint32(24, sr, true); v.setUint32(28, sr * 2, true);
+      v.setUint16(32, 2, true); v.setUint16(34, 16, true);
+      str(36, 'data'); v.setUint32(40, n * 2, true);
+      return buf;
+    };
+    window.__voRecMime = '';
+    function FakeMediaRecorder(stream, opts) {
+      this.state = 'inactive';
+      this.mimeType = (opts && opts.mimeType) || 'audio/mp4';
+      window.__voRecMime = this.mimeType;
+    }
+    FakeMediaRecorder.isTypeSupported = function (m) { return m === 'audio/mp4' || m === 'audio/webm'; };
+    FakeMediaRecorder.prototype.start = function () { this.state = 'recording'; };
+    FakeMediaRecorder.prototype.stop = function () {
+      this.state = 'inactive';
+      if (this.ondataavailable) this.ondataavailable({ data: new Blob([makeTestWav(2)], { type: this.mimeType }) });
+      if (this.onstop) this.onstop();
+    };
+    window.MediaRecorder = FakeMediaRecorder;
   });
 
   // Cegah panggilan jaringan eksternal (analytics) mengotori console WebKit.
@@ -167,7 +242,7 @@ async function main() {
   page.on('pageerror', e => errors.push('pageerror: ' + String(e).slice(0, 400)));
   page.on('crash', () => errors.push('PAGE CRASH'));
 
-  await page.goto(baseUrl, { waitUntil: 'load', timeout: 30000 });
+  await page.goto(baseUrl + '?audiodebug=1', { waitUntil: 'load', timeout: 30000 });
   await page.waitForSelector('#surpriseThemeBtn', { state: 'visible', timeout: 15000 });
   await page.waitForTimeout(800);
 
@@ -266,7 +341,93 @@ async function main() {
     errors.push(`pratinjau tidak berjalan: clock tetap ${clockBefore}`);
   }
   await page.waitForTimeout(50);
+
+  // Uji jalur rekam VO dengan mikrofon palsu (Safari-like gate).
+  let micSummary = 'rekam VO: tidak diuji';
+  try {
+    await page.setInputFiles('#narrationFileInput', {
+      name: 'uji-upload.wav',
+      mimeType: 'audio/wav',
+      buffer: makeWav(1)
+    });
+    await page.waitForFunction(() => {
+      const n = document.getElementById('narrationStatusName');
+      return !!n && n.textContent.startsWith('uji-upload.wav');
+    }, null, { timeout: 15000 });
+    await page.evaluate(() => {
+      document.getElementById('dailyMoreOptions').open = true;
+      document.getElementById('voiceOverCard').open = true;
+    });
+    await page.locator('#voRecordBtn').click();
+    await page.waitForFunction(() => {
+      const s = document.getElementById('voRecordStatus');
+      return !!s && s.classList.contains('is-recording');
+    }, null, { timeout: 8000 });
+    const recordingSession = await page.evaluate(() => ({
+      type: navigator.audioSession ? navigator.audioSession.type : null,
+      gumCalls: window.__voGumCalls.slice(),
+      status: (document.getElementById('voRecordStatus') || {}).textContent || ''
+    }));
+    if (recordingSession.type !== 'play-and-record') {
+      errors.push(`audioSession saat merekam: ${recordingSession.type} (harus play-and-record)`);
+    }
+    if (recordingSession.gumCalls[0] !== 'play-and-record') {
+      errors.push(`getUserMedia dipanggil saat audioSession: ${recordingSession.gumCalls[0]} (harus play-and-record)`);
+    }
+    await page.locator('#voStopBtn').click();
+    await page.waitForFunction(() => {
+      const s = document.getElementById('voRecordStatus');
+      const n = document.getElementById('narrationStatusName');
+      return !!s && s.classList.contains('is-ready') && !!n && n.textContent.startsWith('Rekaman mikrofon');
+    }, null, { timeout: 15000 });
+    await page.waitForTimeout(500);
+    const recorded = await page.evaluate(() => ({
+      type: navigator.audioSession ? navigator.audioSession.type : null,
+      recMime: window.__voRecMime,
+      name: (document.getElementById('narrationStatusName') || {}).textContent || '',
+      status: (document.getElementById('voRecordStatus') || {}).textContent || '',
+      replayHidden: !!(document.getElementById('voReplayBtn') || {}).hidden,
+      debug: (document.getElementById('audioDebugBox') || {}).textContent || ''
+    }));
+    if (recorded.type !== 'playback') errors.push(`audioSession setelah rekam: ${recorded.type} (harus playback)`);
+    if (recorded.recMime !== 'audio/mp4') errors.push(`mime rekaman: ${recorded.recMime} (harus audio/mp4)`);
+    if (recorded.name.indexOf('uji-upload.wav') !== -1) errors.push('VO unggahan masih terpakai setelah rekaman');
+    if (!recorded.status.includes('siap')) errors.push(`status setelah rekam: ${recorded.status}`);
+    if (recorded.replayHidden) errors.push('tombol Dengar tersembunyi setelah rekam');
+    await page.locator('#voReplayBtn').click();
+    await page.waitForTimeout(600);
+    const afterReplay = await page.evaluate(() => ({
+      type: navigator.audioSession ? navigator.audioSession.type : null,
+      debug: (document.getElementById('audioDebugBox') || {}).textContent || ''
+    }));
+    if (afterReplay.type !== 'playback') errors.push(`audioSession setelah pratinjau: ${afterReplay.type}`);
+    if (!afterReplay.debug.includes('VO: ya')) errors.push('pratinjau VO tidak berbunyi setelah rekaman (debug VO: tidak)');
+    await page.locator('#voReplayBtn').click();
+    await page.waitForTimeout(100);
+
+    // Jalur gagal: getUserMedia ditolak -> audioSession kembali playback,
+    // VO lama tetap utuh.
+    await page.evaluate(() => { window.__voGumFailNext = true; });
+    await page.locator('#voRecordBtn').click();
+    await page.waitForFunction(() => {
+      const s = document.getElementById('voRecordStatus');
+      return !!s && s.textContent.includes('Mikrofon tidak ditemukan');
+    }, null, { timeout: 8000 });
+    const failed = await page.evaluate(() => ({
+      type: navigator.audioSession ? navigator.audioSession.type : null,
+      name: (document.getElementById('narrationStatusName') || {}).textContent || ''
+    }));
+    if (failed.type !== 'playback') errors.push(`audioSession setelah getUserMedia gagal: ${failed.type}`);
+    if (!failed.name.startsWith('Rekaman mikrofon')) errors.push(`VO lama hilang setelah getUserMedia gagal: "${failed.name}"`);
+    micSummary = 'rekam VO: play-and-record→playback, mime audio/mp4, pratinjau OK, gagal→playback';
+  } catch (e) {
+    errors.push('uji rekam VO gagal: ' + String(e && e.message ? e.message : e).slice(0, 300));
+  }
+
   const finalMetrics = await metrics();
+  if (finalMetrics.audioCtxCreated > 1) {
+    errors.push(`AudioContext dibuat ${finalMetrics.audioCtxCreated} kali setelah uji rekam (harus 1)`);
+  }
 
   if (errors.length) {
     console.error('webkit-smoke: GAGAL');
@@ -290,10 +451,11 @@ async function main() {
     clockBefore,
     clockAfter,
     audioState,
+    mic: micSummary,
     perClick
   };
   if (jsonOut) fs.writeFileSync(jsonOut, JSON.stringify(result, null, 2));
-  console.log(`webkit-smoke: OK (iPhone 390x844 DPR3, ${clickMs.length}x Surprise, maks ${result.maxClickMs} ms, kanvas ${baselinePx} -> ${finalMetrics.activeCanvasPx} px, AudioContext ${finalMetrics.audioCtxCreated} (state ${audioState.state}${audioState.hasAudioSession ? ', audioSession ' + audioState.audioSession : ', audioSession n/a'}), pratinjau ${clockBefore || '?'} -> ${clockAfter || '?'})`);
+  console.log(`webkit-smoke: OK (iPhone 390x844 DPR3, ${clickMs.length}x Surprise, maks ${result.maxClickMs} ms, kanvas ${baselinePx} -> ${finalMetrics.activeCanvasPx} px, AudioContext ${finalMetrics.audioCtxCreated} (state ${audioState.state}${audioState.hasAudioSession ? ', audioSession ' + audioState.audioSession : ', audioSession n/a'}), pratinjau ${clockBefore || '?'} -> ${clockAfter || '?'}, ${micSummary})`);
 }
 
 try {
