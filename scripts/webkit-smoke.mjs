@@ -246,6 +246,100 @@ async function main() {
   await page.waitForSelector('#surpriseThemeBtn', { state: 'visible', timeout: 15000 });
   await page.waitForTimeout(800);
 
+  // Arah panah semua blok lipat: tertutup = none, terbuka = rotate 180,
+  // ditutup lagi = none. #voiceOverCard bersarang di #dailyMoreOptions, jadi
+  // induknya harus terbuka saat diukur (bug lama: rule keturunan ikut memutar
+  // chevron anak yang tertutup).
+  const FOLD_ROT = 'matrix(-1, 0, 0, -1, 0, 0)';
+  let foldSummary = 'lipat: tidak diuji';
+  try {
+    const folds = await page.evaluate(async () => {
+      const ROT = 'matrix(-1, 0, 0, -1, 0, 0)';
+      const sleep = ms => new Promise(r => setTimeout(r, ms));
+      const svgOf = el => el.querySelector(':scope > summary svg');
+      const tf = el => { const svg = svgOf(el); return svg ? getComputedStyle(svg).transform : 'no-svg'; };
+      const waitFor = async (el, expected) => {
+        for (let i = 0; i < 80; i++) {
+          if (tf(el) === expected) return expected;
+          await sleep(50);
+        }
+        return tf(el);
+      };
+      const cycleDaily = async el => {
+        const ancestors = [];
+        let p = el.parentElement;
+        while (p) {
+          if (p.matches && p.matches('details.daily-fold')) ancestors.push(p);
+          p = p.parentElement;
+        }
+        const prevAncestors = ancestors.map(a => a.open);
+        ancestors.forEach(a => { a.open = true; });
+        await sleep(50);
+        const prev = el.open;
+        el.open = false; const closed = await waitFor(el, 'none');
+        el.open = true; const opened = await waitFor(el, ROT);
+        el.open = false; const closedAgain = await waitFor(el, 'none');
+        el.open = prev;
+        ancestors.forEach((a, i) => { a.open = prevAncestors[i]; });
+        return { closed, opened, closedAgain };
+      };
+      const daily = [];
+      for (const el of document.querySelectorAll('details.daily-fold')) {
+        daily.push({ id: el.id || '(tanpa id)', ...(await cycleDaily(el)) });
+      }
+      document.querySelectorAll('details.daily-fold').forEach(el => { el.open = false; });
+
+      const openBtn = document.getElementById('openAdvancedBtn');
+      if (openBtn) openBtn.click();
+      await sleep(300);
+      const inspector = [];
+      for (const el of document.querySelectorAll('details.inspector-accordion')) {
+        const panel = el.closest('.inspector-tab-panel');
+        const key = panel ? panel.getAttribute('data-inspector-panel') : null;
+        if (key) {
+          const tab = document.querySelector('[data-inspector-tab="' + key + '"]');
+          if (tab) { tab.click(); await sleep(150); }
+        }
+        const label = (el.querySelector('.inspector-accordion-title') || {}).textContent || '';
+        const prev = el.open;
+        el.open = false; const closed = await waitFor(el, 'none');
+        el.open = true; const opened = await waitFor(el, ROT);
+        el.open = false; const closedAgain = await waitFor(el, 'none');
+        el.open = prev;
+        inspector.push({ label: label.trim(), closed, opened, closedAgain });
+      }
+      const closeBtn = document.getElementById('closeAdvancedBtn');
+      if (closeBtn) closeBtn.click();
+      await sleep(200);
+      const sheet = document.getElementById('advancedStudioSheet');
+      const column = document.getElementById('inspectorColumn');
+      return {
+        daily,
+        inspector,
+        dailyAllClosed: Array.from(document.querySelectorAll('details.daily-fold')).every(el => !el.open),
+        advancedClosed: !column || !column.classList.contains('is-advanced-open')
+      };
+    });
+    if (folds.daily.length < 3) errors.push(`blok daily-fold ditemukan: ${folds.daily.length} (harus 3)`);
+    if (folds.inspector.length < 4) errors.push(`blok inspector-accordion ditemukan: ${folds.inspector.length} (harus 4)`);
+    for (const f of folds.daily) {
+      for (const [key, label, want] of [['closed', 'tertutup', 'none'], ['opened', 'terbuka', FOLD_ROT], ['closedAgain', 'ditutup lagi', 'none']]) {
+        if (f[key] !== want) errors.push(`lipat #${f.id} ${label}: ${f[key]} (harus ${want})`);
+      }
+    }
+    folds.inspector.forEach((f, i) => {
+      const name = f.label || ('#' + (i + 1));
+      for (const [key, label, want] of [['closed', 'tertutup', 'none'], ['opened', 'terbuka', FOLD_ROT], ['closedAgain', 'ditutup lagi', 'none']]) {
+        if (f[key] !== want) errors.push(`inspector[${name}] ${label}: ${f[key]} (harus ${want})`);
+      }
+    });
+    if (!folds.dailyAllClosed) errors.push('daily-fold tidak kembali tertutup setelah uji');
+    if (!folds.advancedClosed) errors.push('Atur Lanjutan tidak tertutup setelah uji lipat');
+    if (!errors.length) foldSummary = `lipat: ${folds.daily.length} daily-fold + ${folds.inspector.length} inspector-accordion OK`;
+  } catch (e) {
+    errors.push('uji lipat gagal: ' + String(e && e.message ? e.message : e).slice(0, 300));
+  }
+
   const metrics = () => page.evaluate(() => {
     const dom = Array.from(document.querySelectorAll('canvas'));
     const active = window.__canvases.filter(c => c.width > 0 && c.height > 0);
@@ -454,10 +548,11 @@ async function main() {
     clockAfter,
     audioState,
     mic: micSummary,
+    folds: foldSummary,
     perClick
   };
   if (jsonOut) fs.writeFileSync(jsonOut, JSON.stringify(result, null, 2));
-  console.log(`webkit-smoke: OK (iPhone 390x844 DPR3, ${clickMs.length}x Surprise, maks ${result.maxClickMs} ms, kanvas ${baselinePx} -> ${finalMetrics.activeCanvasPx} px, AudioContext ${finalMetrics.audioCtxCreated} (state ${audioState.state}${audioState.hasAudioSession ? ', audioSession ' + audioState.audioSession : ', audioSession n/a'}), pratinjau ${clockBefore || '?'} -> ${clockAfter || '?'}, ${micSummary})`);
+  console.log(`webkit-smoke: OK (iPhone 390x844 DPR3, ${clickMs.length}x Surprise, maks ${result.maxClickMs} ms, kanvas ${baselinePx} -> ${finalMetrics.activeCanvasPx} px, AudioContext ${finalMetrics.audioCtxCreated} (state ${audioState.state}${audioState.hasAudioSession ? ', audioSession ' + audioState.audioSession : ', audioSession n/a'}), pratinjau ${clockBefore || '?'} -> ${clockAfter || '?'}, ${micSummary}, ${foldSummary})`);
 }
 
 try {

@@ -4812,7 +4812,7 @@ body.is-record-mode .stage-placeholder {
   transition: transform 180ms ease;
 }
 
-.inspector-accordion[open] .inspector-accordion-chevron {
+.inspector-accordion[open] > .inspector-accordion-summary .inspector-accordion-chevron {
   transform: rotate(180deg);
 }
 
@@ -6774,7 +6774,7 @@ body.is-record-mode.record-playing .record-overlay {
   transition: transform 150ms ease;
 }
 
-.daily-fold[open] .daily-fold-chevron {
+.daily-fold[open] > .daily-fold-summary .daily-fold-chevron {
   transform: rotate(180deg);
 }
 
