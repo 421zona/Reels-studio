@@ -3082,7 +3082,8 @@ import {resolveIconDef, detectThemeCategory, keywordContextAllowed, keywordMatch
               sampleRate: ctx && ctx.sampleRate ? ctx.sampleRate : 0,
               lastUnlockAt: lastUnlockAt,
               lastUnlockEvent: lastUnlockEvent,
-              voPlaying: !!previewVoSource
+              voPlaying: !!previewVoSource,
+              audioSessionType: (typeof navigator !== 'undefined' && navigator.audioSession) ? navigator.audioSession.type : null
             };
           }
 
@@ -10639,12 +10640,32 @@ import {resolveIconDef, detectThemeCategory, keywordContextAllowed, keywordMatch
             box.className = 'audio-debug-box';
             document.body.appendChild(box);
           }
+          var micPermission = 'n/a';
+          var bindMicPermission = function () {
+            try {
+              if (typeof navigator === 'undefined' || !navigator.permissions || typeof navigator.permissions.query !== 'function') return;
+              var req = navigator.permissions.query({ name: 'microphone' });
+              if (!req || typeof req.then !== 'function') return;
+              req.then(function (status) {
+                if (!status) return;
+                micPermission = status.state || 'unknown';
+                try {
+                  status.onchange = function () { micPermission = status.state || 'unknown'; };
+                } catch (_) {}
+              }, function () { micPermission = 'n/a'; });
+            } catch (_) {
+              micPermission = 'n/a';
+            }
+          };
+          bindMicPermission();
           var update = function () {
             var info = SoundEngine.getAudioDebugInfo ? SoundEngine.getAudioDebugInfo() : null;
             if (!info) return;
             var when = info.lastUnlockAt ? new Date(info.lastUnlockAt).toLocaleTimeString() : '-';
             box.textContent = 'ctx.state: ' + info.state +
               '\nsampleRate: ' + (info.sampleRate || '-') +
+              '\naudioSession.type: ' + (info.audioSessionType || 'n/a') +
+              '\nmic permission: ' + micPermission +
               '\nunlock: ' + when + ' · ' + (info.lastUnlockEvent || '-') +
               '\nVO: ' + (info.voPlaying ? 'ya' : 'tidak');
           };

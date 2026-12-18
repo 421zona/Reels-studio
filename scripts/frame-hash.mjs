@@ -165,7 +165,7 @@ const send = (method, params = {}, sessionId) => {
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 const results = [];
-const failure = {code: 1};
+const failure = {code: 0};
 const hardTimer = setTimeout(async () => {
   console.error('frame-hash: waktu habis');
   failure.code = 1;

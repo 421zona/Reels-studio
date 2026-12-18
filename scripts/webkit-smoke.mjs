@@ -394,6 +394,8 @@ async function main() {
     if (recorded.name.indexOf('uji-upload.wav') !== -1) errors.push('VO unggahan masih terpakai setelah rekaman');
     if (!recorded.status.includes('siap')) errors.push(`status setelah rekam: ${recorded.status}`);
     if (recorded.replayHidden) errors.push('tombol Dengar tersembunyi setelah rekam');
+    if (!recorded.debug.includes('audioSession.type: playback')) errors.push('debug box tidak menampilkan audioSession.type playback');
+    if (!recorded.debug.includes('mic permission:')) errors.push('debug box tidak menampilkan mic permission');
     await page.locator('#voReplayBtn').click();
     await page.waitForTimeout(600);
     const afterReplay = await page.evaluate(() => ({
