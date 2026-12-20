@@ -6,26 +6,16 @@
 // halaman ini punya loop animasi, jadi dump-dom di VPS kadang menggantung
 // atau membuang DOM sebelum render selesai (flaky). Dengan CDP kita bisa
 // menunggu halaman siap, membaca DOM, lalu memanggil hook ?debug=frame.
-import {spawn, spawnSync} from 'node:child_process';
+import {spawn} from 'node:child_process';
 import fs from 'node:fs';
 import http from 'node:http';
 import os from 'node:os';
 import path from 'node:path';
+import {findBrowser} from './find-browser.mjs';
 
 const root = path.resolve(import.meta.dirname, '..');
 const dist = path.join(root, 'dist');
-const candidates = [
-  process.env.CHROME_BIN,
-  'google-chrome',
-  'google-chrome-stable',
-  'chromium',
-  'chromium-browser',
-].filter(Boolean);
-
-const chrome = candidates.find((candidate) => {
-  if (candidate.includes('/')) return fs.existsSync(candidate);
-  return spawnSync('which', [candidate], {encoding: 'utf8'}).status === 0;
-});
+const chrome = findBrowser();
 if (!chrome) {
   console.error('smoke-test: browser tidak ditemukan. Set CHROME_BIN ke path Chrome/Chromium.');
   process.exit(1);
@@ -168,6 +158,80 @@ const VO_UX_PROBE_EXPRESSION = `(async () => {
   return JSON.stringify(out);
 })()`;
 
+// Skrip init: matikan service worker (reload di tengah tes) + penghitung
+// track.stop() mikrofon untuk memverifikasi rekaman benar-benar berhenti.
+const INIT_SCRIPT = `try {
+  navigator.serviceWorker.register = function () { return Promise.resolve(null); };
+  navigator.serviceWorker.addEventListener = function () {};
+} catch (e) {}
+(function () {
+  window.__voMicSpy = {gum: 0, stops: 0};
+  try {
+    var md = navigator.mediaDevices;
+    if (md && typeof md.getUserMedia === 'function') {
+      var orig = md.getUserMedia.bind(md);
+      md.getUserMedia = function (c) {
+        window.__voMicSpy.gum += 1;
+        return orig(c).then(function (stream) {
+          stream.getTracks().forEach(function (t) {
+            var s = t.stop.bind(t);
+            t.stop = function () { window.__voMicSpy.stops += 1; return s(); };
+          });
+          return stream;
+        });
+      };
+    }
+  } catch (e) {}
+})();`;
+
+// Probe tombol "Tahan untuk Rekam": pointerup DI LUAR tombol (window) harus
+// menghentikan rekaman + track.stop(), dan tap singkat < 0,4 dtk ditolak.
+const VO_HOLD_PROBE_EXPRESSION = `(async () => {
+  const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+  const out = {during: {}, afterWindowRelease: {}, shortTap: {}};
+  const btnAt = (i) => document.querySelector('#voSlideList .vo-hold-btn[data-vo-hold="' + i + '"]');
+  const state = () => window.__debugVoState();
+  for (const id of ['dailyMoreOptions', 'voiceOverCard']) { const d = document.getElementById(id); if (d) d.open = true; }
+  await sleep(200);
+  const holdBtn = btnAt(1);
+  if (!holdBtn) { out.error = 'tombol slide 2 tidak ada'; return JSON.stringify(out); }
+  holdBtn.dispatchEvent(new PointerEvent('pointerdown', {bubbles: true, pointerId: 21, pointerType: 'touch', isPrimary: true}));
+  for (let i = 0; i < 40 && !state().recording; i += 1) await sleep(100);
+  out.during = {recording: state().recording, stops: window.__voMicSpy.stops, label: holdBtn.textContent};
+  await sleep(1200);
+  window.dispatchEvent(new PointerEvent('pointerup', {bubbles: true, pointerId: 21, pointerType: 'touch', isPrimary: true}));
+  for (let i = 0; i < 100 && !state().clips[1]; i += 1) await sleep(100);
+  out.afterWindowRelease = {
+    recording: state().recording,
+    clipSec: state().clips[1] ? state().clips[1].durationSec : 0,
+    stops: window.__voMicSpy.stops,
+    status: ((document.getElementById('voRecordStatus') || {}).textContent || '').trim()
+  };
+  const btn2 = btnAt(2);
+  btn2.dispatchEvent(new PointerEvent('pointerdown', {bubbles: true, pointerId: 22, pointerType: 'touch', isPrimary: true}));
+  for (let i = 0; i < 40 && !state().recording; i += 1) await sleep(50);
+  window.dispatchEvent(new PointerEvent('pointerup', {bubbles: true, pointerId: 22, pointerType: 'touch', isPrimary: true}));
+  await sleep(900);
+  out.shortTap = {
+    recording: state().recording,
+    clip: state().clips[2],
+    status: ((document.getElementById('voRecordStatus') || {}).textContent || '').trim()
+  };
+  // Lepas tepat di tombol: event naik ke window juga (jalur stop ganda).
+  const btn3 = btnAt(3);
+  btn3.dispatchEvent(new PointerEvent('pointerdown', {bubbles: true, pointerId: 23, pointerType: 'touch', isPrimary: true}));
+  for (let i = 0; i < 40 && !state().recording; i += 1) await sleep(100);
+  await sleep(1100);
+  btn3.dispatchEvent(new PointerEvent('pointerup', {bubbles: true, pointerId: 23, pointerType: 'touch', isPrimary: true}));
+  for (let i = 0; i < 100 && !state().clips[3]; i += 1) await sleep(100);
+  out.buttonRelease = {
+    recording: state().recording,
+    clipSec: state().clips[3] ? state().clips[3].durationSec : 0,
+    status: ((document.getElementById('voRecordStatus') || {}).textContent || '').trim()
+  };
+  return JSON.stringify(out);
+})()`;
+
 function newProfile() {
   // Profil unik menghindari Chrome meneruskan URL ke instance lain yang sudah jalan.
   return fs.mkdtempSync(path.join(os.tmpdir(), 'reels-smoke-'));
@@ -186,6 +250,10 @@ function runBrowserChecks() {
       ...(process.env.SMOKE_SANDBOX === '1' ? [] : ['--no-sandbox']),
       '--disable-gpu',
       '--disable-dev-shm-usage',
+      // Mikrofon palsu untuk fase uji "Tahan untuk Rekam" (klip tidak pernah
+      // dikirim ke mana pun; hanya dipakai untuk memverifikasi stop/track.stop).
+      '--use-fake-ui-for-media-stream',
+      '--use-fake-device-for-media-stream',
       `--user-data-dir=${profileDir}`,
       '--remote-debugging-pipe',
       'about:blank',
@@ -290,6 +358,7 @@ function runBrowserChecks() {
       let optionCount = 0;
       let frameCount = 0;
       let voUx = null;
+      let voHold = null;
       try {
         mark('attach');
         const created = await send('Target.createTarget', {url: 'about:blank'});
@@ -302,7 +371,7 @@ function runBrowserChecks() {
         // location.reload() di tengah pemeriksaan. Matikan registrasinya untuk
         // sesi uji ini saja; yang diuji DOM dan render ekspornya.
         await send('Page.addScriptToEvaluateOnNewDocument', {
-          source: "try { navigator.serviceWorker.register = function () { return Promise.resolve(null); }; navigator.serviceWorker.addEventListener = function () {}; } catch (e) {}",
+          source: INIT_SCRIPT,
         }, sessionId);
 
         // --- Fase 1: halaman utama ---
@@ -433,13 +502,56 @@ function runBrowserChecks() {
             }
           }
         }
+        // --- Fase 4: tombol "Tahan untuk Rekam" (stop lewat window + tap singkat) ---
+        mark('navigate-hold');
+        const loadedHold = waitEvent('Page.loadEventFired', 30000);
+        await send('Page.navigate', {url: baseUrl + '?debug=frame'}, sessionId);
+        await loadedHold;
+        let holdReady = false;
+        for (let i = 0; i < 80 && !holdReady; i += 1) {
+          const chk = await send('Runtime.evaluate', {
+            expression: "typeof window.__debugVoState === 'function' && document.querySelectorAll('#voSlideList .vo-hold-btn').length === 6",
+            returnByValue: true,
+          }, sessionId, 15000);
+          holdReady = !!(chk.result && chk.result.value);
+          if (!holdReady) await sleep(250);
+        }
+        if (!holdReady) {
+          errors.push('UX VO rekam: halaman ?debug=frame tidak siap untuk uji tahan-rekam');
+        } else {
+          mark('hold');
+          let hold = null;
+          try {
+            const res = await send('Runtime.evaluate', {expression: VO_HOLD_PROBE_EXPRESSION, returnByValue: true, awaitPromise: true}, sessionId, 45000);
+            hold = JSON.parse(res.result && res.result.value);
+          } catch (error) {
+            errors.push('UX VO rekam: probe gagal — ' + String(error.message || error));
+          }
+          if (hold) {
+            voHold = hold;
+            if (hold.error) {
+              errors.push('UX VO rekam: ' + hold.error);
+            } else {
+              if (!hold.during.recording) errors.push('UX VO rekam: recorder tidak mulai saat pointerdown');
+              if (hold.afterWindowRelease.recording) errors.push('UX VO rekam: pointerup di window tidak menghentikan rekaman');
+              if (!(hold.afterWindowRelease.clipSec > 0)) errors.push('UX VO rekam: klip tidak tersimpan setelah pointerup di window');
+              if (!(hold.afterWindowRelease.stops >= 1)) errors.push('UX VO rekam: track mikrofon tidak di-stop (track.stop)');
+              if (hold.shortTap.recording) errors.push('UX VO rekam: tap singkat masih merekam');
+              if (hold.shortTap.clip) errors.push('UX VO rekam: tap singkat < 0,4 dtk menyimpan klip');
+              if (!/Tahan tombol lebih lama/i.test(hold.shortTap.status || '')) errors.push('UX VO rekam: hint tap singkat tidak muncul ("' + hold.shortTap.status + '")');
+              if (!hold.buttonRelease) errors.push('UX VO rekam: skenario stop di tombol tidak dijalankan');
+              else if (hold.buttonRelease.recording) errors.push('UX VO rekam: lepas di tombol (jalur stop ganda) membuat rekaman tidak berhenti');
+              else if (!(hold.buttonRelease.clipSec > 0)) errors.push('UX VO rekam: klip hilang saat stop lewat tombol (clipIdx ter-reset)');
+            }
+          }
+        }
         if (pageErrors.length) {
           for (const text of pageErrors.slice(0, 5)) errors.push('error JS: ' + text);
         }
       } catch (error) {
         errors.push('smoke: ' + String(error.message || error));
       }
-      finish({errors, optionCount, frameCount, voUx});
+      finish({errors, optionCount, frameCount, voUx, voHold});
     })();
   });
 }
@@ -467,7 +579,10 @@ try {
     const voNote = result.voUx && result.voUx.pacing && result.voUx.pacing.after
       ? `, UX VO ${result.voUx.cards} kartu · pacing ${result.voUx.pacing.after}`
       : '';
-    console.log(`smoke-test: OK (DOM render, ${result.optionCount} opsi, ${result.frameCount} frame ekspor${voNote}, tanpa error CSP/uncaught/console.error)`);
+    const holdNote = result.voHold && result.voHold.afterWindowRelease && result.voHold.afterWindowRelease.clipSec > 0
+      ? `, tahan-rekam stop ${String(result.voHold.afterWindowRelease.clipSec.toFixed(1))} dtk · track.stop ${result.voHold.afterWindowRelease.stops}x · tap singkat ditolak`
+      : '';
+    console.log(`smoke-test: OK (DOM render, ${result.optionCount} opsi, ${result.frameCount} frame ekspor${voNote}${holdNote}, tanpa error CSP/uncaught/console.error)`);
   }
 } catch (error) {
   console.error('smoke-test: GAGAL —', error.message);

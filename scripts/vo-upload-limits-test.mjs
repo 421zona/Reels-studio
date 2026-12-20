@@ -2,6 +2,7 @@
 // dan audio 150 dtk harus ditolak dengan pesan; state VO lama tetap utuh.
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
+import { findBrowser } from './find-browser.mjs';
 import http from 'node:http';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -83,9 +84,14 @@ function listen() {
 async function main() {
   const port = await listen();
   const baseUrl = `http://127.0.0.1:${port}/`;
-  browser = await chromium.launch({
-    executablePath: process.env.CHROME_BIN || undefined
-  });
+  // Browser: CHROME_BIN → Chrome/Chromium sistem → chromium Playwright,
+  // memakai deteksi yang sama dengan scripts/smoke-test.mjs.
+  const chrome = findBrowser();
+  if (!chrome) {
+    console.error('vo-upload-test: browser tidak ditemukan. Set CHROME_BIN ke path Chrome/Chromium.');
+    process.exit(1);
+  }
+  browser = await chromium.launch({ executablePath: chrome });
   const context = await browser.newContext({
     serviceWorkers: 'block',
     viewport: { width: 390, height: 844 },

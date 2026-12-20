@@ -162,6 +162,7 @@ async function main() {
       Object.defineProperty(navigator, 'audioSession', { get() { return fakeSession; }, configurable: true });
     } catch (_) {}
     window.__voGumCalls = [];
+    window.__voTrackStops = 0;
     const fakeGum = function () {
       window.__voGumCalls.push(navigator.audioSession.type);
       if (window.__voGumFailNext) {
@@ -171,7 +172,11 @@ async function main() {
       if (navigator.audioSession.type !== 'play-and-record') {
         return Promise.reject(new DOMException('Permission denied', 'NotAllowedError'));
       }
-      return Promise.resolve({ getTracks() { return [{ stop() {} }]; } });
+      return Promise.resolve({
+        getTracks() {
+          return [{ stop() { window.__voTrackStops = (window.__voTrackStops || 0) + 1; } }];
+        }
+      });
     };
     try {
       Object.defineProperty(navigator, 'mediaDevices', { get() { return { getUserMedia: fakeGum }; }, configurable: true });
@@ -472,9 +477,11 @@ async function main() {
     if (recordingSession.gumCalls[0] !== 'play-and-record') {
       errors.push(`getUserMedia dipanggil saat audioSession: ${recordingSession.gumCalls[0]} (harus play-and-record)`);
     }
+    // Tahan > 0,4 dtk supaya bukan dianggap tap singkat.
+    await page.waitForTimeout(800);
+    // Lepas jari DI LUAR tombol: pointerup dikirim ke window.
     await page.evaluate(() => {
-      const btn = document.querySelector('#voSlideList .vo-hold-btn[data-vo-hold="0"]');
-      btn.dispatchEvent(new PointerEvent('pointerup', {bubbles: true, pointerId: 1, pointerType: 'touch'}));
+      window.dispatchEvent(new PointerEvent('pointerup', {bubbles: true, pointerId: 1, pointerType: 'touch'}));
     });
     await page.waitForFunction(() => {
       const s = document.getElementById('voRecordStatus');
@@ -490,6 +497,8 @@ async function main() {
       replayHidden: !!(document.getElementById('voReplayBtn') || {}).hidden,
       clipRowHidden: !!document.querySelector('#voSlideList .vo-slide-item[data-vo-slide="0"] .vo-clip-row').hidden,
       clipDur: (document.querySelector('#voSlideList .vo-slide-item[data-vo-slide="0"] .vo-clip-dur') || {}).textContent || '',
+      trackStops: window.__voTrackStops || 0,
+      recording: !!(document.getElementById('voRecordStatus') || {}).classList && document.getElementById('voRecordStatus').classList.contains('is-recording'),
       debug: (document.getElementById('audioDebugBox') || {}).textContent || ''
     }));
     if (recorded.type !== 'playback') errors.push(`audioSession setelah rekam: ${recorded.type} (harus playback)`);
@@ -499,6 +508,8 @@ async function main() {
     if (!recorded.replayHidden) errors.push('tombol Dengar unggahan tidak tersembunyi saat hanya ada klip slide');
     if (recorded.clipRowHidden) errors.push('baris Putar/Hapus klip slide tidak tampil setelah rekam');
     if (!/\d/.test(recorded.clipDur)) errors.push(`indikator durasi klip kosong: "${recorded.clipDur}"`);
+    if (recorded.recording) errors.push('rekaman masih jalan setelah pointerup di window');
+    if (!(recorded.trackStops >= 1)) errors.push('track mikrofon tidak di-stop setelah pointerup di window');
     if (!recorded.debug.includes('audioSession.type: playback')) errors.push('debug box tidak menampilkan audioSession.type playback');
     if (!recorded.debug.includes('mic permission:')) errors.push('debug box tidak menampilkan mic permission');
     await page.evaluate(() => {
@@ -536,7 +547,30 @@ async function main() {
     }));
     if (failed.type !== 'playback') errors.push(`audioSession setelah getUserMedia gagal: ${failed.type}`);
     if (!failed.name.startsWith('1 slide terekam')) errors.push(`klip slide hilang setelah getUserMedia gagal: "${failed.name}"`);
-    micSummary = 'rekam VO per slide: play-and-record→playback, mime audio/mp4, putar klip OK, gagal→playback';
+    // Tap singkat (< 0,4 dtk) dianggap salah sentuh: tidak boleh menyimpan klip.
+    await page.evaluate(() => {
+      const btn = document.querySelector('#voSlideList .vo-hold-btn[data-vo-hold="2"]');
+      btn.dispatchEvent(new PointerEvent('pointerdown', {bubbles: true, pointerId: 3, pointerType: 'touch'}));
+    });
+    await page.waitForFunction(() => {
+      const s = document.getElementById('voRecordStatus');
+      return !!s && s.classList.contains('is-recording');
+    }, null, { timeout: 8000 });
+    await page.evaluate(() => {
+      window.dispatchEvent(new PointerEvent('pointerup', {bubbles: true, pointerId: 3, pointerType: 'touch'}));
+    });
+    await page.waitForFunction(() => {
+      const s = document.getElementById('voRecordStatus');
+      return !!s && s.textContent.includes('Tahan tombol lebih lama');
+    }, null, { timeout: 8000 });
+    const shortTap = await page.evaluate(() => ({
+      status: (document.getElementById('voRecordStatus') || {}).textContent || '',
+      clipRowHidden: !!document.querySelector('#voSlideList .vo-slide-item[data-vo-slide="2"] .vo-clip-row').hidden,
+      badge: (document.getElementById('voStateBadge') || {}).textContent || ''
+    }));
+    if (!shortTap.clipRowHidden) errors.push('tap singkat menyimpan klip');
+    if (!/^1\/6/.test(shortTap.badge)) errors.push(`klip bertambah setelah tap singkat: "${shortTap.badge}"`);
+    micSummary = 'rekam VO per slide: stop via pointerup window, track.stop, tap singkat ditolak';
   } catch (e) {
     errors.push('uji rekam VO gagal: ' + String(e && e.message ? e.message : e).slice(0, 300));
   }

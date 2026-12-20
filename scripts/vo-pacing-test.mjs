@@ -51,4 +51,27 @@ check('total tidak pernah di bawah 8 dtk', () => {
   assert.equal(built.boundaries[built.boundaries.length - 1], 8000);
 });
 
+check('durasi manual tidak memotong slide berklip VO', () => {
+  const targets = [2500, 2500, 2500, 2500, 2500, 2500];
+  const minima = [4300, 0, 0, 0, 0, 0];
+  const built = buildPacingBoundaries(targets, {overrideMs: 8000, minTargetsMs: minima});
+  const slide1 = built.boundaries[1] - built.boundaries[0];
+  const slide2 = built.boundaries[2] - built.boundaries[1];
+  assert.ok(slide1 >= 4300, `slide 1 ${slide1} ms < 4300 ms`);
+  assert.ok(slide2 < 2500, `slide tanpa klip boleh menyusut, dapat ${slide2} ms`);
+  assert.equal(built.totalMs, 8000);
+  assert.equal(built.boundaries[built.boundaries.length - 1], built.totalMs);
+});
+
+check('batas minimum klip menang atas total yang terlalu pendek', () => {
+  const targets = [2500, 2500, 2500, 2500, 2500, 2500];
+  const minima = [4300, 4300, 4300, 4300, 4300, 4300];
+  const built = buildPacingBoundaries(targets, {overrideMs: 8000, minTargetsMs: minima});
+  for (let i = 0; i < 6; i += 1) {
+    const dur = built.boundaries[i + 1] - built.boundaries[i];
+    assert.ok(dur >= 4300, `slide ${i + 1} ${dur} ms < 4300 ms`);
+  }
+  assert.equal(built.totalMs, 25800);
+});
+
 console.log(`vo-pacing-test: ${passed} kasus lolos`);

@@ -12,7 +12,7 @@ import {scheduleExtraFoley} from './audio/extra-foley.js';
 import {audioBufferToWavBase64} from './audio/wav.js';
 import {detectSceneBreaks, proportionalStarts, buildVoBoundaries, buildDuckingEnvelope, scheduleDuckEnvelope} from './audio/vo-sync.js';
 import {validateVoFileMeta, isVoDurationAllowed} from './audio/vo-limits.js';
-import {slideTargetMs, buildPacingBoundaries} from './audio/vo-pacing.js';
+import {slideTargetMs, buildPacingBoundaries, MAX_TOTAL_MS} from './audio/vo-pacing.js';
 import {getIconProfile, ICON_MAX_BY_DENSITY, ICON_SCENE_PRIORITY} from './audio/icon-profiles.js';
 import {SOUND_DENSITY_ORDER, SOUND_DENSITIES, DEFAULT_SOUND_DENSITY, DENSITY_KEEP_IDS, WHOOSH_ALLOWED_IDS, pickCueVoice, isWhooshSfx} from './audio/cue-rules.js';
 import './styles.css';
@@ -410,8 +410,23 @@ import {resolveIconDef, detectThemeCategory, keywordContextAllowed, keywordMatch
         }
 
         function applyPacingTimeline() {
-          var built = buildPacingBoundaries(buildSlidePacingTargets(), {overrideMs: durationOverrideMs});
+          var built = buildPacingBoundaries(buildSlidePacingTargets(), {
+            overrideMs: durationOverrideMs,
+            minTargetsMs: buildSlidePacingMinima()
+          });
           return applyTimelineFromBoundaries(built.boundaries);
+        }
+
+        // Batas minimum mutlak per slide: slide berklip VO tidak boleh lebih
+        // pendek dari durasi klip + 0,3 dtk, bahkan saat durasi manual dipersingkat.
+        function buildSlidePacingMinima() {
+          var out = [];
+          var clips = voSlideClips || [];
+          for (var i = 0; i < SCENES.length; i++) {
+            var clip = clips[i];
+            out.push(clip && clip.durationSec ? slideTargetMs('', clip.durationSec) : 0);
+          }
+          return out;
         }
 
         // Hitung ulang timeline + label + cue audio setelah teks slide atau
@@ -1186,6 +1201,7 @@ import {resolveIconDef, detectThemeCategory, keywordContextAllowed, keywordMatch
           voReplayBtn = document.getElementById('voReplayBtn');
           voReplayBtnLabel = document.getElementById('voReplayBtnLabel');
           voSlideListEl = document.getElementById('voSlideList');
+          voSourceNote = document.getElementById('voSourceNote');
           voPaceCheckBtn = document.getElementById('voPaceCheckBtn');
           voPaceStatus = document.getElementById('voPaceStatus');
           voRecordStatus = document.getElementById('voRecordStatus');
@@ -9407,6 +9423,7 @@ import {resolveIconDef, detectThemeCategory, keywordContextAllowed, keywordMatch
         // --- Voice Note per slide: satu klip AudioBuffer per kartu slide ---
         var voSlideClips = [null, null, null, null, null, null];
         var voSlideListEl = null;
+        var voSourceNote = null;
         var voPaceCheckBtn = null;
         var voPaceStatus = null;
         var voPaceSpeakSeq = 0;
@@ -9414,7 +9431,7 @@ import {resolveIconDef, detectThemeCategory, keywordContextAllowed, keywordMatch
         var voRecordingSceneIdx = -1;
         var voRecordingPending = false;
         var voRecordPendingStop = false;
-        var voSlideRecordLimitSec = 18;
+        var voSlideRecordLimitSec = 30;
 
         function hasSlideClips() {
           if (!voSlideClips) return false;
@@ -9649,8 +9666,13 @@ import {resolveIconDef, detectThemeCategory, keywordContextAllowed, keywordMatch
             setClassState(row, 'is-recording', isThis && voIsRecording);
             var holdBtn = row.querySelector('.vo-hold-btn');
             if (holdBtn) {
-              holdBtn.disabled = voIsRecording && isThis ? false : (voIsRecording || voRecordingPending);
+              // Jangan pernah menonaktifkan tombol yang sedang ditahan: tombol
+              // disabled berhenti menerima pointer event sehingga pointerup
+              // (stop) bisa hilang. Hanya tombol slide lain yang dimatikan.
+              holdBtn.disabled = !isThis && (voIsRecording || voRecordingPending);
               setClassState(holdBtn, 'is-holding', holding);
+              if (isThis && (voIsRecording || voRecordingPending)) holdBtn.setAttribute('aria-busy', 'true');
+              else holdBtn.removeAttribute('aria-busy');
               var holdText = t('voiceOver.holdToRecord') || 'Tahan untuk Rekam';
               if (holding) {
                 var elapsed = voRecordStartedAt ? (Date.now() - voRecordStartedAt) / 1000 : 0;
@@ -9716,6 +9738,18 @@ import {resolveIconDef, detectThemeCategory, keywordContextAllowed, keywordMatch
               statusLabel = t('voiceOver.clipCount', { count: countSlideClips() }) || (countSlideClips() + ' slide terekam');
             }
             narrationStatusName.textContent = statusLabel;
+          }
+          if (voSourceNote) {
+            var sourceText = '';
+            if (hasUpload) {
+              sourceText = t('voiceOver.sourceUpload', { name: uploadedNarrationName || (t('voiceOver.recordedName') || 'audio') })
+                || ('Sumber suara aktif: file unggahan “' + (uploadedNarrationName || 'audio') + '”. Rekaman per slide tidak dipakai.');
+            } else if (hasClips) {
+              sourceText = t('voiceOver.sourceSlides', { count: countSlideClips(), total: SCENES.length })
+                || ('Sumber suara aktif: rekaman per slide (' + countSlideClips() + '/' + SCENES.length + ' slide). File unggahan tidak dipakai.');
+            }
+            voSourceNote.hidden = !sourceText;
+            voSourceNote.textContent = sourceText;
           }
           if (voStateBadge) {
             if (voIsRecording) voStateBadge.textContent = t('voiceOver.stateRecording') || 'Merekam…';
@@ -10084,19 +10118,56 @@ import {resolveIconDef, detectThemeCategory, keywordContextAllowed, keywordMatch
         }
 
         // --- Rekam voice note per slide: tahan untuk merekam ---
-        // Hentikan perekaman slide yang sedang berjalan (pointerup,
-        // pointercancel, atau batas 18 dtk).
+        // Tap lebih pendek dari ini dianggap salah sentuh dan tidak disimpan.
+        var VO_SHORT_TAP_SEC = 0.4;
+
+        // recordingIntentActive = jari masih menekan tombol; activeRecordingToken
+        // = nomor sesi. getUserMedia yang baru selesai setelah jari dilepas
+        // (mis. dialog izin OS) dibuang memakai token ini, bukan mulai merekam.
+        var recordingIntentActive = false;
+        var activeRecordingToken = 0;
+        var voRecordingLimitForSession = 30;
+        var voPointerWatchCleanup = null;
+
+        function stopStreamTracks(stream) {
+          if (!stream || typeof stream.getTracks !== 'function') return;
+          var tracks = stream.getTracks();
+          for (var i = 0; i < tracks.length; i++) {
+            try { tracks[i].stop(); } catch (_) {}
+          }
+        }
+
+        // Jatah rekaman satu slide: maksimal 30 dtk, tetapi total video tetap
+        // dijaga di bawah 120 dtk karena slide lain punya durasi sendiri.
+        function getSlideRecordLimitSec(sceneIdx) {
+          var targets = buildSlidePacingTargets();
+          var others = 0;
+          for (var i = 0; i < targets.length; i++) {
+            if (i !== sceneIdx) others += targets[i];
+          }
+          var budgetMs = MAX_TOTAL_MS - others - 500;
+          return Math.max(1, Math.min(voSlideRecordLimitSec, Math.floor(budgetMs / 1000)));
+        }
+
+        // Hentikan perekaman slide yang sedang berjalan (lepas jari, blur,
+        // ketukan kedua, atau batas otomatis).
         function stopSlideRecording() {
           if (voRecordTimer) {
             clearInterval(voRecordTimer);
             voRecordTimer = null;
           }
           if (!voIsRecording) return;
-          if (voMediaRecorder && voMediaRecorder.state && voMediaRecorder.state !== 'inactive') {
-            try {
-              voMediaRecorder.stop();
-              return;
-            } catch (_) {}
+          if (voMediaRecorder) {
+            if (voMediaRecorder.state && voMediaRecorder.state !== 'inactive') {
+              try {
+                voMediaRecorder.stop();
+                return;
+              } catch (_) {}
+            }
+            // stop() sudah diminta (state langsung 'inactive'): tunggu onstop,
+            // jangan reset nomor slide di sini. Dipanggil dua kali (pointerup
+            // tombol + penangkap window) tidak boleh menghilangkan clipIdx.
+            return;
           }
           voIsRecording = false;
           stopVoMicStream();
@@ -10104,31 +10175,101 @@ import {resolveIconDef, detectThemeCategory, keywordContextAllowed, keywordMatch
           syncVoiceOverUI();
         }
 
+        function clearPointerReleaseWatch() {
+          if (typeof voPointerWatchCleanup === 'function') {
+            try { voPointerWatchCleanup(); } catch (_) {}
+          }
+          voPointerWatchCleanup = null;
+        }
+
+        // Pasang penangkap lepas-jari sekali pakai di window: pointerup di luar
+        // tombol, pointercancel (gestur HP), atau blur (pindah aplikasi) tetap
+        // menghentikan rekaman.
+        function armPointerReleaseWatch(token, pointerId) {
+          clearPointerReleaseWatch();
+          var cleaned = false;
+          var onRelease;
+          var onBlur;
+          var cleanup = function () {
+            if (cleaned) return;
+            cleaned = true;
+            try { window.removeEventListener('pointerup', onRelease, true); } catch (_) {}
+            try { window.removeEventListener('pointercancel', onRelease, true); } catch (_) {}
+            try { window.removeEventListener('blur', onBlur, false); } catch (_) {}
+          };
+          onRelease = function (ev) {
+            if (ev && typeof ev.pointerId === 'number' && typeof pointerId === 'number' && ev.pointerId !== pointerId) return;
+            cleanup();
+            releaseRecordingIntent(token);
+          };
+          onBlur = function () {
+            cleanup();
+            releaseRecordingIntent(token);
+          };
+          try {
+            window.addEventListener('pointerup', onRelease, true);
+            window.addEventListener('pointercancel', onRelease, true);
+            window.addEventListener('blur', onBlur, false);
+          } catch (_) {}
+          voPointerWatchCleanup = cleanup;
+          return cleanup;
+        }
+
+        // Lepas jari: matikan intent, lalu hentikan recorder kalau sudah jalan
+        // atau biarkan .then membuang stream yang baru selesai izin.
+        function releaseRecordingIntent(token) {
+          if (typeof token === 'number' && token !== activeRecordingToken) return;
+          recordingIntentActive = false;
+          voRecordPendingStop = true;
+          if (voIsRecording) {
+            stopSlideRecording();
+            return;
+          }
+          if (voRecordingPending) return;
+        }
+
         // Satu tombol "Tahan untuk Rekam" per kartu slide. pointerdown mulai
-        // merekam, pointerup/pointercancel selesai; touch-action: none di CSS
+        // merekam, lepas di mana saja menghentikan; touch-action: none di CSS
         // menjaga gestur ini tidak bentrok dengan scroll di HP.
         function bindHoldToRecord(btn, sceneIdx) {
           var started = false;
+          var btnToken = 0;
+
+          // Tahan sentuh lama di HP tidak boleh memunculkan menu konteks.
+          safeOn(btn, 'contextmenu', function (ev) {
+            if (ev && typeof ev.preventDefault === 'function') ev.preventDefault();
+          });
+
           safeOn(btn, 'pointerdown', function (ev) {
             if (ev && typeof ev.preventDefault === 'function') ev.preventDefault();
-            if (voIsRecording || voRecordingPending) return;
+            // Pengaman ganda: kalau status masih merekam, ketukan ini = stop,
+            // bukan memulai sesi kedua.
+            if (voIsRecording || voRecordingPending) {
+              releaseRecordingIntent(activeRecordingToken);
+              return;
+            }
+            if (started) return;
             started = true;
-            beginSlideRecording(sceneIdx);
+            var pid = ev && typeof ev.pointerId === 'number' ? ev.pointerId : null;
+            if (pid !== null && typeof btn.setPointerCapture === 'function') {
+              try { btn.setPointerCapture(pid); } catch (_) {}
+            }
+            beginSlideRecording(sceneIdx, pid);
+            btnToken = activeRecordingToken;
           });
+
           var finish = function () {
             if (!started) return;
             started = false;
-            endSlideRecording(sceneIdx);
+            releaseRecordingIntent(btnToken);
           };
           safeOn(btn, 'pointerup', finish);
           safeOn(btn, 'pointercancel', finish);
-          safeOn(btn, 'pointerleave', function () {
-            if (started && (voIsRecording || voRecordingPending)) finish();
-          });
           safeOn(btn, 'keydown', function (ev) {
             if (ev && (ev.key === ' ' || ev.key === 'Enter') && !ev.repeat && !started) {
               started = true;
-              beginSlideRecording(sceneIdx);
+              beginSlideRecording(sceneIdx, null);
+              btnToken = activeRecordingToken;
             }
           });
           safeOn(btn, 'keyup', function (ev) {
@@ -10151,21 +10292,16 @@ import {resolveIconDef, detectThemeCategory, keywordContextAllowed, keywordMatch
           onFail();
         }
 
-        function endSlideRecording(sceneIdx) {
-          if (voRecordingSceneIdx !== sceneIdx) return;
-          if (voRecordingPending) {
-            // Izin mikrofon belum dijawab: batalkan begitu getUserMedia selesai.
-            voRecordPendingStop = true;
+        function beginSlideRecording(sceneIdx, pointerId) {
+          if (!SCENES[sceneIdx]) return;
+
+          // Pengaman ganda: status merekam yang tersisa (event stop hilang)
+          // dihentikan oleh ketukan berikutnya.
+          if (voIsRecording || voRecordingPending) {
+            releaseRecordingIntent(activeRecordingToken);
+            if (voIsRecording) stopSlideRecording();
             return;
           }
-          if (voIsRecording) stopSlideRecording();
-        }
-
-        function beginSlideRecording(sceneIdx) {
-          if (voIsRecording || voRecordingPending) return;
-          if (!SCENES[sceneIdx]) return;
-          stopVoiceOverPlayback();
-          if (voIsSpeaking) stopPaceCheckSpeech();
 
           // Cek dukungan dulu — pesan jelas, tanpa error tak tertangani.
           var hasMediaDevices = typeof navigator !== 'undefined' && navigator.mediaDevices && typeof navigator.mediaDevices.getUserMedia === 'function';
@@ -10175,24 +10311,47 @@ import {resolveIconDef, detectThemeCategory, keywordContextAllowed, keywordMatch
             return;
           }
 
-          voRecordingSceneIdx = sceneIdx;
+          var limitSec = getSlideRecordLimitSec(sceneIdx);
+          if (limitSec < 1) {
+            setVoRecordStatus('error', t('voiceOver.voTooLong') || 'Suara narasi lebih dari 119,4 dtk (batas video 120 dtk). Pilih file yang lebih pendek.');
+            return;
+          }
+
+          stopVoiceOverPlayback();
+          if (voIsSpeaking) stopPaceCheckSpeech();
+
+          activeRecordingToken += 1;
+          var token = activeRecordingToken;
+          recordingIntentActive = true;
           voRecordPendingStop = false;
           voRecordingPending = true;
-          // Izin mikrofon diminta hanya saat tombol pertama kali ditekan.
-          // Safari iOS: getUserMedia dipanggil sinkron di handler pointer dan
-          // audioSession harus 'play-and-record' (mode 'playback' bisa gagal).
+          voRecordingSceneIdx = sceneIdx;
+          voRecordingLimitForSession = limitSec;
+          armPointerReleaseWatch(token, pointerId);
+
+          // Izin mikrofon diminta hanya saat tombol ditekan. Safari iOS:
+          // getUserMedia dipanggil sinkron di handler pointer dan audioSession
+          // harus 'play-and-record' (mode 'playback' bisa gagal).
           try {
             voMicSessionActive = true;
             setVoiceOverAudioSessionType('play-and-record');
             navigator.mediaDevices.getUserMedia({ audio: true }).then(function (stream) {
-              voMediaStream = stream;
-              if (!voRecordingPending || voRecordingSceneIdx !== sceneIdx) {
-                voRecordingPending = false;
-                stopVoMicStream();
-                voRecordingSceneIdx = -1;
-                syncVoiceOverUI();
+              // Jari sudah dilepas (atau sesi dibatalkan) sebelum izin dijawab:
+              // matikan track segera, jangan mulai recorder, jangan simpan klip.
+              if (token !== activeRecordingToken || !recordingIntentActive || voRecordPendingStop) {
+                stopStreamTracks(stream);
+                if (token === activeRecordingToken) {
+                  voRecordingPending = false;
+                  voRecordingSceneIdx = -1;
+                  voMediaStream = null;
+                  voMicSessionActive = false;
+                  setVoiceOverAudioSessionType('playback');
+                  clearPointerReleaseWatch();
+                  setVoRecordStatus('notice', t('voiceOver.clipPermissionReady') || 'Izin mikrofon aktif. Tahan tombol lagi untuk mulai merekam.');
+                }
                 return;
               }
+              voMediaStream = stream;
               voRecordedChunks = [];
               var mime = pickVoiceOverMimeType();
               var recorder = null;
@@ -10205,6 +10364,7 @@ import {resolveIconDef, detectThemeCategory, keywordContextAllowed, keywordMatch
                   voRecordingPending = false;
                   stopVoMicStream();
                   voRecordingSceneIdx = -1;
+                  clearPointerReleaseWatch();
                   setVoRecordStatus('error', t('voiceOver.recordingUnsupported') || 'Perangkat atau browser ini belum mendukung rekaman mikrofon.');
                   return;
                 }
@@ -10224,22 +10384,28 @@ import {resolveIconDef, detectThemeCategory, keywordContextAllowed, keywordMatch
 
               recorder.onerror = function () {
                 voIsRecording = false;
+                recordingIntentActive = false;
                 if (voRecordTimer) {
                   clearInterval(voRecordTimer);
                   voRecordTimer = null;
                 }
                 stopVoMicStream();
+                clearPointerReleaseWatch();
                 voRecordingSceneIdx = -1;
                 setVoRecordStatus('error', t('voiceOver.recordingFailed') || 'Rekaman suara tidak dapat dimulai pada perangkat ini.');
               };
 
               recorder.onstop = function () {
                 voIsRecording = false;
+                recordingIntentActive = false;
                 if (voRecordTimer) {
                   clearInterval(voRecordTimer);
                   voRecordTimer = null;
                 }
-                var elapsedSec = Math.max(0.2, Math.min(voSlideRecordLimitSec, (Date.now() - voRecordStartedAt) / 1000));
+                clearPointerReleaseWatch();
+                var sessionLimit = voRecordingLimitForSession;
+                var rawElapsedSec = Math.max(0, (Date.now() - voRecordStartedAt) / 1000);
+                var elapsedSec = Math.min(sessionLimit, rawElapsedSec);
                 // Matikan track segera: indikator mikrofon HP ikut padam.
                 stopVoMicStream();
                 var clipIdx = voRecordingSceneIdx;
@@ -10247,6 +10413,12 @@ import {resolveIconDef, detectThemeCategory, keywordContextAllowed, keywordMatch
                 voMediaRecorder = null;
                 var chunks = voRecordedChunks;
                 voRecordedChunks = [];
+                // Salah sentuh / tap singkat: buang, jangan simpan klip.
+                if (rawElapsedSec < VO_SHORT_TAP_SEC) {
+                  setVoRecordStatus('notice', t('voiceOver.clipShortTap') || 'Tahan tombol lebih lama untuk merekam.');
+                  syncVoiceOverUI();
+                  return;
+                }
                 if (!chunks.length) {
                   setVoRecordStatus('notice', t('voiceOver.clipEmpty') || 'Rekaman terlalu pendek. Tekan dan tahan tombol lebih lama.');
                   syncVoiceOverUI();
@@ -10265,8 +10437,16 @@ import {resolveIconDef, detectThemeCategory, keywordContextAllowed, keywordMatch
                       decodeFail();
                       return;
                     }
-                    if (clipIdx < 0 || clipIdx >= voSlideClips.length) return;
-                    var dur = isFinite(decodedBuf.duration) ? Math.min(decodedBuf.duration, voSlideRecordLimitSec) : elapsedSec;
+                    if (decodedBuf.duration < VO_SHORT_TAP_SEC) {
+                      setVoRecordStatus('notice', t('voiceOver.clipShortTap') || 'Tahan tombol lebih lama untuk merekam.');
+                      syncVoiceOverUI();
+                      return;
+                    }
+                    if (clipIdx < 0 || clipIdx >= voSlideClips.length) {
+                      setVoRecordStatus('error', t('voiceOver.recordingFailed') || 'Rekaman suara tidak dapat dimulai pada perangkat ini.');
+                      return;
+                    }
+                    var dur = isFinite(decodedBuf.duration) ? Math.min(decodedBuf.duration, sessionLimit) : elapsedSec;
                     voSlideClips[clipIdx] = { buffer: decodedBuf, durationSec: dur, mime: blobType };
                     // Satu sumber aktif: rekaman slide menggantikan unggahan utuh.
                     clearUploadedNarrationState();
@@ -10290,17 +10470,22 @@ import {resolveIconDef, detectThemeCategory, keywordContextAllowed, keywordMatch
               voRecordTimer = setInterval(function () {
                 if (!voIsRecording) return;
                 var sec = (Date.now() - voRecordStartedAt) / 1000;
-                if (sec >= voSlideRecordLimitSec) {
-                  setVoRecordStatus('notice', t('voiceOver.clipLimit') || 'Rekaman per slide dibatasi 18 dtk dan berhenti otomatis.');
+                var limitNow = voRecordingLimitForSession;
+                if (sec >= limitNow) {
+                  setVoRecordStatus('notice', t('voiceOver.clipLimit', { seconds: limitNow }) || ('Rekaman per slide dibatasi ' + limitNow + ' dtk dan berhenti otomatis.'));
                   stopSlideRecording();
                   return;
                 }
                 syncVoiceOverUI();
               }, 250);
             }, function (err) {
-              voRecordingPending = false;
-              voRecordingSceneIdx = -1;
+              if (token === activeRecordingToken) {
+                recordingIntentActive = false;
+                voRecordingPending = false;
+                voRecordingSceneIdx = -1;
+              }
               stopVoMicStream();
+              clearPointerReleaseWatch();
               var errName = err && err.name ? String(err.name) : '';
               if (errName === 'NotAllowedError' || errName === 'PermissionDeniedError' || errName === 'SecurityError') {
                 setVoRecordStatus('error', t('voiceOver.recordingPermissionDenied') || 'Izin mikrofon ditolak. Aktifkan izin mikrofon di pengaturan browser lalu coba lagi.');
@@ -10311,9 +10496,11 @@ import {resolveIconDef, detectThemeCategory, keywordContextAllowed, keywordMatch
               }
             });
           } catch (_) {
+            recordingIntentActive = false;
             voRecordingPending = false;
             voRecordingSceneIdx = -1;
             stopVoMicStream();
+            clearPointerReleaseWatch();
             setVoRecordStatus('error', t('voiceOver.recordingUnsupported') || 'Perangkat atau browser ini belum mendukung rekaman mikrofon.');
           }
         }

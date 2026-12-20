@@ -880,7 +880,7 @@
     "clipDeleteAria": "Delete recording for slide {scene}",
     "clipReady": "Slide {scene} recording saved ({audio}s) · slide duration locked to {slide}s.",
     "clipDeleted": "Slide {scene} recording deleted. Duration follows the word count again.",
-    "clipLimit": "Each slide recording is capped at 18s and stops automatically.",
+    "clipLimit": "Each slide recording is capped at {seconds}s and stops automatically.",
     "clipEmpty": "Recording is too short. Press and hold the button longer.",
     "stateClips": "{count}/{total} slides",
     "clipCount": "{count} slides recorded",
@@ -893,7 +893,11 @@
     "paceHintAuto": "Text pace {seconds}s",
     "paceHintManual": "Manual {seconds}s",
     "paceHintLocked": "Follows recording {seconds}s",
-    "slideDurationFollowsVo": "{seconds}s (follows narration)"
+    "slideDurationFollowsVo": "{seconds}s (follows narration)",
+    "clipPermissionReady": "Microphone permission is on. Hold the button again to start recording.",
+    "clipShortTap": "Hold the button longer to record.",
+    "sourceSlides": "Active audio source: per-slide recordings ({count}/{total} slides). The uploaded file is not used.",
+    "sourceUpload": "Active audio source: uploaded file “{name}”. Per-slide recordings are not used."
   },
   "defaultHookPresets": [
     {

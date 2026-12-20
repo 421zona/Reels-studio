@@ -881,7 +881,7 @@
     "clipDeleteAria": "Hapus rekaman slide {scene}",
     "clipReady": "Rekaman slide {scene} tersimpan ({audio} dtk) · durasi slide dikunci {slide} dtk.",
     "clipDeleted": "Rekaman slide {scene} dihapus. Durasi slide kembali mengikuti jumlah kata.",
-    "clipLimit": "Rekaman per slide dibatasi 18 dtk dan berhenti otomatis.",
+    "clipLimit": "Rekaman per slide dibatasi {seconds} dtk dan berhenti otomatis.",
     "clipEmpty": "Rekaman terlalu pendek. Tekan dan tahan tombol lebih lama.",
     "stateClips": "{count}/{total} slide",
     "clipCount": "{count} slide terekam",
@@ -894,7 +894,11 @@
     "paceHintAuto": "Tempo teks {seconds} dtk",
     "paceHintManual": "Manual {seconds} dtk",
     "paceHintLocked": "Ikut rekaman {seconds} dtk",
-    "slideDurationFollowsVo": "{seconds} dtk (ikut narasi)"
+    "slideDurationFollowsVo": "{seconds} dtk (ikut narasi)",
+    "clipPermissionReady": "Izin mikrofon aktif. Tahan tombol lagi untuk mulai merekam.",
+    "clipShortTap": "Tahan tombol lebih lama untuk merekam.",
+    "sourceSlides": "Sumber suara aktif: rekaman per slide ({count}/{total} slide). File unggahan tidak dipakai.",
+    "sourceUpload": "Sumber suara aktif: file unggahan “{name}”. Rekaman per slide tidak dipakai."
   },
   "defaultHookPresets": [
     {
