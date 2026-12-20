@@ -5,7 +5,8 @@
 //   node scripts/ui-audit.mjs --json out.json --shots /tmp/ui-shot
 //
 // Chrome headless via CDP pipe, sama seperti scripts/smoke-test.mjs.
-import {spawn, spawnSync} from 'node:child_process';
+import {spawn} from 'node:child_process';
+import {findBrowser} from './find-browser.mjs';
 import fs from 'node:fs';
 import http from 'node:http';
 import os from 'node:os';
@@ -28,17 +29,7 @@ if (!fs.existsSync(path.join(dist, 'index.html'))) {
   process.exit(1);
 }
 
-const candidates = [
-  process.env.CHROME_BIN,
-  'google-chrome',
-  'google-chrome-stable',
-  'chromium',
-  'chromium-browser',
-].filter(Boolean);
-const chrome = candidates.find((candidate) => {
-  if (candidate.includes('/')) return fs.existsSync(candidate);
-  return spawnSync('which', [candidate], {encoding: 'utf8'}).status === 0;
-});
+const chrome = findBrowser();
 if (!chrome) {
   console.error('ui-audit: browser tidak ditemukan. Set CHROME_BIN ke path Chrome/Chromium.');
   process.exit(1);

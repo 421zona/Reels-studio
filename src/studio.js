@@ -383,7 +383,23 @@ import {resolveIconDef, detectThemeCategory, keywordContextAllowed, keywordMatch
           }
           syncDurationHint(total);
           syncDurationLabels(total);
+          syncStageProgressTicks();
           return total;
+        }
+
+        // Garis batas adegan di progress bar pratinjau mengikuti timeline nyata
+        // (auto-pacing / VO / durasi manual), bukan persentase static 20 dtk.
+        function syncStageProgressTicks() {
+          var wrap = typeof document !== 'undefined' ? document.querySelector('.stage-progress-ticks') : null;
+          if (!wrap) return;
+          var ticks = wrap.querySelectorAll('.stage-progress-tick');
+          var total = TOTAL_DURATION_MS > 0 ? TOTAL_DURATION_MS : BASE_DURATION_MS;
+          for (var i = 0; i < ticks.length; i++) {
+            var scene = SCENES[i + 1];
+            var start = scene && isFinite(scene.startMs) ? scene.startMs : 0;
+            var pct = Math.max(0, Math.min(100, (start / total) * 100));
+            ticks[i].style.left = pct.toFixed(2) + '%';
+          }
         }
 
         // Pilih jalur timeline yang benar: VO unggahan memegang batas adegan;
@@ -892,6 +908,7 @@ import {resolveIconDef, detectThemeCategory, keywordContextAllowed, keywordMatch
         var toggleIconFoleyLabel = null;
         var inspectorColumn = null;
         var openAdvancedBtn = null;
+        var resultOpenAdvancedBtn = null;
         var closeAdvancedBtn = null;
         var openHistoryBtn = null;
         var closeHistoryBtn = null;
@@ -1074,6 +1091,7 @@ import {resolveIconDef, detectThemeCategory, keywordContextAllowed, keywordMatch
           applyCustomThemeBtn = document.getElementById('applyCustomThemeBtn');
           inspectorColumn = document.getElementById('inspectorColumn');
           openAdvancedBtn = document.getElementById('openAdvancedBtn');
+          resultOpenAdvancedBtn = document.getElementById('resultOpenAdvancedBtn');
           closeAdvancedBtn = document.getElementById('closeAdvancedBtn');
           openHistoryBtn = document.getElementById('openHistoryBtn');
           closeHistoryBtn = document.getElementById('closeHistoryBtn');
@@ -2218,6 +2236,11 @@ import {resolveIconDef, detectThemeCategory, keywordContextAllowed, keywordMatch
           }
           safeOn(openAdvancedBtn, 'click', function () {
             setAdvancedPanelOpen(true);
+          });
+          safeOn(resultOpenAdvancedBtn, 'click', function () {
+            setAdvancedPanelOpen(true);
+            SoundEngine.unlock();
+            SoundEngine.play('click', false);
           });
           safeOn(closeAdvancedBtn, 'click', function () {
             setAdvancedPanelOpen(false);
@@ -9274,10 +9297,10 @@ import {resolveIconDef, detectThemeCategory, keywordContextAllowed, keywordMatch
           var issues = [];
           var fixTab = 'teks';
 
-          // (a) Durasi 15-22 detik
+          // (a) Durasi wajar 10-45 detik (auto-pacing singkat atau VO santai tidak diperingatkan)
           var durSec = TOTAL_DURATION_MS / 1000;
-          if (!isFinite(durSec) || durSec < 15 || durSec > 22) {
-            issues.push(t('exportCheck.durationOutOfRange', { seconds: durSec.toFixed(1) }) || ('Durasi video di luar rentang ideal 15–22 detik (' + durSec.toFixed(1) + ' dtk).'));
+          if (!isFinite(durSec) || durSec < 10 || durSec > 45) {
+            issues.push(t('exportCheck.durationOutOfRange', { seconds: durSec.toFixed(1) }) || ('Durasi video di luar rentang wajar 10–45 detik (' + durSec.toFixed(1) + ' dtk).'));
           }
 
           // (b) Ada Hook, 3 langkah, dan CTA + (c) Teks tidak kosong & tidak terlalu panjang
@@ -10952,16 +10975,16 @@ import {resolveIconDef, detectThemeCategory, keywordContextAllowed, keywordMatch
           }
 
           var panelLabels = getI18nValue(currentLang, 'studio.scenePanelLabels');
-          var timeRanges = getI18nValue(currentLang, 'studio.sceneTimeRanges');
           var defScenes = getI18nValue(currentLang, 'defaultScenes');
           for (var i = 0; i < SCENES.length; i++) {
             if (Array.isArray(panelLabels) && panelLabels[i]) {
               SCENES[i].panelLabel = panelLabels[i];
             }
-            // Label waktu hanya dipakai untuk durasi dasar. Tema yang lebih
-            // panjang dihitung ulang di bawah, jangan ditimpa string i18n.
-            if (Array.isArray(timeRanges) && timeRanges[i] && TOTAL_DURATION_MS === BASE_DURATION_MS) {
-              SCENES[i].timeRange = timeRanges[i];
+            // Label waktu selalu dari batas adegan nyata (auto-pacing / VO /
+            // durasi manual), bukan string i18n statis 20 dtk yang bisa
+            // menyesatkan saat total bukan 20 dtk.
+            if (isFinite(SCENES[i].startMs) && isFinite(SCENES[i].endMs)) {
+              SCENES[i].timeRange = formatSecondsLabel(SCENES[i].startMs) + '\u2013' + formatSecondsLabel(SCENES[i].endMs) + ' dtk';
             }
             if (Array.isArray(defScenes) && defScenes[i]) {
               SCENES[i].defaultText = defScenes[i];

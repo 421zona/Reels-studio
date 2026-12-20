@@ -116,11 +116,20 @@ const TIMELINE_EXPRESSION = `JSON.stringify((() => {
   return {totalMs: tl.totalMs, scenes: tl.scenes || []};
 })())`;
 
-const DOM_PROBE_EXPRESSION = `JSON.stringify({
-  title: document.title,
-  hasSelect: !!document.getElementById('dailyThemeSelect'),
-  options: document.querySelectorAll('#dailyThemeSelect option').length
-})`;
+const DOM_PROBE_EXPRESSION = `JSON.stringify((() => {
+  const openOf = (id) => { const el = document.getElementById(id); return el ? !!el.open : null; };
+  const textOf = (sel) => ((document.querySelector(sel) || {}).textContent || '').trim();
+  return {
+    title: document.title,
+    hasSelect: !!document.getElementById('dailyThemeSelect'),
+    options: document.querySelectorAll('#dailyThemeSelect option').length,
+    folds: {dailyTextFold: openOf('dailyTextFold'), dailyMoreOptions: openOf('dailyMoreOptions'), voiceOverCard: openOf('voiceOverCard')},
+    quickHint: textOf('.daily-quick-hint'),
+    surprise: textOf('#surpriseThemeBtn'),
+    resultAdvanced: textOf('#resultOpenAdvancedBtn'),
+    ticks: document.querySelectorAll('.stage-progress-tick').length
+  };
+})())`;
 
 // Probe UX Voice Over: label dwibahasa, tombol "Tahan untuk Rekam" per
 // slide, dan auto-pacing yang menghitung ulang saat teks slide berubah.
@@ -136,7 +145,10 @@ const VO_UX_PROBE_EXPRESSION = `(async () => {
     hold: ((document.querySelector('#voSlideList .vo-hold-btn') || {}).textContent || '').trim(),
     pace: ((document.getElementById('voPaceCheckBtn') || {}).textContent || '').trim(),
     note: ((document.querySelector('.vo-pace-note') || {}).textContent || '').trim(),
-    cards: document.querySelectorAll('#voSlideList [data-vo-slide]').length
+    cards: document.querySelectorAll('#voSlideList [data-vo-slide]').length,
+    hint: ((document.querySelector('.daily-quick-hint') || {}).textContent || '').trim(),
+    step: ((document.querySelector('#dailyTextFold .daily-fold-title') || {}).textContent || '').trim(),
+    resultAdvanced: ((document.getElementById('resultOpenAdvancedBtn') || {}).textContent || '').trim()
   });
   out.cards = document.querySelectorAll('#voSlideList [data-vo-slide]').length;
   out.langs.push(Object.assign({code: 'id'}, readLabels()));
@@ -155,6 +167,32 @@ const VO_UX_PROBE_EXPRESSION = `(async () => {
   out.pacing.after = ((document.querySelector('#voSlideList .vo-slide-dur') || {}).textContent || '').trim();
   out.pacing.sceneTime = ((document.querySelector('.scene-time') || {}).textContent || '').trim();
   out.pacing.hint = ((document.getElementById('durationHint') || {}).textContent || '').trim();
+  return JSON.stringify(out);
+})()`;
+
+// Probe garis batas adegan: posisi harus mengikuti batas pacing nyata dan
+// berubah saat teks slide (durasi) berubah.
+const PACE_TICKS_PROBE_EXPRESSION = `(async () => {
+  const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+  const read = () => Array.from(document.querySelectorAll('.stage-progress-tick')).map((t) => parseFloat(t.style.left));
+  const out = {before: read()};
+  const fold = document.getElementById('dailyTextFold');
+  if (fold) fold.open = true;
+  const input = document.querySelector('[data-scene-input="0"]');
+  if (input) {
+    input.value = Array(30).fill('kata').join(' ');
+    input.dispatchEvent(new Event('input', {bubbles: true}));
+  }
+  await sleep(900);
+  out.after = read();
+  const st = window.__debugVoState();
+  let acc = 0;
+  out.expected = [];
+  for (let i = 0; i < 5; i += 1) {
+    acc += st.targets[i];
+    out.expected.push(Math.round((acc / st.totalMs) * 10000) / 100);
+  }
+  out.totalMs = st.totalMs;
   return JSON.stringify(out);
 })()`;
 
@@ -359,6 +397,8 @@ function runBrowserChecks() {
       let frameCount = 0;
       let voUx = null;
       let voHold = null;
+      let onboarding = null;
+      let paceTicks = null;
       try {
         mark('attach');
         const created = await send('Target.createTarget', {url: 'about:blank'});
@@ -395,6 +435,20 @@ function runBrowserChecks() {
           if (!dom.hasSelect) errors.push('UI tema tidak render');
           optionCount = dom.options;
           if (optionCount < 20) errors.push(`terlalu sedikit opsi tema (${optionCount})`);
+          // Onboarding: kontrol sekunder harus terlipat saat muat awal, teks 3
+          // langkah sudah versi ringkas, dan kartu hasil punya tautan lanjutan.
+          if (dom.folds.dailyTextFold || dom.folds.dailyMoreOptions || dom.folds.voiceOverCard) {
+            errors.push('onboarding: panel opsi sekunder terbuka saat muat awal (' + JSON.stringify(dom.folds) + ')');
+          }
+          if (!/^1\. Pilih ide → 2\. Cek pratinjau → 3\. Unduh MP4\.$/.test(dom.quickHint || '')) {
+            errors.push(`onboarding: quickHint tidak sesuai ("${dom.quickHint}")`);
+          }
+          if (!/Acak Ide/.test(dom.surprise || '')) errors.push(`onboarding: tombol "Acak Ide" tidak muncul ("${dom.surprise}")`);
+          if (!/Buka Atur Lanjutan/.test(dom.resultAdvanced || '')) {
+            errors.push(`onboarding: tautan Atur Lanjutan di kartu hasil tidak ada ("${dom.resultAdvanced}")`);
+          }
+          if (dom.ticks !== 5) errors.push(`onboarding: garis progress ${dom.ticks}/5`);
+          onboarding = dom;
         }
 
         // --- Fase 2: render frame ekspor di tiap adegan (?debug=frame) ---
@@ -500,6 +554,13 @@ function runBrowserChecks() {
             if (probe.pacing.before === probe.pacing.after) {
               errors.push('UX VO: label durasi slide tidak berubah setelah teks diedit');
             }
+            // Teks onboarding ID & EN harus sejajar.
+            if (!/Pilih ide/.test(idL.hint || '') || !/Cek pratinjau/.test(idL.hint || '')) errors.push(`onboarding ID: quickHint "${idL.hint}"`);
+            if (!/Opsional/i.test(idL.step || '')) errors.push(`onboarding ID: label ubah teks "${idL.step}"`);
+            if (!/Buka Atur Lanjutan/.test(idL.resultAdvanced || '')) errors.push(`onboarding ID: tautan lanjutan "${idL.resultAdvanced}"`);
+            if (!/Pick an idea/.test(enL.hint || '') || !/Preview/.test(enL.hint || '')) errors.push(`onboarding EN: quickHint "${enL.hint}"`);
+            if (!/Optional/i.test(enL.step || '')) errors.push(`onboarding EN: label ubah teks "${enL.step}"`);
+            if (!/Open Advanced Settings/.test(enL.resultAdvanced || '')) errors.push(`onboarding EN: tautan lanjutan "${enL.resultAdvanced}"`);
           }
         }
         // --- Fase 4: tombol "Tahan untuk Rekam" (stop lewat window + tap singkat) ---
@@ -519,6 +580,30 @@ function runBrowserChecks() {
         if (!holdReady) {
           errors.push('UX VO rekam: halaman ?debug=frame tidak siap untuk uji tahan-rekam');
         } else {
+          // (b) garis batas adegan harus dinamis mengikuti batas pacing.
+          mark('pace-ticks');
+          let ticks = null;
+          try {
+            const res = await send('Runtime.evaluate', {expression: PACE_TICKS_PROBE_EXPRESSION, returnByValue: true, awaitPromise: true}, sessionId, 30000);
+            ticks = JSON.parse(res.result && res.result.value);
+          } catch (error) {
+            errors.push('pacing: probe garis progress gagal — ' + String(error.message || error));
+          }
+          if (ticks) {
+            paceTicks = ticks;
+            if (!Array.isArray(ticks.before) || ticks.before.length !== 5) {
+              errors.push('pacing: garis progress tidak lengkap (' + JSON.stringify(ticks.before) + ')');
+            } else if (!ticks.before.some((v, i) => Math.abs(v - ticks.after[i]) > 0.5)) {
+              errors.push('pacing: garis progress tidak berubah saat durasi slide berubah (masih statis)');
+            }
+            for (let i = 0; i < 5; i += 1) {
+              const got = ticks.after[i];
+              if (!(got > 0 && got < 100)) errors.push(`pacing: tick ${i + 1} di luar 0..100 (${got})`);
+              if (Math.abs(got - ticks.expected[i]) > 0.6) {
+                errors.push(`pacing: tick ${i + 1} ${got}% tidak sama dengan batas pacing ${ticks.expected[i]}%`);
+              }
+            }
+          }
           mark('hold');
           let hold = null;
           try {
@@ -551,7 +636,7 @@ function runBrowserChecks() {
       } catch (error) {
         errors.push('smoke: ' + String(error.message || error));
       }
-      finish({errors, optionCount, frameCount, voUx, voHold});
+      finish({errors, optionCount, frameCount, voUx, voHold, onboarding, paceTicks});
     })();
   });
 }
@@ -582,7 +667,10 @@ try {
     const holdNote = result.voHold && result.voHold.afterWindowRelease && result.voHold.afterWindowRelease.clipSec > 0
       ? `, tahan-rekam stop ${String(result.voHold.afterWindowRelease.clipSec.toFixed(1))} dtk · track.stop ${result.voHold.afterWindowRelease.stops}x · tap singkat ditolak`
       : '';
-    console.log(`smoke-test: OK (DOM render, ${result.optionCount} opsi, ${result.frameCount} frame ekspor${voNote}${holdNote}, tanpa error CSP/uncaught/console.error)`);
+    const tickNote = result.paceTicks && result.paceTicks.after && result.paceTicks.before
+      ? `, garis adegan ${result.paceTicks.before.map((v) => Math.round(v)).join('/')}% → ${result.paceTicks.after.map((v) => Math.round(v)).join('/')}%`
+      : '';
+    console.log(`smoke-test: OK (DOM render, ${result.optionCount} opsi, ${result.frameCount} frame ekspor${voNote}${holdNote}${tickNote}, tanpa error CSP/uncaught/console.error)`);
   }
 } catch (error) {
   console.error('smoke-test: GAGAL —', error.message);

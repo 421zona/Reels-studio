@@ -12,7 +12,7 @@
     <meta property="og:title" content="Reel Studio — Reels Faceless Tanpa Musik" />
     <meta
       property="og:description"
-      content="Buat reels 20 detik 1080×1920 tanpa wajah dan tanpa musik dalam tiga langkah: pilih tema, putar pratinjau, unduh MP4."
+      content="Buat reels 1080×1920 tanpa wajah dan tanpa musik dalam tiga langkah: pilih tema, putar pratinjau, unduh MP4."
     />
     <meta property="og:url" content="https://421zona.github.io/Reels-studio/" />
     <meta property="og:type" content="website" />
@@ -95,11 +95,11 @@
               <div class="stage-progress-track" aria-hidden="true">
                 <div class="stage-progress-fill" id="stageProgressFill"></div>
                 <div class="stage-progress-ticks">
-                  <span class="stage-progress-tick tick-15"></span>
-                  <span class="stage-progress-tick tick-35"></span>
-                  <span class="stage-progress-tick tick-515"></span>
-                  <span class="stage-progress-tick tick-685"></span>
-                  <span class="stage-progress-tick tick-85"></span>
+                  <span class="stage-progress-tick" data-progress-tick="1"></span>
+                  <span class="stage-progress-tick" data-progress-tick="2"></span>
+                  <span class="stage-progress-tick" data-progress-tick="3"></span>
+                  <span class="stage-progress-tick" data-progress-tick="4"></span>
+                  <span class="stage-progress-tick" data-progress-tick="5"></span>
                 </div>
               </div>
 
@@ -350,12 +350,12 @@
                   </svg>
                 </span>
                 <p class="stage-placeholder-title" id="stagePlaceholderTitle" data-i18n="stage.placeholderTitle">Preview akan muncul di sini</p>
-                <p class="stage-placeholder-hint" id="stagePlaceholderHint" data-i18n="stage.placeholderHint">Pilih tema atau tekan Surprise Me!</p>
+                <p class="stage-placeholder-hint" id="stagePlaceholderHint" data-i18n="stage.placeholderHint">Pilih tema atau tekan Acak Ide ✨</p>
               </div>
             </div>
             <div class="icon-foley-live-badge" id="iconFoleyLiveBadge" aria-live="polite">
               <span class="icon-foley-live-dot" aria-hidden="true"></span>
-              <span id="iconFoleyLiveText">Icon Foley aktif: Botol</span>
+              <span id="iconFoleyLiveText">Efek suara aktif: Botol</span>
             </div>
             <div class="stage-loading-overlay" id="stageLoadingOverlay" role="status" aria-live="polite" aria-hidden="true">
               <span class="stage-loading-spinner" aria-hidden="true"></span>
@@ -449,6 +449,7 @@
                     <span id="resultDownloadLabel" data-i18n="buttons.redownloadShort">Unduh ulang</span>
                   </a>
                 </div>
+                <button type="button" class="video-result-advanced-link" id="resultOpenAdvancedBtn" data-i18n="resultCard.openAdvanced">Ingin ubah teks atau tambah suara sendiri? Buka Atur Lanjutan</button>
                 <p class="video-result-saved-file" id="videoResultSavedFile"></p>
               </div>
             </div>
@@ -464,7 +465,7 @@
                 <div class="daily-header-top">
                   <div class="daily-brand">
                     <h1 class="daily-title" data-i18n="app.name">Reel Studio</h1>
-                    <p class="daily-subtitle" data-i18n="app.subtitle">20 dtk · Siap Reels</p>
+                    <p class="daily-subtitle" data-i18n="app.subtitle">Siap Reels · 9:16</p>
                   </div>
                   <div class="lang-toggle" role="group" data-i18n-aria="lang.switcherAria" aria-label="Pilih bahasa aplikasi">
                     <button type="button" class="lang-toggle-btn is-active" id="langBtnId" data-lang-btn="id" aria-pressed="true" data-i18n="lang.idLabel">ID</button>
@@ -472,14 +473,14 @@
                     <button type="button" class="lang-toggle-btn" id="langBtnEn" data-lang-btn="en" aria-pressed="false" data-i18n="lang.enLabel">EN</button>
                   </div>
                 </div>
-                <p class="daily-tagline" data-i18n="app.tagline">Buat Reels 20 detik tanpa wajah dan tanpa musik, langsung dari browser.</p>
+                <p class="daily-tagline" data-i18n="app.tagline">Buat Reels tanpa wajah &amp; tanpa musik, langsung dari HP.</p>
                 <ul class="daily-trust-strip" data-i18n-aria="app.trustAria" aria-label="Ciri video yang dihasilkan">
                   <li class="trust-pill" data-i18n="app.trustNoMusic">Tanpa musik</li>
                   <li class="trust-pill" data-i18n="app.trustNoFace">Tanpa wajah</li>
                   <li class="trust-pill" data-i18n="app.trustRatio">9:16</li>
                   <li class="trust-pill" data-i18n="app.trustFormat">MP4</li>
                 </ul>
-                <p class="daily-quick-hint" data-i18n="app.quickHint">1. Pilih ide → 2. Ubah teks → 3. Unduh MP4.</p>
+                <p class="daily-quick-hint" data-i18n="app.quickHint">1. Pilih ide → 2. Cek pratinjau → 3. Unduh MP4.</p>
               </div>
 
               <!-- LANGKAH 1: PILIH IDE -->
@@ -491,7 +492,7 @@
                   <path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3z" />
                   <path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8L19 15z" />
                 </svg>
-                <span data-i18n="buttons.surpriseMe">Surprise Me!</span>
+                <span data-i18n="buttons.surpriseMe">Acak Ide ✨</span>
               </button>
 
             <div class="field-group">
@@ -500,7 +501,7 @@
               </div>
               <select class="daily-theme-select" id="dailyThemeSelect" data-i18n-aria="daily.selectThemeAria" aria-label="Pilih tema Reels siap pakai">
                 <option value="">Pilih tema</option>
-                <option value="__surprise__">✨ Surprise tema</option>
+                <option value="__surprise__">✨ Acak tema</option>
               </select>
             </div>
 
@@ -518,7 +519,7 @@
               <!-- LANGKAH 2: UBAH TEKS (TERSembunyi default) -->
               <details class="daily-fold" id="dailyTextFold">
                 <summary class="daily-fold-summary">
-                  <span class="daily-fold-heading"><span class="daily-step-num" aria-hidden="true">2</span><span class="daily-fold-title" data-i18n="daily.stepText">Ubah teks</span></span>
+                  <span class="daily-fold-heading"><span class="daily-fold-title" data-i18n="daily.stepText">Ubah teks (Opsional)</span></span>
                   <span class="daily-fold-right">
                     <span class="daily-fold-meta" data-i18n="daily.stepTextMeta">6 adegan</span>
                     <svg class="daily-fold-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9" /></svg>
@@ -665,7 +666,7 @@
 
             <div class="field-group quick-hook-group" id="quickHookGroup" hidden>
               <div class="field-label-row">
-                <label class="field-label" for="quickHookSelect" data-i18n="daily.hookLabel">Hook (3 detik pertama)</label>
+                <label class="field-label" for="quickHookSelect" data-i18n="daily.hookLabel">Kalimat pembuka (3 dtk awal)</label>
               </div>
               <select class="daily-theme-select" id="quickHookSelect" data-i18n-aria="daily.hookAria" aria-label="Pilih teks hook pembuka"></select>
             </div>
@@ -751,7 +752,7 @@
                   <path d="M7 22l-4-4 4-4" />
                   <path d="M21 13v1a4 4 0 0 1-4 4H3" />
                 </svg>
-                <span data-i18n="buttons.changeHook">Ganti Hook</span>
+                <span data-i18n="buttons.changeHook">Ganti Kalimat Pembuka</span>
                 <span class="hook-cycle-index" id="cycleHookIndex">1/3</span>
               </button>
                   </div>
@@ -768,8 +769,8 @@
             </div>
 
                   <div class="field-group daily-chips-group">
-                    <span class="field-label" data-i18n="daily.surpriseChipsLabel">Yang diacak Surprise Me!</span>
-              <div class="surprise-chip-row" role="group" data-i18n-aria="chips.groupAria" aria-label="Pilihan yang diubah saat Surprise Me!">
+                    <span class="field-label" data-i18n="daily.surpriseChipsLabel">Yang diacak saat menekan Acak Ide ✨</span>
+              <div class="surprise-chip-row" role="group" data-i18n-aria="chips.groupAria" aria-label="Pilihan yang diubah saat Acak Ide ✨">
                 <button type="button" class="surprise-chip is-active" id="chipSurpriseSound" data-surprise-chip="sound" aria-pressed="true">
                   <svg class="surprise-chip-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                     <polyline points="20 6 9 17 4 12" />
@@ -780,7 +781,7 @@
                   <svg class="surprise-chip-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                     <polyline points="20 6 9 17 4 12" />
                   </svg>
-                  <span data-i18n="chips.vibe">Vibe</span>
+                  <span data-i18n="chips.vibe">Gaya</span>
                 </button>
                 <button type="button" class="surprise-chip is-active" id="chipSurpriseTema" data-surprise-chip="tema" aria-pressed="true">
                   <svg class="surprise-chip-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -907,10 +908,10 @@
               >
                 <div class="inspector-block">
                   <div class="section-heading-row">
-                    <h2 class="section-heading" data-i18n="studio.soundKitTitle">Sound Motion Kit</h2>
+                    <h2 class="section-heading" data-i18n="studio.soundKitTitle">Efek Suara (Tanpa Musik)</h2>
                     <span class="section-sub" id="soundKitActiveBadge">Mood aktif: Clean</span>
                   </div>
-                  <div class="sound-kit-grid" role="radiogroup" data-i18n-aria="studio.soundKitAria" aria-label="Pemilih Sound Motion Kit non-musik">
+                  <div class="sound-kit-grid" role="radiogroup" data-i18n-aria="studio.soundKitAria" aria-label="Pemilih efek suara non-musik">
                     <button type="button" class="sound-kit-btn sound-kit-btn--auto is-active" data-sound-kit-btn="auto" aria-pressed="true" data-i18n="studio.soundKitAuto">Otomatis</button>
                     <button type="button" class="sound-kit-btn" data-sound-kit-btn="snappy" aria-pressed="false">Snappy</button>
                     <button type="button" class="sound-kit-btn" data-sound-kit-btn="calm" aria-pressed="false">Calm</button>
@@ -944,7 +945,7 @@
                     <button type="button" class="btn btn-secondary" id="previewSoundKitBtn" data-i18n="studio.previewSoundKit">Dengar contoh</button>
                     <button type="button" class="btn btn-secondary btn-icon-foley-toggle is-active" id="toggleIconFoleyBtn" aria-pressed="true">
                       <span class="icon-foley-dot" aria-hidden="true"></span>
-                      <span id="toggleIconFoleyLabel" data-i18n="studio.iconFoleyOn">Icon Foley: Aktif</span>
+                      <span id="toggleIconFoleyLabel" data-i18n="studio.iconFoleyOn">Efek suara ikon: Aktif</span>
                     </button>
                   </div>
                   <p class="sound-kit-desc" id="soundKitDescText">Otomatis (Clean) · Klik halus, swish pendek, tap lembut · Variasi #1</p>
@@ -1212,7 +1213,7 @@
                     <path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3z" />
                     <path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8L19 15z" />
                   </svg>
-                  <span data-i18n="buttons.surpriseVisual">Surprise Visual!</span>
+                  <span data-i18n="buttons.surpriseVisual">Acak Tampilan ✨</span>
                 </button>
 
                 <div class="visual-active-card" aria-live="polite">
