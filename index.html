@@ -683,8 +683,10 @@
                     <div class="daily-fold-body vo-fold-body">
                       <div class="vo-fold-inner" id="voBody">
                         <p class="vo-hint" data-i18n="voiceOver.blockHint">
-                          Rekam atau unggah satu file suara. Durasi video dan awal tiap adegan mengikuti narasi; Sound Kit turun otomatis saat suara berbunyi.
+                          Rekam suara tiap slide seperti voice note, atau unggah satu file suara. Tanpa rekaman, durasi tiap slide dihitung otomatis dari jumlah kata. Sound Kit turun otomatis saat ada suara.
                         </p>
+                        <p class="vo-slide-title" data-i18n="voiceOver.slideListTitle">Rekam per slide (voice note)</p>
+                        <div class="vo-slide-list" id="voSlideList"></div>
                         <div class="vo-action-grid">
                           <button type="button" class="btn btn-secondary" id="voCopyScriptBtn" data-i18n="voiceOver.copyScript">Salin naskah</button>
                           <button type="button" class="btn btn-secondary btn-narration-upload" id="narrationUploadBtn">
@@ -695,15 +697,9 @@
                             </svg>
                             <span data-i18n="voiceOver.uploadFile">Unggah file suara</span>
                           </button>
-                          <button type="button" class="btn btn-primary vo-btn-record" id="voRecordBtn">
-                            <span id="voRecordBtnLabel">Rekam</span>
-                          </button>
                         </div>
                         <input type="file" id="narrationFileInput" class="narration-file-input" accept="audio/*" data-i18n-aria="studio.narrationInputAria" aria-label="Unggah file audio narasi opsional" />
                         <div class="vo-rec-actions" id="voRecActions">
-                          <button type="button" class="btn btn-secondary" id="voStopBtn" hidden>
-                            <span data-i18n="voiceOver.btnStop">Henti</span>
-                          </button>
                           <button type="button" class="btn btn-secondary" id="voReplayBtn" hidden>
                             <span id="voReplayBtnLabel">Dengar</span>
                           </button>
@@ -718,6 +714,11 @@
                         <textarea class="vo-script-fallback" id="voScriptFallback" rows="6" readonly hidden></textarea>
                         <p class="vo-sync-note" id="voSyncNote" role="status" aria-live="polite" hidden></p>
 
+                        <div class="vo-pace-help" id="voPaceCard">
+                          <button type="button" class="btn btn-secondary vo-pace-btn" id="voPaceCheckBtn" data-i18n="voiceOver.paceCheckBtn">Cek Tempo Baca (Pratinjau)</button>
+                          <p class="vo-pace-note" data-i18n="voiceOver.paceCheckNote">Suara pratinjau ini hanya untuk mengecek tempo baca dan tidak masuk ke file MP4.</p>
+                          <p class="vo-pace-status" id="voPaceStatus" role="status" aria-live="polite" hidden></p>
+                        </div>
                         <div class="vo-vol-grid">
                           <div class="vo-vol-row">
                             <div class="vo-vol-head">

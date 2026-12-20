@@ -132,6 +132,42 @@ const DOM_PROBE_EXPRESSION = `JSON.stringify({
   options: document.querySelectorAll('#dailyThemeSelect option').length
 })`;
 
+// Probe UX Voice Over: label dwibahasa, tombol "Tahan untuk Rekam" per
+// slide, dan auto-pacing yang menghitung ulang saat teks slide berubah.
+const VO_UX_PROBE_EXPRESSION = `(async () => {
+  const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+  const out = {langs: [], pacing: {}, cards: 0};
+  for (const id of ['dailyMoreOptions', 'voiceOverCard', 'dailyTextFold']) {
+    const d = document.getElementById(id);
+    if (d) d.open = true;
+  }
+  await sleep(200);
+  const readLabels = () => ({
+    hold: ((document.querySelector('#voSlideList .vo-hold-btn') || {}).textContent || '').trim(),
+    pace: ((document.getElementById('voPaceCheckBtn') || {}).textContent || '').trim(),
+    note: ((document.querySelector('.vo-pace-note') || {}).textContent || '').trim(),
+    cards: document.querySelectorAll('#voSlideList [data-vo-slide]').length
+  });
+  out.cards = document.querySelectorAll('#voSlideList [data-vo-slide]').length;
+  out.langs.push(Object.assign({code: 'id'}, readLabels()));
+  const enBtn = document.getElementById('langBtnEn');
+  if (enBtn) { enBtn.click(); await sleep(350); }
+  out.langs.push(Object.assign({code: 'en'}, readLabels()));
+  const idBtn = document.getElementById('langBtnId');
+  if (idBtn) { idBtn.click(); await sleep(350); }
+  const input = document.querySelector('[data-scene-input="0"]');
+  out.pacing.before = ((document.querySelector('#voSlideList .vo-slide-dur') || {}).textContent || '').trim();
+  if (input) {
+    input.value = Array(26).fill('kata').join(' ');
+    input.dispatchEvent(new Event('input', {bubbles: true}));
+  }
+  await sleep(700);
+  out.pacing.after = ((document.querySelector('#voSlideList .vo-slide-dur') || {}).textContent || '').trim();
+  out.pacing.sceneTime = ((document.querySelector('.scene-time') || {}).textContent || '').trim();
+  out.pacing.hint = ((document.getElementById('durationHint') || {}).textContent || '').trim();
+  return JSON.stringify(out);
+})()`;
+
 function newProfile() {
   // Profil unik menghindari Chrome meneruskan URL ke instance lain yang sudah jalan.
   return fs.mkdtempSync(path.join(os.tmpdir(), 'reels-smoke-'));
@@ -199,6 +235,13 @@ function runBrowserChecks() {
             const text = detail && detail.exception ? (detail.exception.description || detail.text) : 'exception';
             pageErrors.push(String(text).split('\n')[0]);
           }
+          if (message.method === 'Runtime.consoleAPICalled') {
+            const params = message.params || {};
+            if (params.type === 'error' || params.type === 'assert') {
+              const text = (params.args || []).map((arg) => (arg && (arg.value || arg.description)) || '').join(' ').slice(0, 300);
+              pageErrors.push('console.' + params.type + ': ' + text);
+            }
+          }
           const waiter = eventWaiters.get(message.method);
           if (waiter) {
             eventWaiters.delete(message.method);
@@ -246,6 +289,7 @@ function runBrowserChecks() {
       const errors = [];
       let optionCount = 0;
       let frameCount = 0;
+      let voUx = null;
       try {
         mark('attach');
         const created = await send('Target.createTarget', {url: 'about:blank'});
@@ -342,13 +386,60 @@ function runBrowserChecks() {
             }
           }
         }
+        // --- Fase 3: UX Voice Over (auto-pacing + label dwibahasa) ---
+        mark('navigate-vo');
+        const loadedVo = waitEvent('Page.loadEventFired', 30000);
+        await send('Page.navigate', {url: baseUrl}, sessionId);
+        await loadedVo;
+        let voReady = false;
+        for (let i = 0; i < 80 && !voReady; i += 1) {
+          const check = await send('Runtime.evaluate', {
+            expression: "document.querySelectorAll('#voSlideList [data-vo-slide]').length === 6 && !!document.getElementById('voPaceCheckBtn')",
+            returnByValue: true,
+          }, sessionId, 15000);
+          voReady = !!(check.result && check.result.value);
+          if (!voReady) await sleep(250);
+        }
+        if (!voReady) {
+          errors.push('UX VO: kartu slide / tombol Cek Tempo Baca tidak render');
+        } else {
+          mark('vo-ux');
+          let probe = null;
+          try {
+            const res = await send('Runtime.evaluate', {expression: VO_UX_PROBE_EXPRESSION, returnByValue: true, awaitPromise: true}, sessionId, 30000);
+            probe = JSON.parse(res.result && res.result.value);
+          } catch (error) {
+            errors.push('UX VO: probe gagal — ' + String(error.message || error));
+          }
+          if (probe) {
+            voUx = {cards: probe.cards, langs: probe.langs, pacing: probe.pacing};
+            const idL = probe.langs.find((l) => l.code === 'id') || {};
+            const enL = probe.langs.find((l) => l.code === 'en') || {};
+            if (probe.cards !== 6) errors.push(`UX VO: kartu slide ${probe.cards}/6`);
+            if (!/Cek Tempo Baca/i.test(idL.pace || '')) errors.push('UX VO: label ID "Cek Tempo Baca" tidak muncul');
+            if (!/tidak masuk ke file MP4/i.test(idL.note || '')) errors.push('UX VO: catatan pratinjau ID tidak muncul');
+            if (!/Hold to Record/i.test(enL.hold || '')) errors.push('UX VO: tombol "Hold to Record" EN tidak muncul');
+            if (!/Reading Pace Check/i.test(enL.pace || '')) errors.push('UX VO: label EN "Reading Pace Check" tidak muncul');
+            if (!/not included in the MP4/i.test(enL.note || '')) errors.push('UX VO: catatan pratinjau EN tidak muncul');
+            if (!/Tahan untuk Rekam/i.test(idL.hold || '')) errors.push('UX VO: tombol "Tahan untuk Rekam" ID tidak muncul');
+            if (!/10\s*dtk/.test(probe.pacing.after || '')) {
+              errors.push(`UX VO: auto-pacing 26 kata harus 10 dtk, dapat "${probe.pacing.after}"`);
+            }
+            if (!/^0[–-]10/.test(probe.pacing.sceneTime || '')) {
+              errors.push(`UX VO: waktu slide pertama tidak ikut pacing ("${probe.pacing.sceneTime}")`);
+            }
+            if (probe.pacing.before === probe.pacing.after) {
+              errors.push('UX VO: label durasi slide tidak berubah setelah teks diedit');
+            }
+          }
+        }
         if (pageErrors.length) {
           for (const text of pageErrors.slice(0, 5)) errors.push('error JS: ' + text);
         }
       } catch (error) {
         errors.push('smoke: ' + String(error.message || error));
       }
-      finish({errors, optionCount, frameCount});
+      finish({errors, optionCount, frameCount, voUx});
     })();
   });
 }
@@ -373,7 +464,10 @@ try {
     }
   }
   if (result) {
-    console.log(`smoke-test: OK (DOM render, ${result.optionCount} opsi, ${result.frameCount} frame ekspor, tanpa error CSP/uncaught)`);
+    const voNote = result.voUx && result.voUx.pacing && result.voUx.pacing.after
+      ? `, UX VO ${result.voUx.cards} kartu · pacing ${result.voUx.pacing.after}`
+      : '';
+    console.log(`smoke-test: OK (DOM render, ${result.optionCount} opsi, ${result.frameCount} frame ekspor${voNote}, tanpa error CSP/uncaught/console.error)`);
   }
 } catch (error) {
   console.error('smoke-test: GAGAL —', error.message);

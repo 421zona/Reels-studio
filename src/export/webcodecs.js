@@ -33,7 +33,7 @@ export function exportVideoViaWebCodecs(params) {
     }
 
     var backdropCanvas = buildVideoBackdropCanvas(theme);
-    var hasAudio = !!(support.audioConfig && (soundEnabled || uploadedNarrationBuffer || (hasActiveRecordedVoiceOver() && recordedVoiceOverBuffer)));
+    var hasAudio = !!(support.audioConfig && (soundEnabled || uploadedNarrationBuffer || hasActiveRecordedVoiceOver()));
     var targetSampleRate = support.audioConfig && support.audioConfig.sampleRate === 44100 ? 44100 : 48000;
     var fps = 30;
     var totalFrames = Math.round((TOTAL_DURATION_MS / 1000) * fps);

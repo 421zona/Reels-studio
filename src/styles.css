@@ -4578,12 +4578,6 @@ body.is-record-mode .stage-placeholder {
   border-radius: 10px;
 }
 
-.vo-btn-record.is-recording {
-  background-color: #9A3E36;
-  border-color: #9A3E36;
-  color: #FFFFFF;
-}
-
 .vo-status-box {
   margin: 0;
   padding: 8px 10px;
@@ -6937,9 +6931,6 @@ body.is-record-mode.record-playing .record-overlay {
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 6px;
 }
-.vo-action-grid #voRecordBtn {
-  grid-column: 1 / -1;
-}
 .vo-action-grid .btn {
   display: inline-flex;
   align-items: center;
@@ -6956,6 +6947,162 @@ body.is-record-mode.record-playing .record-overlay {
   width: 14px;
   height: 14px;
   flex-shrink: 0;
+}
+/* Alat bantu cek tempo baca (speechSynthesis) — bukan opsi Voice Over. */
+.vo-pace-help {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 8px 9px;
+  border: 1px dashed var(--border);
+  border-radius: 10px;
+  background-color: var(--panel-bg);
+}
+.vo-pace-btn {
+  align-self: flex-start;
+  min-height: 36px;
+  padding: 6px 10px;
+  border-radius: 9px;
+  font-size: 11.4px;
+}
+.vo-pace-note {
+  margin: 0;
+  font-size: 10.8px;
+  line-height: 1.4;
+  color: var(--ink-muted);
+}
+.vo-pace-status {
+  margin: 0;
+  font-size: 11px;
+  line-height: 1.4;
+  font-weight: 600;
+  color: var(--sage-action);
+}
+.vo-slide-title {
+  margin: 2px 0 0;
+  font-size: 11.6px;
+  font-weight: 700;
+  color: var(--ink);
+}
+.vo-slide-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.vo-slide-item {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px 9px;
+  border: 1px solid var(--border-subtle);
+  border-radius: 10px;
+  background-color: var(--panel-bg);
+}
+.vo-slide-item.is-recording {
+  border-color: var(--sage-action);
+  background-color: var(--sage-soft);
+}
+.vo-slide-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+.vo-slide-name {
+  font-size: 11.4px;
+  font-weight: 700;
+  color: var(--ink);
+  min-width: 0;
+}
+.vo-slide-dur {
+  flex: 0 0 auto;
+  font-size: 10.6px;
+  font-weight: 600;
+  color: var(--ink-muted);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+.vo-slide-text {
+  margin: 0;
+  padding: 6px 8px;
+  border-radius: 8px;
+  background-color: var(--input-bg);
+  border: 1px solid var(--border-subtle);
+  font-size: 12.4px;
+  line-height: 1.45;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+.vo-slide-text.is-empty {
+  color: var(--ink-muted);
+  font-style: italic;
+}
+.vo-hold-btn {
+  width: 100%;
+  min-height: 46px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  border: 1px solid var(--sage-action);
+  background-color: var(--ui-card-bg);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 12.6px;
+  font-weight: 700;
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  cursor: pointer;
+}
+.vo-hold-btn.is-holding {
+  background-color: var(--sage-action);
+  border-color: var(--sage-action);
+  color: #fff;
+}
+.vo-hold-btn:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+.vo-clip-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+.vo-clip-dur {
+  flex: 0 0 auto;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--sage-action);
+  font-variant-numeric: tabular-nums;
+}
+.vo-clip-btn {
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 34px;
+  padding: 4px 6px;
+  border-radius: 9px;
+  border: 1px solid var(--border);
+  background-color: var(--input-bg);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 11.2px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.vo-clip-btn.is-active {
+  background-color: var(--sage-soft);
+  border-color: var(--sage-action);
+}
+.vo-slide-note {
+  margin: 0;
+  font-size: 10.8px;
+  line-height: 1.4;
+  color: var(--ink-muted);
+}
+.vo-slide-note.is-error {
+  color: #b03a2e;
+  font-weight: 600;
 }
 .vo-rec-actions {
   display: flex;

@@ -13,6 +13,7 @@
     "smoke": "node scripts/smoke-test.mjs",
     "webkit-smoke": "node scripts/webkit-smoke.mjs",
     "vo-upload-test": "node scripts/vo-upload-limits-test.mjs",
+    "vo-pacing-test": "node scripts/vo-pacing-test.mjs",
     "security-audit": "node scripts/security-audit.mjs"
   },
   "dependencies": {

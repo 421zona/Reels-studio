@@ -28,9 +28,12 @@ export function renderMixedVideoAudioBuffer(params) {
       var offline = new OfflineCtx(2, frameCount, sr);
       var masterInput = attachMasterBus(offline);
 
-      // Satu sumber suara narasi: unggahan menang atas rekaman mic.
+      // Satu sumber suara narasi: unggahan menang atas klip slide.
       var voBuffer = uploadedNarrationBuffer ||
         (hasActiveRecordedVoiceOver() ? recordedVoiceOverBuffer : null);
+      // Voice note per slide: [{buffer, startMs}] — tiap klip dijadwalkan
+      // tepat di awal slide-nya, dengan fade linear 40 ms di awal & akhir.
+      var voSlideClips = Array.isArray(params.voSlideClips) ? params.voSlideClips : [];
 
       // Build true 2-channel stereo noise buffers for non-musical ambience, ripple & 1-per-transition whoosh
       var effectiveKitGain = getEffectiveSoundKitGain();
@@ -125,6 +128,33 @@ export function renderMixedVideoAudioBuffer(params) {
         voSrc.connect(voGain);
         voGain.connect(masterInput);
         voSrc.start(0);
+      }
+
+      // Klip voice note per slide. Fade 40 ms (anti-pop) di kedua ujung;
+      // mimeType rekaman (webm/mp4) sudah didekode jadi AudioBuffer sebelum ini.
+      // Sound Kit sudah turun lewat getEffectiveSoundKitGain() saat VO aktif.
+      if (voSlideClips.length && voiceOverVolume > 0.001) {
+        var clipFade = 0.04;
+        for (var vc = 0; vc < voSlideClips.length; vc++) {
+          var clip = voSlideClips[vc];
+          if (!clip || !clip.buffer || !(clip.buffer.duration > 0)) continue;
+          var clipStart = Math.max(0, (Number(clip.startMs) || 0) / 1000);
+          var clipDur = clip.buffer.duration;
+          if (clipStart >= durationSec) continue;
+          if (clipStart + clipDur > durationSec) clipDur = Math.max(0.05, durationSec - clipStart);
+          var clipSrc = offline.createBufferSource();
+          clipSrc.buffer = clip.buffer;
+          var clipGain = offline.createGain();
+          var fadeInEnd = clipStart + Math.min(clipFade, clipDur / 2);
+          var fadeOutStart = Math.max(fadeInEnd, clipStart + clipDur - clipFade);
+          clipGain.gain.setValueAtTime(0, clipStart);
+          clipGain.gain.linearRampToValueAtTime(voiceOverVolume, fadeInEnd);
+          clipGain.gain.setValueAtTime(voiceOverVolume, fadeOutStart);
+          clipGain.gain.linearRampToValueAtTime(0, clipStart + clipDur);
+          clipSrc.connect(clipGain);
+          clipGain.connect(masterInput);
+          clipSrc.start(clipStart, 0, clipDur);
+        }
       }
 
       var resolved = false;

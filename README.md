@@ -9,8 +9,9 @@ Aplikasi studio motion graphic vertikal **9:16 (1080×1920)** untuk membuat Reel
 - **Mode Harian & Mode Studio**: Pilihan tema siap pakai, *Surprise Me!*, kustomisasi teks/ikon/gaya visual, dan *Antrean 7 Hari*.
 - **Audio Non-Musik (Web Audio API)**: Sound Motion Kit & 3-layer Icon Foley sintetis lokal di browser tanpa file eksternal.
 - **Voice Over Opsional (Mode Studio → Suara & Alat)**:
-  - *Mode A (Rekam Suara)*: Rekam suara langsung dari mikrofon (`MediaRecorder`), izin mikrofon hanya diminta saat tombol Rekam ditekan, dan dapat digabung ke ekspor MP4 bersama Sound Kit dengan kontrol volume terpisah.
-  - *Mode B (Teks-ke-Suara)*: Narasi pratinjau lewat `speechSynthesis` (khusus pratinjau, tidak masuk ke file MP4) dengan validasi QC Syariat (59 istilah terlarang).
+  - *Rekam per slide (voice note)*: Tahan tombol "Tahan untuk Rekam" di kartu slide (teleprompter di atas tombol), izin mikrofon diminta saat pertama kali ditekan, dan track mikrofon langsung dihentikan setelah rekaman. Durasi slide otomatis dikunci ke durasi klip + 0,3 dtk, lalu klip dijadwalkan di awal slide masing-masing saat ekspor dengan fade 40 ms (anti-pop) bersama Sound Kit.
+  - *Auto-pacing*: Slide tanpa rekaman memakai durasi otomatis dari jumlah kata (`maks 2,5 dtk ; kata / 2,6`), dihitung ulang saat teks berubah, saat *Surprise Me!*, atau saat rekaman slide dihapus.
+  - *Cek Tempo Baca (Pratinjau)*: Alat bantu `speechSynthesis` untuk mengecek tempo baca — suaranya tidak masuk ke file MP4 dan tetap melewati validasi QC Syariat (59 istilah terlarang).
 - **Ekspor MP4 Stereo 1080×1920**: Dirender langsung di browser (WebCodecs / MediaRecorder + `mp4-muxer`) beserta generator caption & hashtag.
 - **QC Syariat & Riwayat Lokal**: Pemeriksaan konten otomatis dan penyimpanan riwayat & antrean secara lokal di `localStorage`.
 - **Dwibahasa (ID | EN)**: Pergantian bahasa instan dan tersimpan otomatis.

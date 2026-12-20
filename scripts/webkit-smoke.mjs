@@ -452,7 +452,11 @@ async function main() {
       document.getElementById('dailyMoreOptions').open = true;
       document.getElementById('voiceOverCard').open = true;
     });
-    await page.locator('#voRecordBtn').click();
+    // Voice note per slide: tahan tombol rekam slide 1 (pointerdown → pointerup).
+    await page.evaluate(() => {
+      const btn = document.querySelector('#voSlideList .vo-hold-btn[data-vo-hold="0"]');
+      btn.dispatchEvent(new PointerEvent('pointerdown', {bubbles: true, pointerId: 1, pointerType: 'touch'}));
+    });
     await page.waitForFunction(() => {
       const s = document.getElementById('voRecordStatus');
       return !!s && s.classList.contains('is-recording');
@@ -468,11 +472,14 @@ async function main() {
     if (recordingSession.gumCalls[0] !== 'play-and-record') {
       errors.push(`getUserMedia dipanggil saat audioSession: ${recordingSession.gumCalls[0]} (harus play-and-record)`);
     }
-    await page.locator('#voStopBtn').click();
+    await page.evaluate(() => {
+      const btn = document.querySelector('#voSlideList .vo-hold-btn[data-vo-hold="0"]');
+      btn.dispatchEvent(new PointerEvent('pointerup', {bubbles: true, pointerId: 1, pointerType: 'touch'}));
+    });
     await page.waitForFunction(() => {
       const s = document.getElementById('voRecordStatus');
       const n = document.getElementById('narrationStatusName');
-      return !!s && s.classList.contains('is-ready') && !!n && n.textContent.startsWith('Rekaman mikrofon');
+      return !!s && s.classList.contains('is-ready') && !!n && n.textContent.startsWith('1 slide terekam');
     }, null, { timeout: 15000 });
     await page.waitForTimeout(500);
     const recorded = await page.evaluate(() => ({
@@ -481,30 +488,44 @@ async function main() {
       name: (document.getElementById('narrationStatusName') || {}).textContent || '',
       status: (document.getElementById('voRecordStatus') || {}).textContent || '',
       replayHidden: !!(document.getElementById('voReplayBtn') || {}).hidden,
+      clipRowHidden: !!document.querySelector('#voSlideList .vo-slide-item[data-vo-slide="0"] .vo-clip-row').hidden,
+      clipDur: (document.querySelector('#voSlideList .vo-slide-item[data-vo-slide="0"] .vo-clip-dur') || {}).textContent || '',
       debug: (document.getElementById('audioDebugBox') || {}).textContent || ''
     }));
     if (recorded.type !== 'playback') errors.push(`audioSession setelah rekam: ${recorded.type} (harus playback)`);
     if (recorded.recMime !== 'audio/mp4') errors.push(`mime rekaman: ${recorded.recMime} (harus audio/mp4)`);
-    if (recorded.name.indexOf('uji-upload.wav') !== -1) errors.push('VO unggahan masih terpakai setelah rekaman');
-    if (!recorded.status.includes('siap')) errors.push(`status setelah rekam: ${recorded.status}`);
-    if (recorded.replayHidden) errors.push('tombol Dengar tersembunyi setelah rekam');
+    if (recorded.name.indexOf('uji-upload.wav') !== -1) errors.push('VO unggahan masih terpakai setelah rekaman slide');
+    if (!recorded.status.includes('tersimpan')) errors.push(`status setelah rekam: ${recorded.status}`);
+    if (!recorded.replayHidden) errors.push('tombol Dengar unggahan tidak tersembunyi saat hanya ada klip slide');
+    if (recorded.clipRowHidden) errors.push('baris Putar/Hapus klip slide tidak tampil setelah rekam');
+    if (!/\d/.test(recorded.clipDur)) errors.push(`indikator durasi klip kosong: "${recorded.clipDur}"`);
     if (!recorded.debug.includes('audioSession.type: playback')) errors.push('debug box tidak menampilkan audioSession.type playback');
     if (!recorded.debug.includes('mic permission:')) errors.push('debug box tidak menampilkan mic permission');
-    await page.locator('#voReplayBtn').click();
+    await page.evaluate(() => {
+      const btn = document.querySelector('#voSlideList .vo-clip-btn[data-vo-play="0"]');
+      btn.click();
+    });
     await page.waitForTimeout(600);
     const afterReplay = await page.evaluate(() => ({
       type: navigator.audioSession ? navigator.audioSession.type : null,
       debug: (document.getElementById('audioDebugBox') || {}).textContent || ''
     }));
     if (afterReplay.type !== 'playback') errors.push(`audioSession setelah pratinjau: ${afterReplay.type}`);
-    if (!afterReplay.debug.includes('VO: ya')) errors.push('pratinjau VO tidak berbunyi setelah rekaman (debug VO: tidak)');
-    await page.locator('#voReplayBtn').click();
+    if (!afterReplay.debug.includes('VO: ya')) errors.push('pratinjau klip slide tidak berbunyi setelah rekaman (debug VO: tidak)');
+    await page.evaluate(() => {
+      const btn = document.querySelector('#voSlideList .vo-clip-btn[data-vo-play="0"]');
+      btn.click();
+    });
     await page.waitForTimeout(100);
 
     // Jalur gagal: getUserMedia ditolak -> audioSession kembali playback,
-    // VO lama tetap utuh.
-    await page.evaluate(() => { window.__voGumFailNext = true; });
-    await page.locator('#voRecordBtn').click();
+    // klip slide lama tetap utuh.
+    await page.evaluate(() => {
+      window.__voGumFailNext = true;
+      const btn = document.querySelector('#voSlideList .vo-hold-btn[data-vo-hold="1"]');
+      btn.dispatchEvent(new PointerEvent('pointerdown', {bubbles: true, pointerId: 2, pointerType: 'touch'}));
+      btn.dispatchEvent(new PointerEvent('pointerup', {bubbles: true, pointerId: 2, pointerType: 'touch'}));
+    });
     await page.waitForFunction(() => {
       const s = document.getElementById('voRecordStatus');
       return !!s && s.textContent.includes('Mikrofon tidak ditemukan');
@@ -514,8 +535,8 @@ async function main() {
       name: (document.getElementById('narrationStatusName') || {}).textContent || ''
     }));
     if (failed.type !== 'playback') errors.push(`audioSession setelah getUserMedia gagal: ${failed.type}`);
-    if (!failed.name.startsWith('Rekaman mikrofon')) errors.push(`VO lama hilang setelah getUserMedia gagal: "${failed.name}"`);
-    micSummary = 'rekam VO: play-and-record→playback, mime audio/mp4, pratinjau OK, gagal→playback';
+    if (!failed.name.startsWith('1 slide terekam')) errors.push(`klip slide hilang setelah getUserMedia gagal: "${failed.name}"`);
+    micSummary = 'rekam VO per slide: play-and-record→playback, mime audio/mp4, putar klip OK, gagal→playback';
   } catch (e) {
     errors.push('uji rekam VO gagal: ' + String(e && e.message ? e.message : e).slice(0, 300));
   }
