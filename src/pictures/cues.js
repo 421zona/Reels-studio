@@ -117,6 +117,48 @@ var SOUNDS = {
   volume: [[0.6, 'pic_crank', 0.8]],
   candle: [[0.5, 'pic_match', 0.9]],
   template: [[0.5, 'pic_paper', 1], [1.2, 'pic_write', 0.8]],
+  schoolgate: [[0.45, 'pic_metal', 0.9], [1.3, 'pic_step', 0.8]],
+  kite: [[0.4, 'pic_amb_wind', 0.8, true], [0.9, 'pic_paper', 0.7]],
+  tent: [[0.5, 'pic_zip', 1], [1.3, 'pic_cloth', 0.8]],
+  blankets: [[0.45, 'pic_cloth', 1], [1.2, 'pic_rustle', 0.8]],
+  flashlight: [[0.4, 'pic_switch', 1], [1.2, 'pic_bag', 0.7]],
+  picnic: [[0.5, 'pic_rustle', 1], [1.3, 'pic_bottle', 0.7]],
+  park: [[0.5, 'pic_leaf', 0.9], [1.3, 'pic_step', 0.8]],
+  bottles: [[0.7, 'pic_pour', 1], [2, 'pic_bottle', 0.7]],
+  trash: [[0.65, 'pic_crumple', 1], [1.4, 'pic_lid', 0.8]],
+  watering: [[0.5, 'pic_water', 0.9, true]],
+  garden: [[0.5, 'pic_sand', 0.9], [1.3, 'pic_leaf', 0.8]],
+  pot: [[0.5, 'pic_ceramic', 0.9]],
+  'pot/soil': [[0.6, 'pic_sand', 1], [1.4, 'pic_sand', 0.8]],
+  'pot/seed': [[0.6, 'pic_shake', 1]],
+  'pot/grow': [[0.6, 'pic_leaf', 0.9]],
+  ramadhan: [[0.5, 'pic_match', 0.9]],
+  mosque: [[0.6, 'pic_door', 0.7]],
+  prayer: [[0.5, 'pic_cloth', 0.9], [1.3, 'pic_rustle', 0.7]],
+  dates: [[0.5, 'pic_ceramic', 1], [1.1, 'pic_pour', 0.8]],
+  market: [[0.5, 'pic_bag', 1], [1.3, 'pic_leaf', 0.8]],
+  suhoor: [[0.6, 'pic_lid', 1], [1.5, 'pic_cutlery', 0.7]],
+  ricecooker: [[0.5, 'pic_switch', 1], [1.2, 'pic_boil', 0.7, true]],
+  iftar: [[0.6, 'pic_cutlery', 1], [1.4, 'pic_pour', 0.8]],
+  halfday: [[0.5, 'pic_tick', 0.8, true]],
+  mushaf: [[0.5, 'pic_book', 0.9]],
+  'mushaf/open': [[0.5, 'pic_flip', 0.9]],
+  charity: [[0.65, 'pic_coindrop', 1], [1.4, 'pic_coins', 0.7]],
+  rantang: [[0.5, 'pic_metal', 1], [1.2, 'pic_lid', 0.8]],
+  zakat: [[0.5, 'pic_sand', 1], [1.3, 'pic_bag', 0.7]],
+  ricemeasure: [[0.6, 'pic_sand', 1], [1.6, 'pic_metal', 0.6]],
+  shoes: [[0.5, 'pic_step', 1], [1.2, 'pic_step', 0.8]],
+  ketupat: [[0.5, 'pic_leaf', 1], [1.3, 'pic_ceramic', 0.7]],
+  cookies: [[0.5, 'pic_lid', 1], [1.3, 'pic_bottle', 0.7]],
+  outfit: [[0.5, 'pic_cloth', 1], [1.2, 'pic_metal', 0.6]],
+  iron: [[0.5, 'pic_air', 1, true], [1.3, 'pic_cloth', 0.7]],
+  roadtrip: [[0.4, 'pic_engine', 1, true]],
+  unplug: [[0.6, 'pic_switch', 1]],
+  feast: [[0.5, 'pic_ceramic', 1], [1.3, 'pic_cutlery', 0.8]],
+  boilpot: [[0.4, 'pic_boil', 1, true]],
+  teatable: [[0.6, 'pic_pour', 1], [1.6, 'pic_ceramic', 0.8]],
+  hamper: [[0.5, 'pic_crumple', 0.9], [1.3, 'pic_bottle', 0.7]],
+  greet: [[0.45, 'pic_door', 1], [1.3, 'pic_step', 0.7]],
   neutral: [[0.5, 'pic_paper', 0.9]]
 };
 // Benda yang sama digambar dalam beberapa bentuk; bunyinya ikut bentuknya.
@@ -133,7 +175,7 @@ export function materialOf(sfx) {
 }
 
 // Gambar yang pantas diiringi hening.
-var CALM = { breath: 3, pause: 3, moon: 3, sleep: 3, candle: 3, volume: 3, lamp: 2, rest: 2, spotlight: 2, care: 2, focus: 2, wait: 2, voice: 1, target: 1, gauge: 1, bookmark: 1 };
+var CALM = { breath: 3, pause: 3, moon: 3, sleep: 3, candle: 3, volume: 3, lamp: 2, rest: 2, spotlight: 2, care: 2, focus: 2, wait: 2, voice: 1, target: 1, gauge: 1, bookmark: 1, ramadhan: 3, mushaf: 3, prayer: 3, mosque: 2, halfday: 1 };
 // Bunyi pendek paling panjang (detik); dipakai menjaga hening tetap bersih.
 export var HIT_SEC = 0.85;
 // Jeda tanpa suara sama sekali sebelum adegan penutup.

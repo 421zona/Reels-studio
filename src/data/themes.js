@@ -1,4 +1,4 @@
-// Data tema bawaan: meta default, grup tema, bank 28 tema, dan preset hook.
+// Data tema bawaan: meta default, grup tema, bank tema harian dan musiman, dan preset hook.
 // Dipakai panel tema, Surprise Me!, audit ikon, dan pemeriksaan ekspor.
 
 export var DEFAULT_THEME_META = {
@@ -14,7 +14,10 @@ export var THEME_GROUPS = [
   { id: 'keuangan', label: 'Keuangan & Belanja' },
   { id: 'produktivitas', label: 'Produktivitas & Waktu' },
   { id: 'selfcare', label: 'Self-care & Ketenangan' },
-  { id: 'tips', label: 'Tips Praktis' }
+  { id: 'tips', label: 'Tips Praktis' },
+  { id: 'libur', label: 'Libur Sekolah' },
+  { id: 'ramadhan', label: 'Ramadhan' },
+  { id: 'lebaran', label: 'Lebaran' }
 ];
 
 export var THEME_BANK = [
@@ -339,6 +342,246 @@ export var THEME_BANK = [
     mainMessage: 'Kunci awet ada di wadah kering.',
     steps: ['Lap kering sayur sebelum disimpan', 'Alasi kotak dengan tisu dapur', 'Tutup rapat lalu beri tanggal'],
     cta: 'Simpan biar belanja lebih awet.'
+  },
+
+  // Libur Sekolah (musiman)
+  {
+    id: 'bank-29',
+    group: 'libur',
+    formula: 'Checklist Harian',
+    title: 'Jadwal Libur Sekolah Tanpa Bosan',
+    duration: '15 menit',
+    icons: ['backpack', 'calendar', 'list-checks', 'book', 'clock', 'bookmark'],
+    hook: 'Libur sekolah, anak bosan terus?',
+    mainMessage: 'Buat jadwal libur yang ringan.',
+    steps: ['Tulis 5 ide main di rumah', 'Selipkan 20 menit baca buku', 'Batasi layar di jam khusus'],
+    cta: 'Simpan buat liburan ini.'
+  },
+  {
+    id: 'bank-30',
+    group: 'libur',
+    formula: '3 Langkah Cepat',
+    title: 'Kemah Seru di Dalam Rumah',
+    duration: '20 menit',
+    icons: ['home', 'box', 'bed', 'switch', 'book', 'calendar'],
+    hook: 'Libur di rumah? Kemah saja.',
+    mainMessage: 'Satu ruangan di rumah cukup.',
+    steps: ['Siapkan selimut dan bantal', 'Siapkan senter dan camilan', 'Baca cerita bersama di tenda'],
+    cta: 'Coba akhir pekan ini.'
+  },
+  {
+    id: 'bank-31',
+    group: 'libur',
+    formula: 'Kebiasaan Kecil',
+    title: 'Piknik Hemat Bareng Anak',
+    duration: '30 menit',
+    icons: ['basket', 'leaf', 'lunchbox', 'bottle', 'box', 'calendar'],
+    hook: 'Piknik seru tanpa boros? Bisa.',
+    mainMessage: 'Cukup taman dekat rumah.',
+    steps: ['Bawa bekal dari rumah', 'Isi botol minum masing-masing', 'Pungut sampah sebelum pulang'],
+    cta: 'Ajak anak Sabtu ini.'
+  },
+  {
+    id: 'bank-32',
+    group: 'libur',
+    formula: 'Kebiasaan Kecil',
+    title: 'Tugas Rumah Ringan Saat Libur',
+    duration: '15 menit',
+    icons: ['clipboard', 'list-checks', 'leaf', 'hanger', 'blocks', 'heart'],
+    hook: 'Libur panjang, anak bisa bantu.',
+    mainMessage: 'Beri tugas kecil sesuai umur.',
+    steps: ['Siram tanaman setiap pagi', 'Lipat baju sendiri', 'Rapikan mainan usai bermain'],
+    cta: 'Puji usahanya hari ini.'
+  },
+  {
+    id: 'bank-33',
+    group: 'libur',
+    formula: 'Checklist Harian',
+    title: 'Siap Masuk Sekolah Lagi',
+    duration: '15 menit',
+    icons: ['calendar', 'moon-star', 'bed', 'backpack', 'lunchbox', 'bookmark'],
+    hook: 'Libur hampir habis? Siapkan pelan.',
+    mainMessage: 'Kembalikan jam tidur bertahap.',
+    steps: ['Tidur lebih awal 15 menit', 'Cek seragam dan sepatu', 'Rencanakan bekal hari pertama'],
+    cta: 'Simpan sebelum masuk sekolah.'
+  },
+  {
+    id: 'bank-34',
+    group: 'libur',
+    formula: '3 Langkah Cepat',
+    title: 'Berkebun Kecil Bersama Anak',
+    duration: '20 menit',
+    icons: ['leaf', 'heart', 'box', 'leaf', 'glass', 'sun'],
+    hook: 'Anak bosan di rumah? Ajak berkebun.',
+    mainMessage: 'Satu pot kecil sudah cukup.',
+    steps: ['Isi pot dengan tanah gembur', 'Tanam biji kangkung', 'Siram tipis setiap pagi'],
+    cta: 'Lihat tumbuh tiap hari.'
+  },
+
+  // Ramadhan (musiman)
+  {
+    id: 'bank-35',
+    until: 'ramadhan',
+    group: 'ramadhan',
+    formula: 'Checklist Harian',
+    title: 'Persiapan Ramadhan dari Sekarang',
+    duration: '15 menit',
+    icons: ['moon-star', 'list-checks', 'calendar', 'home', 'clipboard', 'check-circle'],
+    hook: 'Ramadhan sebentar lagi. Sudah siap?',
+    mainMessage: 'Cicil persiapan dari sekarang.',
+    steps: ['Lunasi utang puasa lebih dulu', 'Rapikan sudut salat di rumah', 'Tulis target ibadah harian'],
+    cta: 'Mulai satu hal hari ini.'
+  },
+  {
+    id: 'bank-36',
+    group: 'ramadhan',
+    formula: 'Problem → Solusi',
+    title: 'Belanja Ramadhan Tanpa Boros',
+    duration: '20 menit',
+    icons: ['receipt', 'shopping-bag', 'bottle', 'bowl', 'utensils', 'bookmark'],
+    hook: 'Belanja Ramadhan bikin boros?',
+    mainMessage: 'Belanja secukupnya saja.',
+    steps: ['Cek stok dapur dulu', 'Siapkan kurma dan air putih', 'Buat 2 bumbu dasar'],
+    cta: 'Simpan sebelum ke pasar.'
+  },
+  {
+    id: 'bank-37',
+    group: 'ramadhan',
+    formula: 'Problem → Solusi',
+    title: 'Sahur Praktis Tanpa Panik',
+    duration: '15 menit',
+    icons: ['clock', 'moon-star', 'utensils', 'bed', 'bottle', 'bookmark'],
+    hook: 'Sahur sering kesiangan?',
+    mainMessage: 'Siapkan sahur sejak malam.',
+    steps: ['Masak nasi dan lauk malamnya', 'Tidur lebih awal dari biasanya', 'Minum air putih secukupnya'],
+    cta: 'Coba untuk sahur besok.'
+  },
+  {
+    id: 'bank-38',
+    group: 'ramadhan',
+    formula: 'Kebiasaan Kecil',
+    title: 'Berbuka Sederhana dan Cukup',
+    duration: '20 menit',
+    icons: ['bowl', 'plate', 'apple', 'home', 'bowl', 'check-circle'],
+    hook: 'Berbuka tidak harus mewah.',
+    mainMessage: 'Sederhana dan cukup itu nikmat.',
+    steps: ['Awali dengan kurma dan air', 'Salat Magrib dulu, lalu makan', 'Sajikan sup hangat secukupnya'],
+    cta: 'Ambil seperlunya, habiskan.'
+  },
+  {
+    id: 'bank-39',
+    group: 'ramadhan',
+    formula: 'Kebiasaan Kecil',
+    title: 'Anak Belajar Puasa Pelan-pelan',
+    duration: '15 menit',
+    icons: ['moon-star', 'list-checks', 'sun', 'utensils', 'heart', 'smartphone'],
+    hook: 'Anak mulai belajar puasa?',
+    mainMessage: 'Latih pelan, tanpa paksaan.',
+    steps: ['Mulai dari setengah hari', 'Ajak anak pilih menu sahur', 'Puji usahanya saat berbuka'],
+    cta: 'Bagikan ke sesama orang tua.'
+  },
+  {
+    id: 'bank-40',
+    group: 'ramadhan',
+    formula: 'Kebiasaan Kecil',
+    title: 'Rutin Tilawah di Ramadhan',
+    duration: '10 menit',
+    icons: ['book', 'calendar', 'home', 'smartphone', 'clipboard', 'bookmark'],
+    hook: 'Ingin rutin tilawah tiap hari?',
+    mainMessage: 'Sedikit, asal rutin.',
+    steps: ['Baca 4 halaman setelah salat', 'Jauhkan ponsel saat membaca', 'Catat halaman terakhir'],
+    cta: 'Mulai dari satu halaman.'
+  },
+  {
+    id: 'bank-41',
+    group: 'ramadhan',
+    formula: 'Kebiasaan Kecil',
+    title: 'Sedekah Kecil Setiap Hari',
+    duration: '10 menit',
+    icons: ['heart', 'leaf', 'coins', 'bowl', 'hanger', 'check-circle'],
+    hook: 'Sedekah kecil tiap hari, yuk.',
+    mainMessage: 'Tidak harus menunggu banyak.',
+    steps: ['Siapkan celengan khusus', 'Kirim makanan berbuka ke tetangga', 'Pilih pakaian yang masih layak'],
+    cta: 'Mulai dari yang ada.'
+  },
+
+  // Lebaran (musiman)
+  {
+    id: 'bank-42',
+    until: 'lebaran',
+    group: 'lebaran',
+    formula: 'Checklist Harian',
+    title: 'Zakat Fitrah Tepat Waktu',
+    duration: '10 menit',
+    icons: ['calendar', 'moon-star', 'users', 'bowl', 'heart', 'bell'],
+    hook: 'Zakat fitrah jangan mepet.',
+    mainMessage: 'Tunaikan sebelum salat Id.',
+    steps: ['Hitung jumlah anggota keluarga', 'Siapkan beras sesuai takaran', 'Serahkan lewat amil tepercaya'],
+    cta: 'Ingatkan keluarga hari ini.'
+  },
+  {
+    id: 'bank-43',
+    until: 'lebaran',
+    group: 'lebaran',
+    formula: 'Checklist Harian',
+    title: 'Rumah Siap Menyambut Lebaran',
+    duration: '20 menit',
+    icons: ['broom', 'home', 'sparkles', 'box', 'home', 'bookmark'],
+    hook: 'Lebaran dekat, rumah belum siap?',
+    mainMessage: 'Beres satu ruang per hari.',
+    steps: ['Rapikan ruang tamu dulu', 'Susun toples kue di meja', 'Siapkan sajadah untuk tamu'],
+    cta: 'Simpan buat pekan terakhir.'
+  },
+  {
+    id: 'bank-44',
+    until: 'lebaran',
+    group: 'lebaran',
+    formula: 'Problem → Solusi',
+    title: 'Baju Lebaran Rapi Tanpa Boros',
+    duration: '15 menit',
+    icons: ['hanger', 'sparkles', 'list-checks', 'hanger', 'calculator', 'coins'],
+    hook: 'Baju Lebaran harus baru?',
+    mainMessage: 'Bersih dan rapi sudah cukup.',
+    steps: ['Catat yang benar-benar perlu', 'Setrika baju sehari sebelumnya', 'Tentukan batas anggaran'],
+    cta: 'Tampil rapi tetap hemat.'
+  },
+  {
+    id: 'bank-45',
+    until: 'lebaran',
+    group: 'lebaran',
+    formula: 'Checklist Harian',
+    title: 'Mudik Tenang Bersama Anak',
+    duration: '30 menit',
+    icons: ['backpack', 'box', 'clipboard', 'lunchbox', 'key', 'check-circle'],
+    hook: 'Mudik bareng anak? Jangan panik.',
+    mainMessage: 'Cicil kemas sejak sepekan.',
+    steps: ['Pisahkan obat dan dokumen penting', 'Bawa bekal dan air minum', 'Cabut listrik sebelum berangkat'],
+    cta: 'Semoga selamat sampai tujuan.'
+  },
+  {
+    id: 'bank-46',
+    until: 'lebaran',
+    group: 'lebaran',
+    formula: '3 Langkah Cepat',
+    title: 'Masak Menu Lebaran Tanpa Lelah',
+    duration: '30 menit',
+    icons: ['utensils', 'calendar', 'bowl', 'box', 'bowl', 'plate'],
+    hook: 'Menu Lebaran tanpa begadang? Bisa.',
+    mainMessage: 'Cicil masak sejak 2 hari.',
+    steps: ['Rebus ketupat sehari sebelumnya', 'Simpan opor di kulkas', 'Hangatkan, lalu sajikan'],
+    cta: 'Secukupnya, jangan mubazir.'
+  },
+  {
+    id: 'bank-47',
+    group: 'lebaran',
+    formula: 'Kebiasaan Kecil',
+    title: 'Silaturahmi Hangat Saat Lebaran',
+    duration: '15 menit',
+    icons: ['message', 'home', 'message', 'box', 'smartphone', 'cup'],
+    hook: 'Lama tidak menyapa keluarga?',
+    mainMessage: 'Lebaran saatnya silaturahmi.',
+    steps: ['Kirim ucapan maaf lebih dulu', 'Bawa hantaran sederhana', 'Letakkan ponsel saat mengobrol'],
+    cta: 'Sapa satu keluarga hari ini.'
   }
 ];
 

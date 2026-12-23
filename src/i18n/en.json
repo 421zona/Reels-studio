@@ -117,7 +117,10 @@
       "keuangan": "Budget & Shopping",
       "produktivitas": "Productivity & Time",
       "selfcare": "Self-Care & Calm",
-      "tips": "Practical Tips"
+      "tips": "Practical Tips",
+      "libur": "School Break",
+      "ramadhan": "Ramadan",
+      "lebaran": "Eid"
     },
     "formulas": {
       "problem_solution": "Problem → Solution",
@@ -789,9 +792,45 @@
           "#CleanKitchen",
           "#CozyHome",
           "#SimpleTidy"
+        ],
+        "holiday": [
+          "#SchoolBreak",
+          "#HolidayIdeas",
+          "#KidsActivities",
+          "#TidyHome",
+          "#HomeReset"
+        ],
+        "ramadan": [
+          "#Ramadan",
+          "#RamadanPrep",
+          "#RamadanAtHome",
+          "#TidyHome",
+          "#HomeReset"
+        ],
+        "eid": [
+          "#Eid",
+          "#EidPrep",
+          "#FamilyTime",
+          "#TidyHome",
+          "#HomeReset"
         ]
       },
-      "coreTag": "#MindfulRoutines"
+      "coreTag": "#MindfulRoutines",
+      "holiday": [
+        "#SchoolBreak",
+        "#HolidayIdeas",
+        "#KidsActivities"
+      ],
+      "ramadan": [
+        "#Ramadan",
+        "#RamadanPrep",
+        "#RamadanAtHome"
+      ],
+      "eid": [
+        "#Eid",
+        "#EidPrep",
+        "#FamilyTime"
+      ]
     },
     "platformAria": "Choose caption platform",
     "platformSelected": "{platform} caption selected"
@@ -1352,6 +1391,253 @@
         "Seal tightly and label the date"
       ],
       "cta": "Save to make groceries last."
+    },
+    "bank-29": {
+      "title": "A Bored-Free School Break Plan",
+      "duration": "15 mins",
+      "formulaKey": "daily_checklist",
+      "hook": "School break and already bored?",
+      "mainMessage": "Make a light holiday schedule.",
+      "steps": [
+        "Write 5 play ideas for home",
+        "Slip in 20 minutes to read a book",
+        "Keep screens to one set time"
+      ],
+      "cta": "Save this for the holidays."
+    },
+    "bank-30": {
+      "title": "Fun Indoor Camping at Home",
+      "duration": "20 mins",
+      "formulaKey": "three_steps",
+      "hook": "Home for the break? Go camping.",
+      "mainMessage": "One room at home is enough.",
+      "steps": [
+        "Bring out blankets and pillows",
+        "Prepare a flashlight and snacks",
+        "Read a story together in the tent"
+      ],
+      "cta": "Try it this weekend."
+    },
+    "bank-31": {
+      "title": "A Thrifty Picnic with Kids",
+      "duration": "30 mins",
+      "formulaKey": "small_habit",
+      "hook": "A fun picnic on a budget? Yes.",
+      "mainMessage": "A nearby park is enough.",
+      "steps": [
+        "Pack lunchbox meals from home",
+        "Fill everyone's water bottle",
+        "Pick up litter before leaving"
+      ],
+      "cta": "Take the kids this Saturday."
+    },
+    "bank-32": {
+      "title": "Easy Holiday Chores for Kids",
+      "duration": "15 mins",
+      "formulaKey": "small_habit",
+      "hook": "Long break? Kids can help out.",
+      "mainMessage": "Give small tasks for their age.",
+      "steps": [
+        "Water the plants each morning",
+        "Fold their own clothes",
+        "Tidy up toys after playing"
+      ],
+      "cta": "Praise their effort today."
+    },
+    "bank-33": {
+      "title": "Ready for School Again",
+      "duration": "15 mins",
+      "formulaKey": "daily_checklist",
+      "hook": "Break almost over? Ease back in.",
+      "mainMessage": "Bring bedtime back step by step.",
+      "steps": [
+        "Sleep 15 minutes earlier",
+        "Check uniforms and shoes",
+        "Plan the first day's lunchbox"
+      ],
+      "cta": "Save this before school starts."
+    },
+    "bank-34": {
+      "title": "Tiny Gardening with Kids",
+      "duration": "20 mins",
+      "formulaKey": "three_steps",
+      "hook": "Bored kids at home? Try gardening.",
+      "mainMessage": "One small pot is enough.",
+      "steps": [
+        "Fill the pot with loose soil",
+        "Plant a few spinach seeds",
+        "Water lightly each morning"
+      ],
+      "cta": "Watch it grow every day."
+    },
+    "bank-35": {
+      "title": "Start Preparing for Ramadan Now",
+      "duration": "15 mins",
+      "formulaKey": "daily_checklist",
+      "hook": "Ramadan is near. Are you ready?",
+      "mainMessage": "Prepare little by little from now.",
+      "steps": [
+        "Make up missed fasts first",
+        "Tidy a prayer corner at home",
+        "Write simple daily worship goals"
+      ],
+      "cta": "Start with one thing today."
+    },
+    "bank-36": {
+      "title": "Ramadan Groceries on a Budget",
+      "duration": "20 mins",
+      "formulaKey": "problem_solution",
+      "hook": "Overspending on Ramadan food?",
+      "mainMessage": "Shop only for what you need.",
+      "steps": [
+        "Check pantry staples first",
+        "Prepare dates and water",
+        "Make 2 staple spice pastes"
+      ],
+      "cta": "Save before the market."
+    },
+    "bank-37": {
+      "title": "Easy Suhoor Without the Panic",
+      "duration": "15 mins",
+      "formulaKey": "problem_solution",
+      "hook": "Often waking up late for suhoor?",
+      "mainMessage": "Prepare suhoor the night before.",
+      "steps": [
+        "Cook rice and sides at night",
+        "Sleep earlier than usual",
+        "Drink enough water"
+      ],
+      "cta": "Try it for the next suhoor."
+    },
+    "bank-38": {
+      "title": "A Simple and Sufficient Iftar",
+      "duration": "20 mins",
+      "formulaKey": "small_habit",
+      "hook": "Iftar does not need to be lavish.",
+      "mainMessage": "Simple and enough is a blessing.",
+      "steps": [
+        "Begin with dates and water",
+        "Pray Maghrib, then eat",
+        "Serve a modest warm soup"
+      ],
+      "cta": "Take what you can finish."
+    },
+    "bank-39": {
+      "title": "Helping Kids Learn to Fast",
+      "duration": "15 mins",
+      "formulaKey": "small_habit",
+      "hook": "Is your child learning to fast?",
+      "mainMessage": "Go gently, without pressure.",
+      "steps": [
+        "Start with half a day",
+        "Let them choose the suhoor menu",
+        "Praise their effort at iftar"
+      ],
+      "cta": "Share with fellow parents."
+    },
+    "bank-40": {
+      "title": "A Steady Quran Reading Habit",
+      "duration": "10 mins",
+      "formulaKey": "small_habit",
+      "hook": "Want to read the Quran daily?",
+      "mainMessage": "A little, as long as it is steady.",
+      "steps": [
+        "Read 4 pages after each prayer",
+        "Set your phone aside while reading",
+        "Note the last page you read"
+      ],
+      "cta": "Begin with a single page."
+    },
+    "bank-41": {
+      "title": "Small Daily Acts of Charity",
+      "duration": "10 mins",
+      "formulaKey": "small_habit",
+      "hook": "Give a little charity every day.",
+      "mainMessage": "No need to wait for plenty.",
+      "steps": [
+        "Set aside a savings jar for it",
+        "Send iftar food to a neighbor",
+        "Choose clothes still good to wear"
+      ],
+      "cta": "Start with what you have."
+    },
+    "bank-42": {
+      "title": "Zakat al-Fitr on Time",
+      "duration": "10 mins",
+      "formulaKey": "daily_checklist",
+      "hook": "Do not leave zakat al-fitr too late.",
+      "mainMessage": "Give it before the Eid prayer.",
+      "steps": [
+        "Count your family members",
+        "Prepare rice in the right measure",
+        "Give through a trusted collector"
+      ],
+      "cta": "Remind your family today."
+    },
+    "bank-43": {
+      "title": "Get the Home Ready for Eid",
+      "duration": "20 mins",
+      "formulaKey": "daily_checklist",
+      "hook": "Eid is near and home is not ready?",
+      "mainMessage": "Tidy one room per day.",
+      "steps": [
+        "Start with the living room",
+        "Set cookie jars on the table",
+        "Lay out prayer mats for guests"
+      ],
+      "cta": "Save this for the final week."
+    },
+    "bank-44": {
+      "title": "Neat Eid Outfits, No Overspending",
+      "duration": "15 mins",
+      "formulaKey": "problem_solution",
+      "hook": "Must Eid outfits be brand new?",
+      "mainMessage": "Clean and neat is enough.",
+      "steps": [
+        "List what you truly need",
+        "Iron clothes the day before",
+        "Set a comfortable budget"
+      ],
+      "cta": "Look neat and still save money."
+    },
+    "bank-45": {
+      "title": "A Calm Eid Trip Home with Kids",
+      "duration": "30 mins",
+      "formulaKey": "daily_checklist",
+      "hook": "Driving home with kids? Stay calm.",
+      "mainMessage": "Pack bags bit by bit for a week.",
+      "steps": [
+        "Separate medicines and documents",
+        "Bring a lunchbox and water",
+        "Unplug everything before leaving"
+      ],
+      "cta": "May you arrive safely."
+    },
+    "bank-46": {
+      "title": "Cook the Eid Menu Without Fatigue",
+      "duration": "30 mins",
+      "formulaKey": "three_steps",
+      "hook": "An Eid menu without staying up late?",
+      "mainMessage": "Spread cooking over 2 days.",
+      "steps": [
+        "Boil the rice cakes a day early",
+        "Store the curry in the fridge",
+        "Reheat it, then serve"
+      ],
+      "cta": "Just enough, no food waste."
+    },
+    "bank-47": {
+      "title": "Warm Family Visits at Eid",
+      "duration": "15 mins",
+      "formulaKey": "small_habit",
+      "hook": "Been a while since you called home?",
+      "mainMessage": "Eid is the time for family visits.",
+      "steps": [
+        "Send a kind apology first",
+        "Bring a simple food hamper",
+        "Put the phone aside while talking"
+      ],
+      "cta": "Greet one relative today."
     }
   }
 }

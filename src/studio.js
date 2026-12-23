@@ -22,6 +22,7 @@ import {buildPictureCues} from './pictures/cues.js';
 import {renderPictureFrame} from './pictures/render.js';
 import {ICON_CATEGORIES, ICON_LIBRARY, ICON_BY_ID, LEGACY_ICON_MAP, CATEGORY_ICON_POOLS, THEME_ICON_BLUEPRINTS} from './data/icons.js';
 import {DEFAULT_THEME_META, THEME_GROUPS, THEME_BANK, HOOK_PRESETS} from './data/themes.js';
+import {activeSeasons, seasonalOrder} from './data/seasons.js';
 import {VISUAL_STYLE_ORDER, VISUAL_STYLES, MOTION_MOOD_ORDER, MOTION_MOOD_DISPLAY, VIBE_STYLE_GROUPS, getMoodsForVibeStyle, detectMoodFromText, mapMoodToSoundKit, themeDurationMs} from './data/visual-styles.js';
 import {SOUND_MOTION_KITS, SOUND_KIT_RULES, ICON_FOLEY_MAP, ICON_FOLEY_BY_SFX, SOUND_KIT_FEEDBACK_DISPLAY, scoreSoundKitText, detectSoundKitFromTheme, resolveIconFoley} from './audio/sound-kits.js';
 import {scheduleFoleyOnContext} from './audio/foley.js';
@@ -4519,8 +4520,13 @@ import {resolveIconDef, detectThemeCategory, keywordContextAllowed, keywordMatch
           surpriseOpt.textContent = t('daily.surpriseThemeOption') || '\u2728 Surprise tema';
           dailyThemeSelect.appendChild(surpriseOpt);
 
-          for (var g = 0; g < THEME_GROUPS.length; g++) {
-            var grp = THEME_GROUPS[g];
+          // Tema yang sedang musim naik ke atas daftar.
+          var inSeason = activeSeasons(new Date());
+          var orderedGroups = THEME_GROUPS.filter(function (gr) { return inSeason.indexOf(gr.id) !== -1; })
+            .sort(function (a, b) { return inSeason.indexOf(a.id) - inSeason.indexOf(b.id); })
+            .concat(THEME_GROUPS.filter(function (gr) { return inSeason.indexOf(gr.id) === -1; }));
+          for (var g = 0; g < orderedGroups.length; g++) {
+            var grp = orderedGroups[g];
             var optgroup = document.createElement('optgroup');
             optgroup.label = getThemeGroupLabel(grp.id);
             for (var tIdx = 0; tIdx < THEME_BANK.length; tIdx++) {
@@ -4608,17 +4614,8 @@ import {resolveIconDef, detectThemeCategory, keywordContextAllowed, keywordMatch
         }
 
         function refillShuffleBag() {
-          shuffleBag = [];
-          for (var i = 0; i < THEME_BANK.length; i++) {
-            shuffleBag.push(i);
-          }
-          // Fisher-Yates shuffle
-          for (var j = shuffleBag.length - 1; j > 0; j--) {
-            var k = Math.floor(Math.random() * (j + 1));
-            var tmp = shuffleBag[j];
-            shuffleBag[j] = shuffleBag[k];
-            shuffleBag[k] = tmp;
-          }
+          // Diambil dari belakang, jadi urutan musim dibalik dulu.
+          shuffleBag = seasonalOrder(THEME_BANK, new Date(), Math.random).reverse();
           // Avoid repeating the immediately previous theme across bag boundaries
           if (shuffleBag.length > 1 && shuffleBag[shuffleBag.length - 1] === lastRandomBankIndex) {
             var swapTmp = shuffleBag[0];
@@ -5324,14 +5321,8 @@ import {resolveIconDef, detectThemeCategory, keywordContextAllowed, keywordMatch
           function buildWeeklyQueueState() {
             if (!THEME_BANK.length) return null;
             var today = new Date();
-            var pool = THEME_BANK.slice();
             var rnd = createSeededRand(today.getFullYear() * 372 + today.getMonth() * 31 + today.getDate());
-            for (var i = pool.length - 1; i > 0; i--) {
-              var j = Math.floor(rnd() * (i + 1));
-              var tmp = pool[i];
-              pool[i] = pool[j];
-              pool[j] = tmp;
-            }
+            var pool = seasonalOrder(THEME_BANK, today, rnd).map(function (i) { return THEME_BANK[i]; });
             var days = [];
             for (var d = 0; d < 7; d++) {
               var dt = new Date(today.getFullYear(), today.getMonth(), today.getDate() + d);

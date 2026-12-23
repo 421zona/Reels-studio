@@ -20,9 +20,9 @@ var BOXES = {
 };
 var PANEL_Y = 1276;
 // Benda yang berdiri rendah diangkat lebih tinggi supaya tidak tertutup panel.
-var LIFT = { bouquet: 465, balloons: 465, toybox: 470, route: 465, costume: 460, weekline: 470, album: 460, snack: 450, receipt: 440, suitcase: 520, gift: 470, basket: 470, shelf: 450, sort: 470, bookmark: 450 };
+var LIFT = { shoes: 485, feast: 515, park: 480, blankets: 460, flashlight: 450, cookies: 455, charity: 460, ricemeasure: 455, rantang: 465, hamper: 475, trash: 455, zakat: 455, pot: 450, iftar: 455, teatable: 455, ketupat: 455, picnic: 480, watering: 450, market: 450, bouquet: 465, balloons: 465, toybox: 470, route: 465, costume: 460, weekline: 470, album: 460, snack: 450, receipt: 440, suitcase: 520, gift: 470, basket: 470, shelf: 450, sort: 470, bookmark: 450 };
 // Resep yang memuat angka/tulisan tidak boleh dicerminkan.
-var NO_FLIP = { gauge: 1, key: 1, cleanplate: 1, balance: 1, steps: 1, route: 1, weekline: 1, slots: 1, review: 1, podium: 1, spotlight: 1, menu: 1, piles: 1, flood: 1, clock: 1, alarm: 1, pause: 1, volume: 1, template: 1, pages: 1, wait: 1, duty: 1, receipt: 1, bills: 1, crossout: 1, idea: 1, timer: 1, list: 1, calendar: 1, neutral: 1, study: 1, letter: 1, folder: 1, voice: 1, phone: 1, breath: 1 };
+var NO_FLIP = { schoolgate: 1, halfday: 1, ricemeasure: 1, market: 1, outfit: 1, gauge: 1, key: 1, cleanplate: 1, balance: 1, steps: 1, route: 1, weekline: 1, slots: 1, review: 1, podium: 1, spotlight: 1, menu: 1, piles: 1, flood: 1, clock: 1, alarm: 1, pause: 1, volume: 1, template: 1, pages: 1, wait: 1, duty: 1, receipt: 1, bills: 1, crossout: 1, idea: 1, timer: 1, list: 1, calendar: 1, neutral: 1, study: 1, letter: 1, folder: 1, voice: 1, phone: 1, breath: 1 };
 
 function wrap(ctx, text, maxW) {
   var lines = [];

@@ -1,5 +1,5 @@
 // Penyama keras-pelan antarbunyi, dari pengukuran RMS 200 ms.
-var LEVEL = { pic_stir: 1, pic_coindrop: 1, pic_cash: 1, pic_tumble: 1, pic_roll: 1, pic_bottle: 0.76, pic_ceramic: 0.76, pic_cutlery: 1.1, pic_metal: 0.83, pic_coins: 1.2, pic_key: 0.76, pic_door: 0.58, pic_fridge: 0.76, pic_lid: 0.91, pic_bag: 1.58, pic_crumple: 1.78, pic_fold: 1.74, pic_marker: 2.82, pic_zip: 2.82, pic_leaf: 2.09, pic_blocks: 0.91, pic_step: 0.83, pic_book: 0.5, pic_switch: 1.58, pic_tapscreen: 0.91, pic_buzz: 0.63, pic_shutter: 1.74, pic_pills: 2.09, pic_printer: 1.58, pic_drawer: 0.83, pic_arrow: 0.63, pic_balloon: 1.32, pic_match: 1.32, pic_bell: 0.91, pic_alarm: 1.2, pic_boil: 0.83, pic_washer: 0.44, pic_amb_birds: 1.1, pic_amb_rain: 1.32, pic_amb_wind: 0.69, pic_amb_dusk: 0.52, pic_amb_night: 0.63, pic_flip: 1.2, pic_cloth: 1.1, pic_chalk: 1.74, pic_sand: 2.51, pic_beep: 1.45, pic_pop: 0.91, pic_check: 0.91, pic_write: 2.82, pic_crank: 2.82, pic_tick: 2.24, pic_water: 0.83, pic_scrub: 1.58, pic_broom: 1.32, pic_rustle: 1.1, pic_drop: 0.69, pic_thump: 0.44, pic_knock: 0.63, pic_clink: 2.0, pic_pour: 1.1, pic_chop: 0.79, pic_sizzle: 2.51, pic_air: 0.52, pic_grind: 0.63 };
+var LEVEL = { pic_stir: 1, pic_coindrop: 1, pic_cash: 1, pic_tumble: 1, pic_roll: 1, pic_bottle: 0.76, pic_ceramic: 0.76, pic_cutlery: 1.1, pic_metal: 0.83, pic_coins: 1.2, pic_key: 0.76, pic_door: 0.58, pic_fridge: 0.76, pic_lid: 0.91, pic_bag: 1.58, pic_crumple: 1.78, pic_fold: 1.74, pic_marker: 2.82, pic_zip: 2.82, pic_leaf: 2.09, pic_blocks: 0.91, pic_step: 0.83, pic_book: 0.5, pic_switch: 1.58, pic_tapscreen: 0.91, pic_buzz: 0.63, pic_shutter: 1.74, pic_pills: 2.09, pic_printer: 1.58, pic_drawer: 0.83, pic_arrow: 0.63, pic_balloon: 1.32, pic_match: 1.32, pic_bell: 0.91, pic_alarm: 1.2, pic_boil: 0.83, pic_washer: 0.44, pic_engine: 0.23, pic_amb_birds: 1.1, pic_amb_rain: 1.32, pic_amb_wind: 0.69, pic_amb_dusk: 0.52, pic_amb_night: 0.63, pic_flip: 1.2, pic_cloth: 1.1, pic_chalk: 1.74, pic_sand: 2.51, pic_beep: 1.45, pic_pop: 0.91, pic_check: 0.91, pic_write: 2.82, pic_crank: 2.82, pic_tick: 2.24, pic_water: 0.83, pic_scrub: 1.58, pic_broom: 1.32, pic_rustle: 1.1, pic_drop: 0.69, pic_thump: 0.44, pic_knock: 0.63, pic_clink: 2.0, pic_pour: 1.1, pic_chop: 0.79, pic_sizzle: 2.51, pic_air: 0.52, pic_grind: 0.63 };
 
 // Sintesis suara untuk gambar naskah (non-musik, tanpa file eksternal).
 export function schedulePictureFoley(p) {
@@ -346,6 +346,12 @@ export function schedulePictureFoley(p) {
     case 'pic_boil':
       sustained('bandpass', 520, 900, 0.6, 0.16);
       repeat(0.11, function (at, n) { body(at + (n % 4) * 0.018, 0.04, 210 + (n * 97) % 260, 420 + (n * 61) % 200, 0.13); });
+      break;
+    case 'pic_engine':
+      // Mesin mobil halus: dengung rendah dan desis ban.
+      sustained('lowpass', 190, 260, 0.9, 0.42);
+      sustained('bandpass', 900, 1300, 0.5, 0.05);
+      repeat(0.085, function (at, n) { body(at, 0.075, 74 + (n % 3) * 5, 58, 0.16); });
       break;
     case 'pic_washer':
       sustained('lowpass', 420, 620, 0.7, 0.24);

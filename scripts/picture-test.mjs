@@ -1,6 +1,8 @@
 // Uji pembaca naskah: gambar yang dipilih harus nyambung dengan teksnya.
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import {activeSeasons, isPast, isSeasonal, seasonalOrder} from '../src/data/seasons.js';
+import {findShariaForbiddenTerms} from '../src/qc/sharia.js';
 import {THEME_BANK} from '../src/data/themes.js';
 import {SOUND_MOTION_KITS} from '../src/audio/sound-kits.js';
 import {isWhooshSfx} from '../src/audio/cue-rules.js';
@@ -8,12 +10,12 @@ import {MOTION_PRESET_ORDER} from '../src/motion/presets.js';
 import {contrast} from '../src/pictures/color.js';
 import {arrange, buildPictureCues, HIT_SEC, materialOf, soundsFor} from '../src/pictures/cues.js';
 import {pictureKey, planPictures, readCount} from '../src/pictures/read.js';
-import {LOOK_IDS, stageFor, TRANSITIONS} from '../src/pictures/stage.js';
+import {LOOK_IDS, seeded, stageFor, TRANSITIONS} from '../src/pictures/stage.js';
 
 // Nama resep dibaca dari sumber: modul gambarnya butuh Canvas.
 const src = (f) => fs.readFileSync(new URL('../src/pictures/' + f, import.meta.url), 'utf8');
 const names = (text, from) => new Set([...text.slice(text.indexOf(from)).matchAll(/\b([a-z]+): /g)].map((m) => m[1]));
-const RECIPE_NAMES = new Set([...names(src('recipes.js'), 'export var RECIPES'), ...names(src('recipes-life.js'), 'export var LIFE_RECIPES'), ...names(src('recipes-scene.js'), 'export var SCENE_RECIPES')]);
+const RECIPE_NAMES = new Set([...names(src('recipes.js'), 'export var RECIPES'), ...names(src('recipes-life.js'), 'export var LIFE_RECIPES'), ...names(src('recipes-scene.js'), 'export var SCENE_RECIPES'), ...names(src('recipes-season.js'), 'export var SEASON_RECIPES')]);
 const CUE_NAMES = names(src('cues.js'), 'var SOUNDS');
 
 let n = 0;
@@ -36,6 +38,12 @@ const EXPECT = {
   'bank-28': 'veg box vegwash box box shop',
   'bank-26': 'storm pause breath volume voice care',
   'bank-13': 'balance duty list slots review phone',
+  'bank-31': 'picnic park lunchbox bottles trash calendar',
+  'bank-34': 'garden pot pot pot watering pot',
+  'bank-38': 'iftar plate dates prayer dish cleanplate',
+  'bank-40': 'mushaf calendar pages phone letter mushaf',
+  'bank-42': 'zakat mosque shoes ricemeasure charity phone',
+  'bank-45': 'roadtrip suitcase folder lunchbox unplug route'
 };
 for (const [id, want] of Object.entries(EXPECT)) {
   test(`${id}: gambar sesuai naskah, ID dan EN sama`, () => {
@@ -148,7 +156,7 @@ test('suara lega: maksimal 10 bunyi, dua hening sungguhan tanpa bocor', () => {
   }
 });
 test('bunyi = benda di gambar: tiap adegan berbunyi, tidak ada latar tanpa sumber', () => {
-  const home = { pic_amb_birds: 'sunrise', pic_amb_rain: 'storm', pic_amb_night: 'moon' };
+  const home = { pic_amb_birds: 'sunrise', pic_amb_rain: 'storm', pic_amb_night: 'moon', pic_amb_wind: 'kite' };
   for (const kit of Object.values(SOUND_MOTION_KITS)) for (const t of THEME_BANK) for (let seed = 1; seed <= 4; seed++) {
     const p = params(t.id, 'warm', 'classic', seed);
     const { plans } = stageFor(p);
@@ -178,5 +186,29 @@ test('paket suara dan acak suara mengubah bunyi, jarak antarbunyi aman', () => {
     });
   }
   assert.ok(lists.size >= 60, String(lists.size));
+});
+test('tema musiman muncul sesuai tanggal, tanpa mengulang', () => {
+  const at = (d) => new Date(`${d}T12:00:00`);
+  assert.deepEqual(activeSeasons(at('2026-12-23')), ['libur', 'ramadhan', 'lebaran']);
+  assert.deepEqual(activeSeasons(at('2027-01-20')), ['ramadhan', 'lebaran']);
+  assert.deepEqual(activeSeasons(at('2027-02-12')), ['ramadhan', 'lebaran']);
+  assert.equal(activeSeasons(at('2027-03-02'))[0], 'lebaran');
+  assert.deepEqual(activeSeasons(at('2027-03-15')), ['lebaran']);
+  assert.deepEqual(activeSeasons(at('2027-04-20')), []);
+  assert.deepEqual(activeSeasons(at('2027-06-25')), ['libur']);
+  for (const d of ['2026-12-23', '2027-03-15', '2027-04-20']) for (let seed = 1; seed <= 20; seed++) {
+    const active = activeSeasons(at(d));
+    const order = seasonalOrder(THEME_BANK, at(d), seeded(seed));
+    assert.equal(new Set(order).size, order.length);
+    assert.equal(order.length, THEME_BANK.filter((t) => !isSeasonal(t) || (active.includes(t.group) && !isPast(t, at(d)))).length);
+    const first = order.slice(0, 8).filter((i) => isSeasonal(THEME_BANK[i])).length;
+    assert.equal(first, { '2026-12-23': 4, '2027-03-15': 1, '2027-04-20': 0 }[d]);
+    if (d === '2027-03-15') assert.ok(!order.some((i) => THEME_BANK[i].id === 'bank-42'), 'zakat fitrah setelah Lebaran');
+  }
+});
+test('tidak ada unsur Natal atau tahun baru Masehi; tema bawaan lolos panduan', () => {
+  for (const x of ['Selamat tahun baru', 'Happy New Year', 'Kado Natal', 'Christmas gift', 'Kembang api malam ini']) assert.ok(findShariaForbiddenTerms(x).length, x);
+  for (const x of ['Tahun ajaran baru', 'Tahun baru Islam 1449', 'Santan untuk opor']) assert.deepEqual(findShariaForbiddenTerms(x), [], x);
+  for (const t of THEME_BANK) for (const x of [t, en[t.id]]) assert.deepEqual(findShariaForbiddenTerms([x.title, x.hook, x.mainMessage, ...x.steps, x.cta].join(' ')), [], t.id);
 });
 console.log(`picture-test: ${n} kasus lolos`);

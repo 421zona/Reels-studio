@@ -4,6 +4,86 @@
 // Tiap aturan: [resep, bobot, pola]. Bobot tinggi = kata kerja/benda spesifik,
 // bobot rendah = petunjuk umum. Aturan dengan bobot terbesar menang.
 var RULES = [
+  // Libur sekolah
+  ['schoolgate', 12, /\b(anak bosan terus|already bored|sebelum masuk sekolah|before school starts)\b/],
+  ['kite', 12, /\b(liburan ini|for the holidays|layang-layang|layangan|kites?)\b/],
+  ['tent', 12, /^(?!.*\b(cerita|story)\b).*\b(kemah|berkemah|kemping|tenda|camping|tent)\b/],
+  ['blankets', 12, /\b(selimut|bantal|blankets?|pillows?)\b/],
+  ['flashlight', 12, /\b(senter|flashlight)\b/],
+  ['picnic', 12, /\b(piknik|picnic)\b/],
+  ['park', 12, /\b(taman (dekat|kota|bermain)|(nearby|city|the) park)\b/],
+  ['bottles', 12, /\b(isi botol|botol minum|water bottles?|air putih secukupnya|drink enough water)\b/],
+  ['trash', 12, /\b(sampah|litter|trash|garbage)\b/],
+  ['duty', 12, /\b(anak bisa bantu|kids can help)\b/],
+  ['list', 12, /\b(tugas kecil|small tasks|\d+ ide main|\d+ play ideas)\b/],
+  ['watering', 12, /\b(siram|menyiram|water (the plants|lightly))\b/],
+  ['garden', 12, /\b(berkebun|kebun|gardening|garden)\b/],
+  ['pot', 12, /\b(pot|tanah gembur|loose soil|biji|benih|seeds?|lihat tumbuh|watch it grow|menunggu banyak|wait for plenty)\b/],
+  ['calendar', 12, /\b(libur hampir habis|break almost over|puasa lebih dulu|missed fasts|asal rutin|coba akhir pekan|try it this weekend|sabtu ini|this saturday|as long as it is steady|cicil masak|spread cooking|pekan terakhir|final week)\b/],
+  ['moon', 12, /\b(jam tidur bertahap|bedtime back)\b/],
+  ['sleep', 12, /\b(tidur lebih awal|sleep (\d+ minutes )?earlier)\b/],
+  ['school', 12, /\b(cek seragam|check uniforms)\b/],
+  // Ramadhan
+  ['iftar', 12, /\b(berbuka tidak|iftar does not)\b/],
+  ['praise', 13, /\b(puji|praise)\b/],
+  ['rantang', 12, /\b(ke tetangga|to a neighbou?r|rantang)\b/],
+  ['suhoor', 12, /\b(siapkan sahur|prepare suhoor)\b/],
+  ['alarm', 12, /\b(kesiangan|waking up late)\b/],
+  ['calendar', 12, /\b(sahur besok|next suhoor)\b/],
+  ['phone', 12, /\b(ingatkan keluarga|remind your family)\b/],
+  ['piles', 12, /\b(masih layak|still good to wear)\b/],
+  ['menu', 12, /\b(menu sahur|suhoor menu)\b/],
+  ['ricecooker', 12, /\b(masak nasi|cook rice|rice cooker)\b/],
+  ['dates', 12, /\b(kurma|dates and water)\b/],
+  ['mosque', 13, /\b(sebelum salat id|before the eid prayer|masjid|mosque)\b/],
+  ['mushaf', 12, /\b(tilawah|mushaf|satu halaman|single page|(read|reading) the quran|quran daily)\b/],
+  ['pages', 12, /\b\d+ (halaman|pages)\b/],
+  ['letter', 12, /\b(halaman terakhir|last page)\b/],
+  ['phone', 13, /\b(jauhkan ponsel|letakkan ponsel|phone aside)\b/],
+  ['prayer', 12, /\b(sajadah|mukena|prayer (corner|mats?)|sudut salat|salat magrib|pray maghrib)\b/],
+  ['spotlight', 12, /\b(mulai satu hal|start with one thing)\b/],
+  ['steps', 12, /\b(cicil persiapan|little by little|tanpa paksaan|without pressure)\b/],
+  ['receipt', 12, /\b(belanja ramadhan|overspending on)\b/],
+  ['shop', 12, /\b(belanja secukupnya|shop only)\b/],
+  ['shelf', 12, /\b(cek stok|check pantry)\b/],
+  ['market', 12, /\b(sebelum ke pasar|before the market)\b/],
+  ['jars', 12, /\b2 (bumbu dasar|staple spice pastes)\b/],
+  ['plate', 12, /\b(cukup itu nikmat|enough is a blessing)\b/],
+  ['cleanplate', 12, /\b(habiskan|can finish)\b/],
+  ['halfday', 12, /\b(setengah hari|half a day)\b/],
+  ['charity', 12, /\b(sedekah|amil|charity|trusted collector)\b(?!.*\b(jar)\b)/],
+  ['money', 12, /\b(celengan khusus|savings jar)\b/],
+  ['care', 12, /\b(mulai dari yang ada|start with what you have)\b/],
+  ['ramadhan', 11, /\b(ramadhan sebentar lagi|ramadan is near|belajar puasa|learning to fast)\b/],
+  ['ramadhan', 5, /\b(ramadhan|ramadan|puasa|fasting)\b/],
+  ['iftar', 5, /\b(berbuka|buka puasa|iftar)\b/],
+  ['suhoor', 5, /\b(sahur|suhoor)\b/],
+  ['ketupat', 5, /\b(lebaran|idul fitri|eid)\b/],
+  // Lebaran
+  ['zakat', 12, /\b(zakat|fitrah)\b/],
+  ['shoes', 12, /\b(jumlah anggota|count your family)\b/],
+  ['ricemeasure', 12, /\b(takaran|right measure)\b/],
+  ['ketupat', 12, /\b(lebaran dekat|eid is near|selamat lebaran|ketupat)\b/],
+  ['boilpot', 13, /\b(rebus ketupat|boil the rice cakes)\b/],
+  ['house', 12, /\b(satu ruang per hari|one room per day)\b/],
+  ['nook', 12, /\b(rapikan ruang tamu|start with the living room)\b/],
+  ['cookies', 12, /\b(toples kue|kue kering|cookie jars?|cookies)\b/],
+  ['outfit', 12, /\b((baju|pakaian) lebaran|eid outfits?)\b/],
+  ['fold', 12, /\b(bersih dan rapi|clean and neat)\b/],
+  ['iron', 12, /\b(setrika baju|iron clothes)\b/],
+  ['roadtrip', 12, /\b(mudik bareng|driving home)\b/],
+  ['suitcase', 12, /\b(cicil kemas|pack bags)\b/],
+  ['folder', 12, /\b(obat dan dokumen|medicines and documents)\b/],
+  ['unplug', 12, /\b(cabut listrik|unplug)\b/],
+  ['route', 12, /\b(sampai tujuan|arrive safely)\b/],
+  ['feast', 12, /\b(menu lebaran|eid menu)\b/],
+  ['fridge', 12, /\b(simpan opor|curry in the fridge)\b/],
+  ['hob', 12, /\b(hangatkan|reheat)\b/],
+  ['door', 12, /\b(lama tidak menyapa|called home)\b/],
+  ['teatable', 12, /\b(silaturahmi|family visits)\b/],
+  ['letter', 12, /\b(ucapan maaf|apology)\b/],
+  ['hamper', 12, /\b(hantaran|hampers?)\b/],
+  ['greet', 12, /\b(sapa satu|greet one)\b/],
   // Kalimat spesifik: benda atau tindakannya jelas, jadi menang dari aturan umum.
   ['nook', 11, /\b(simpan kembali|pack everything away)\b/],
   ['hob', 11, /\b(bingung masak|what to cook)\b/],
@@ -151,7 +231,8 @@ var SOFT = { sunrise: 1, sleep: 1, rest: 1, care: 1, bookmark: 1, target: 1 };
 export var ALIKE = {
   sunrise: ['alarm'], sleep: ['moon', 'lamp'], study: ['gradcap', 'idea'], gift: ['bouquet', 'balloons'], rest: ['candle'], target: ['spotlight', 'podium'], breath: ['pause'],
   suitcase: ['piles', 'bookmark'], photo: ['album'], 'basket:toys': ['toybox'], letter: ['template', 'bookmark'], bookmark: ['reminder'], care: ['bouquet'], lunchbox: ['plate'], dish: ['plate', 'cleanplate'],
-  spice: ['jars'], calendar: ['review'], voice: ['volume'], 'place:kitchen': ['hob'], 'place:living': ['nook'], 'phone:check': ['clock']
+  spice: ['jars'], calendar: ['review'], voice: ['volume'], 'place:kitchen': ['hob'], 'place:living': ['nook'], 'phone:check': ['clock'],
+  market: ['shop'], ketupat: ['feast'], ramadhan: ['mosque'], prayer: ['mosque']
 };
 export function pictureKey(plan) {
   return plan.recipe + (plan.recipe === 'place' ? ':' + plan.place + (plan.dirty ? ':dirty' : '') : plan.detail ? ':' + plan.detail : '');
@@ -213,12 +294,14 @@ function readTopic(title, list) {
 
 function readDetail(recipe, low) {
   if (recipe === 'phone') {
-    if (/\b(bagikan|share)\b/.test(low)) return 'share';
+    if (/\b(bagikan|share|ingatkan|remind)\b/.test(low)) return 'share';
     if (/\b(bintang|tandai|star)\b/.test(low)) return 'star';
     if (/\b(notifikasi|notifications?|alerts|mute|senyap)\b/.test(low)) return 'mute';
-    if (/\b(letakkan|matikan|simpan (hp|ponsel)|aside|turn off|screens? off|off)\b/.test(low)) return 'off';
+    if (/\b(letakkan|jauhkan|matikan|simpan (hp|ponsel)|aside|turn off|screens? off|off)\b/.test(low)) return 'off';
     return /\b(cek|check|sekali|once)\b/.test(low) ? 'check' : '';
   }
+  if (recipe === 'pot') return /\b(tanah|soil)\b/.test(low) ? 'soil' : /\b(biji|benih|seeds?)\b/.test(low) ? 'seed' : /\b(tumbuh|grow|menunggu|wait)\b/.test(low) ? 'grow' : '';
+  if (recipe === 'mushaf') return /\b(satu halaman|single page)\b/.test(low) ? 'open' : '';
   if (recipe === 'basket') return /\b(mainan|main|toys?|pack everything away)\b/.test(low) ? 'toys' : '';
   if (recipe === 'letter') return /\b(terima kasih|doa|salam|thank|heartfelt|greeting)/.test(low) ? 'thanks' : 'write';
   if (recipe === 'voice') return /\b(pendek|singkat|short|alasan|reason)\b/.test(low) ? 'short' : 'calm';

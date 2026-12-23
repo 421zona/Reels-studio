@@ -5,6 +5,7 @@ import {PLACES, floor, table, wall, windowPane} from './places.js';
 import {clamp01, ease, pop} from './pen.js';
 import {chalkboard, dayPages, digital, hourglass, notes} from './recipes-alt.js';
 import {SCENE_RECIPES} from './recipes-scene.js';
+import {SEASON_RECIPES} from './recipes-season.js';
 import {LIFE_RECIPES, savings, wallet} from './recipes-life.js';
 
 function inAt(e, i, gap) {
@@ -666,7 +667,7 @@ function neutral(k, e) {
   });
 }
 
-export var RECIPES = Object.assign({}, LIFE_RECIPES, SCENE_RECIPES, {
+export var RECIPES = Object.assign({}, LIFE_RECIPES, SCENE_RECIPES, SEASON_RECIPES, {
   place: drawPlace, focus: focus, timer: timer, wash: wash, wipe: wipe, sweep: sweep, basket: basket, list: list, calendar: calendar, sort: sort, fold: fold, drink: drink, shelf: shelf,
   fridge: fridge, shop: shop, lunchbox: lunchbox, chop: chop, cook: cook, dish: dish, veg: veg, spice: spice, vegwash: vegwash, box: box, money: money, house: house, neutral: neutral,
   door: function (k, e) { PLACES.door(k, e); }

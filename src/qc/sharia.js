@@ -4,6 +4,7 @@
 export var SHARIA_FORBIDDEN_TERMS = [
   'ulang tahun', 'ultah', 'birthday', 'bday', 'party', 'pesta', 'celebration',
   'valentine', 'valentines', 'halloween', 'natal', 'christmas', 'xmas', 'paskah', 'easter',
+  'tahun baru', 'new year', 'new years', 'santa', 'sinterklas', 'kembang api', 'fireworks', 'petasan', 'terompet', 'jingle', 'reindeer',
   'alkohol', 'alcohol', 'miras', 'wine', 'beer', 'liquor', 'vodka', 'whiskey', 'cocktail',
   'rokok', 'cigarette', 'smoking', 'vape',
   'club', 'klub malam', 'nightclub', 'nightlife', 'dugem', 'disko', 'disco',
@@ -27,8 +28,9 @@ export function escapeRegexLite(str) {
 }
 
 export function findShariaForbiddenTerms(text) {
-  var src = String(text || '').toLowerCase();
-  if (!src) return [];
+  // Tahun baru Hijriah bukan perayaan tahun baru Masehi.
+  var src = String(text || '').toLowerCase().replace(/\b(tahun baru (islam|hijriah|hijriyah)|(islamic|hijri) new year)\b/g, ' ');
+  if (!src.trim()) return [];
   var hits = [];
   for (var i = 0; i < SHARIA_FORBIDDEN_TERMS.length; i++) {
     var term = SHARIA_FORBIDDEN_TERMS[i];
