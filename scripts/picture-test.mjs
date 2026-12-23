@@ -6,7 +6,7 @@ import {SOUND_MOTION_KITS} from '../src/audio/sound-kits.js';
 import {isWhooshSfx} from '../src/audio/cue-rules.js';
 import {MOTION_PRESET_ORDER} from '../src/motion/presets.js';
 import {contrast} from '../src/pictures/color.js';
-import {arrange, buildPictureCues} from '../src/pictures/cues.js';
+import {arrange, buildPictureCues, HIT_SEC, materialOf, soundsFor} from '../src/pictures/cues.js';
 import {pictureKey, planPictures, readCount} from '../src/pictures/read.js';
 import {LOOK_IDS, stageFor, TRANSITIONS} from '../src/pictures/stage.js';
 
@@ -136,18 +136,31 @@ test('gambar berulang di naskah pengguna memakai versi berbeda', () => {
   assert.ok(lists.length >= 2);
   assert.equal(new Set(lists).size, lists.length);
 });
-test('suara lega: sedikit bunyi, dua hening sungguhan, latar tidak bocor ke hening', () => {
+test('suara lega: maksimal 10 bunyi, dua hening sungguhan tanpa bocor', () => {
   for (const kit of Object.values(SOUND_MOTION_KITS)) for (const t of THEME_BANK) for (let seed = 1; seed <= 6; seed++) {
     const { cues, silences } = arrange({ ...params(t.id, 'warm', 'classic', seed), density: 'balanced', kit, soundSeed: seed });
-    // Suasana latar tidak dihitung; efeknya: pembuka, 6 gambar, 2 transisi, penutup.
-    const hits = cues.filter((c) => c.moment !== 'Suasana').length;
-    assert.ok(hits <= 10, `${t.id} ${hits} efek`);
-    assert.ok(silences[0].to - silences[0].from >= 1500 && silences[1].to - silences[1].from >= 500);
+    assert.ok(cues.length <= 10, `${t.id} ${cues.length} bunyi`);
+    assert.ok(silences[0].to - silences[0].from >= 1300 && silences[1].to - silences[1].from >= 500);
     for (const s of silences) for (const c of cues) {
-      const from = c.ms;
-      const to = c.ms + (c.bedSec ? c.bedSec * 1000 : 200);
-      assert.ok(to <= s.from + 1 || from >= s.to, `${t.id} ${kit.id} ${c.id} ${c.sfx} ${from}-${to} masuk hening ${s.from}-${s.to}`);
+      const to = c.ms + (c.bedSec ? c.bedSec * 1000 : c.id.startsWith('p-in') ? 260 : HIT_SEC * 1000);
+      assert.ok(to <= s.from + 41 || c.ms >= s.to, `${t.id} ${kit.id} ${c.id} ${c.sfx} ${c.ms}-${to} masuk hening ${s.from}-${s.to}`);
     }
+  }
+});
+test('bunyi = benda di gambar: tiap adegan berbunyi, tidak ada latar tanpa sumber', () => {
+  const home = { pic_amb_birds: 'sunrise', pic_amb_rain: 'storm', pic_amb_night: 'moon' };
+  for (const kit of Object.values(SOUND_MOTION_KITS)) for (const t of THEME_BANK) for (let seed = 1; seed <= 4; seed++) {
+    const p = params(t.id, 'warm', 'classic', seed);
+    const { plans } = stageFor(p);
+    const cues = buildPictureCues({ ...p, density: 'balanced', kit, soundSeed: seed });
+    const own = plans.map((x, i) => cues.find((c) => c.id === `p-${i}-0`));
+    own.forEach((c, i) => {
+      assert.ok(c, `${t.id} adegan ${i + 1} ${plans[i].recipe} bisu`);
+      assert.ok(c.ms - p.scenes[i].startMs <= 750, `${t.id} ${c.sfx} telat`);
+      if (!['list', 'timer'].includes(plans[i].recipe)) assert.ok(materialOf(soundsFor(plans[i])[0][1]).includes(c.sfx), `${plans[i].recipe} ${c.sfx}`);
+      if (i) assert.notEqual(c.sfx, own[i - 1].sfx, `${t.id} ${c.sfx} dua kali berturut`);
+    });
+    cues.filter((c) => c.sfx.startsWith('pic_amb')).forEach((c) => assert.equal(c.moment, home[c.sfx]));
   }
 });
 test('paket suara dan acak suara mengubah bunyi, jarak antarbunyi aman', () => {

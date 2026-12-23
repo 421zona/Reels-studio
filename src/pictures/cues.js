@@ -5,120 +5,143 @@ import {seeded, stageFor} from './stage.js';
 
 var DENSITY_LEVEL = { minimal: 1, balanced: 2, full: 3 };
 
-// [detik sejak adegan mulai, suara, prioritas, volume, latar?]
-// Prioritas 1 = selalu ada, 2 = Seimbang, 3 = hanya Penuh.
-// latar = suara berkelanjutan sepanjang adegan.
+// Bunyi = benda yang terlihat di gambar. Tidak ada latar yang tidak punya
+// sumber di layar: burung hanya untuk pagi, jangkrik hanya untuk malam berbulan.
+// Kunci boleh 'resep', 'resep/detail', atau 'resep/tempat'.
+// Isi: [detik sejak adegan mulai, suara, volume, berkelanjutan?]
+// Baris pertama selalu berbunyi; baris kedua hanya untuk pilihan Penuh.
 var SOUNDS = {
-  timer: [[0.35, 'pic_crank', 2, 0.9], [1.1, 'pic_tick', 1, 1, true]],
-  wash: [[0.3, 'pic_water', 1, 1, true], [0.9, 'pic_scrub', 2, 1], [1.6, 'pic_scrub', 3, 0.9]],
-  vegwash: [[0.3, 'pic_water', 1, 1, true], [1, 'pic_rustle', 3, 0.7]],
-  wipe: [[0.35, 'pic_scrub', 1, 1], [1, 'pic_scrub', 2, 0.9], [1.6, 'pic_scrub', 3, 0.9]],
-  sweep: [[0.35, 'pic_broom', 1, 1], [1.05, 'pic_broom', 2, 0.9], [1.75, 'pic_broom', 3, 0.9]],
-  basket: [[0.6, 'pic_drop', 1, 1], [1.05, 'pic_drop', 2, 0.9], [1.5, 'pic_drop', 2, 0.9]],
-  list: [[0.4, 'pic_write', 1, 1], [1, 'pic_check', 2, 1], [1.7, 'pic_check', 3, 1]],
-  calendar: [[0.3, 'pic_paper', 2, 1], [0.7, 'pic_check', 1, 1], [1.05, 'pic_check', 2, 0.9]],
-  sort: [[0.5, 'pic_rustle', 1, 1], [1.1, 'pic_rustle', 2, 0.9]],
-  fold: [[0.4, 'pic_rustle', 1, 1], [1.1, 'pic_rustle', 2, 0.9]],
-  drink: [[0.9, 'pic_pour', 1, 1]],
-  shelf: [[0.35, 'pic_clink', 1, 0.9], [0.75, 'pic_clink', 2, 0.8], [1.2, 'pic_clink', 3, 0.8]],
-  fridge: [[0.15, 'pic_thump', 1, 0.9], [0.7, 'pic_pop', 2, 0.9]],
-  shop: [[0.4, 'pic_paper', 1, 1], [0.9, 'pic_drop', 2, 0.9]],
-  lunchbox: [[0.35, 'pic_pop', 1, 1], [0.8, 'pic_pop', 2, 0.9]],
-  chop: [[0.45, 'pic_chop', 1, 1, true]],
-  cook: [[0.2, 'pic_sizzle', 1, 1, true], [1.1, 'pic_thump', 3, 0.5]],
-  dish: [[0.35, 'pic_drop', 1, 0.9], [0.8, 'pic_pop', 2, 0.9]],
-  veg: [[0.35, 'pic_pop', 1, 1], [0.75, 'pic_rustle', 2, 0.8]],
-  spice: [[0.4, 'pic_grind', 1, 1, true]],
-  box: [[0.7, 'pic_thump', 1, 0.8], [1.4, 'pic_paper', 2, 0.8]],
-  money: [[0.4, 'pic_paper', 1, 1], [0.95, 'pic_clink', 2, 0.9], [1.4, 'pic_clink', 3, 0.8]],
-  house: [[0.95, 'pic_pop', 1, 1]],
-  door: [[0.35, 'pic_knock', 1, 1]],
-  focus: [[0.3, 'pic_pop', 1, 0.8]],
-  place: [[0.4, 'pic_pop', 1, 0.8], [1, 'pic_rustle', 3, 0.7]],
-  sunrise: [[0.2, 'pic_rustle', 1, 0.9], [1, 'pic_clink', 3, 0.6]],
-  sleep: [[0.4, 'pic_rustle', 1, 0.8]],
-  target: [[0.4, 'pic_whoosh', 2, 0.9], [0.74, 'pic_thump', 1, 1]],
-  school: [[0.35, 'pic_rustle', 2, 0.9], [0.7, 'pic_drop', 1, 1], [1.1, 'pic_drop', 3, 0.7]],
-  play: [[0.55, 'pic_drop', 1, 0.9], [0.95, 'pic_drop', 2, 0.9], [1.4, 'pic_drop', 2, 0.9]],
-  study: [[0.35, 'pic_write', 1, 1], [1.1, 'pic_write', 2, 0.9], [1.8, 'pic_check', 2, 1]],
-  praise: [[0.35, 'pic_thump', 1, 0.7], [0.8, 'pic_pop', 1, 1], [1.2, 'pic_paper', 2, 0.8]],
-  read: [[0.35, 'pic_paper', 1, 1], [1.4, 'pic_paper', 2, 0.8]],
-  phone: [[0.3, 'pic_pop', 1, 1], [0.75, 'pic_pop', 2, 0.9], [1.2, 'pic_pop', 3, 0.8]],
-  letter: [[0.35, 'pic_write', 1, 1], [1.1, 'pic_write', 2, 0.9], [1.7, 'pic_paper', 3, 0.8]],
-  voice: [[0.35, 'pic_pop', 1, 1], [1, 'pic_rustle', 3, 0.6]],
-  photo: [[0.35, 'pic_paper', 1, 1], [0.85, 'pic_paper', 2, 0.8], [1.3, 'pic_pop', 3, 0.8]],
-  folder: [[0.4, 'pic_paper', 1, 1], [0.9, 'pic_paper', 2, 0.9], [1.55, 'pic_check', 2, 1]],
-  suitcase: [[0.5, 'pic_rustle', 1, 1], [1, 'pic_rustle', 2, 0.9], [1.5, 'pic_thump', 2, 0.7]],
-  gift: [[0.6, 'pic_paper', 1, 1], [0.95, 'pic_pop', 2, 1]],
-  breath: [[0.2, 'pic_air', 1, 1, true]],
-  care: [[0.3, 'pic_rustle', 2, 0.7], [0.85, 'pic_pop', 1, 1], [1.1, 'pic_pop', 2, 0.9]],
-  rest: [[0.4, 'pic_rustle', 1, 0.9]],
-  bookmark: [[0.45, 'pic_paper', 1, 1], [0.95, 'pic_pop', 2, 1]],
-  steps: [[0.5, 'pic_drop', 1, 0.9], [1.3, 'pic_check', 3, 0.8]],
-  route: [[0.4, 'pic_write', 1, 0.8]],
-  weekline: [[0.5, 'pic_rustle', 1, 0.9]],
-  balance: [[1.4, 'pic_thump', 1, 0.8]],
-  duty: [[0.5, 'pic_paper', 1, 0.9], [1.3, 'pic_paper', 3, 0.7]],
-  slots: [[0.5, 'pic_tick', 1, 0.7, true]],
-  review: [[1.3, 'pic_check', 1, 0.9]],
-  podium: [[1.1, 'pic_drop', 1, 0.9]],
-  spotlight: [[0.5, 'pic_paper', 1, 0.8]],
-  pile: [[0.45, 'pic_paper', 1, 0.9], [1, 'pic_paper', 3, 0.8]],
-  reminder: [[0.5, 'pic_check', 1, 0.8]],
-  lamp: [[0.5, 'pic_crank', 1, 0.7]],
-  moon: [[0.6, 'pic_air', 1, 0.6, true]],
-  toybox: [[0.45, 'pic_thump', 1, 0.8], [1.2, 'pic_drop', 3, 0.8]],
-  costume: [[0.5, 'pic_rustle', 1, 0.9]],
-  idea: [[0.6, 'pic_check', 1, 0.9]],
-  gradcap: [[1.1, 'pic_thump', 1, 0.8]],
-  pages: [[0.45, 'pic_paper', 1, 0.9]],
-  menu: [[0.45, 'pic_write', 1, 0.8]],
-  plate: [[0.5, 'pic_clink', 1, 0.8]],
-  cleanplate: [[0.6, 'pic_clink', 1, 0.8]],
-  jars: [[0.6, 'pic_pour', 1, 0.8]],
-  hob: [[0.5, 'pic_clink', 1, 0.7]],
-  nook: [[0.5, 'pic_thump', 1, 0.7]],
-  receipt: [[0.45, 'pic_paper', 1, 1], [1.4, 'pic_clink', 3, 0.7]],
-  crossout: [[1, 'pic_write', 1, 0.9]],
-  gauge: [[0.5, 'pic_crank', 1, 0.8]],
-  split: [[0.7, 'pic_clink', 1, 0.8]],
-  bills: [[0.5, 'pic_paper', 1, 0.9]],
-  snack: [[0.5, 'pic_pop', 1, 0.8], [1.2, 'pic_clink', 3, 0.7]],
-  wait: [[0.7, 'pic_tick', 1, 0.8, true]],
-  bouquet: [[0.5, 'pic_rustle', 1, 0.8]],
-  balloons: [[0.6, 'pic_pop', 1, 0.8]],
-  album: [[0.5, 'pic_paper', 1, 0.9]],
-  piles: [[0.5, 'pic_rustle', 1, 0.8]],
-  key: [[0.8, 'pic_crank', 1, 0.8]],
-  flood: [[0.45, 'pic_pop', 1, 0.9], [0.85, 'pic_pop', 3, 0.8]],
-  clock: [[0.5, 'pic_tick', 1, 0.8, true]],
-  alarm: [[0.45, 'pic_crank', 1, 0.8]],
-  storm: [[0.45, 'pic_amb_rain', 1, 0.8, true]],
-  pause: [[0.6, 'pic_tick', 1, 0.6, true]],
-  volume: [[0.6, 'pic_crank', 1, 0.7]],
-  candle: [[0.6, 'pic_air', 1, 0.5, true]],
-  template: [[0.5, 'pic_write', 1, 0.8]],
-  neutral: [[0.35, 'pic_pop', 1, 1], [0.8, 'pic_write', 3, 0.7]]
+  timer: [[0.5, 'pic_tick', 1, true], [0.35, 'pic_crank', 0.9]],
+  wash: [[0.5, 'pic_water', 1, true], [1.2, 'pic_scrub', 0.9]],
+  vegwash: [[0.5, 'pic_water', 1, true], [1.2, 'pic_leaf', 0.8]],
+  'vegwash/dry': [[0.5, 'pic_scrub', 1], [1.3, 'pic_leaf', 0.8]],
+  wipe: [[0.5, 'pic_scrub', 1], [1.3, 'pic_scrub', 0.8]],
+  sweep: [[0.5, 'pic_broom', 1], [1.2, 'pic_broom', 0.9]],
+  basket: [[0.55, 'pic_cloth', 1], [1.3, 'pic_rustle', 0.8]],
+  'basket/toys': [[0.55, 'pic_blocks', 1], [1.4, 'pic_blocks', 0.8]],
+  'basket/kitchen': [[0.55, 'pic_blocks', 1], [1.4, 'pic_leaf', 0.8]],
+  list: [[0.5, 'pic_write', 1], [1.4, 'pic_write', 0.8]],
+  calendar: [[0.5, 'pic_flip', 1], [1.2, 'pic_write', 0.8]],
+  sort: [[0.5, 'pic_cloth', 1], [1.2, 'pic_rustle', 0.9]],
+  fold: [[0.5, 'pic_rustle', 1], [1.2, 'pic_cloth', 0.9]],
+  drink: [[0.7, 'pic_pour', 1], [2, 'pic_ceramic', 0.7]],
+  shelf: [[0.5, 'pic_bottle', 1], [1.3, 'pic_ceramic', 0.8]],
+  fridge: [[0.4, 'pic_fridge', 1], [1.3, 'pic_bottle', 0.7]],
+  shop: [[0.5, 'pic_bag', 1], [1.3, 'pic_bottle', 0.7]],
+  lunchbox: [[0.5, 'pic_lid', 1], [1.2, 'pic_lid', 0.8]],
+  chop: [[0.5, 'pic_chop', 1, true]],
+  cook: [[0.4, 'pic_sizzle', 1, true]],
+  dish: [[0.5, 'pic_ceramic', 1], [1.3, 'pic_ceramic', 0.7]],
+  veg: [[0.5, 'pic_leaf', 1], [1.2, 'pic_chop', 0.6, true]],
+  spice: [[0.5, 'pic_grind', 1, true]],
+  box: [[0.6, 'pic_lid', 1], [1.4, 'pic_lid', 0.8]],
+  'box/label': [[0.6, 'pic_lid', 1], [1.4, 'pic_write', 0.8]],
+  'box/tissue': [[0.6, 'pic_fold', 1], [1.4, 'pic_lid', 0.8]],
+  money: [[0.5, 'pic_cash', 1], [1.3, 'pic_coins', 0.8]],
+  'money/leak': [[0.5, 'pic_coins', 1], [1.3, 'pic_coins', 0.8]],
+  'money/save': [[0.5, 'pic_coindrop', 1], [1.3, 'pic_coins', 0.8]],
+  house: [[0.6, 'pic_door', 1], [1.4, 'pic_step', 0.7]],
+  door: [[0.45, 'pic_door', 1], [1.3, 'pic_step', 0.8]],
+  focus: [[0.5, 'pic_switch', 1]],
+  place: [[0.5, 'pic_cloth', 0.9], [1.3, 'pic_blocks', 0.7]],
+  'place/kitchen': [[0.5, 'pic_ceramic', 1], [1.3, 'pic_bottle', 0.7]],
+  'place/laundry': [[0.5, 'pic_washer', 1, true], [1.4, 'pic_cloth', 0.7]],
+  sunrise: [[0.4, 'pic_amb_birds', 0.8, true], [0.9, 'pic_cloth', 0.8]],
+  sleep: [[0.5, 'pic_rustle', 0.8]],
+  target: [[0.5, 'pic_arrow', 1]],
+  school: [[0.5, 'pic_zip', 1], [1.3, 'pic_step', 0.8]],
+  play: [[0.55, 'pic_blocks', 1], [1.4, 'pic_blocks', 0.8]],
+  study: [[0.5, 'pic_write', 1], [1.4, 'pic_flip', 0.8]],
+  praise: [[0.6, 'pic_metal', 1], [1.3, 'pic_paper', 0.7]],
+  read: [[0.5, 'pic_flip', 1], [1.5, 'pic_flip', 0.8]],
+  phone: [[0.5, 'pic_buzz', 1], [1.4, 'pic_tapscreen', 0.8]],
+  'phone/off': [[0.5, 'pic_switch', 1]],
+  'phone/mute': [[0.5, 'pic_switch', 1]],
+  'phone/star': [[0.5, 'pic_tapscreen', 1]],
+  'phone/check': [[0.5, 'pic_tapscreen', 1]],
+  letter: [[0.5, 'pic_write', 1], [1.4, 'pic_paper', 0.8]],
+  'letter/thanks': [[0.5, 'pic_fold', 1], [1.4, 'pic_write', 0.8]],
+  voice: [[0.5, 'pic_tapscreen', 1]],
+  photo: [[0.5, 'pic_shutter', 1], [1.2, 'pic_paper', 0.8]],
+  'photo/delete': [[0.6, 'pic_crumple', 1]],
+  folder: [[0.5, 'pic_paper', 1], [1.3, 'pic_paper', 0.8]],
+  'folder/medicine': [[0.5, 'pic_pills', 1], [1.3, 'pic_paper', 0.8]],
+  suitcase: [[0.5, 'pic_zip', 1], [1.4, 'pic_cloth', 0.8]],
+  gift: [[0.5, 'pic_crumple', 1], [1.3, 'pic_paper', 0.8]],
+  breath: [[0.4, 'pic_air', 1, true]],
+  care: [[0.5, 'pic_leaf', 0.8]],
+  rest: [[0.5, 'pic_rustle', 0.9], [1.5, 'pic_ceramic', 0.6]],
+  'rest/skincare': [[0.5, 'pic_bottle', 0.9]],
+  bookmark: [[0.5, 'pic_book', 1]],
+  steps: [[0.5, 'pic_step', 1], [1.4, 'pic_step', 0.8]],
+  route: [[0.5, 'pic_step', 1]],
+  weekline: [[0.5, 'pic_cloth', 1]],
+  balance: [[0.7, 'pic_metal', 0.8]],
+  duty: [[0.5, 'pic_paper', 1], [1.3, 'pic_write', 0.8]],
+  slots: [[0.5, 'pic_tick', 0.8, true]],
+  review: [[0.6, 'pic_write', 1], [1.4, 'pic_paper', 0.8]],
+  podium: [[0.6, 'pic_blocks', 0.9]],
+  spotlight: [[0.5, 'pic_switch', 1], [1.2, 'pic_paper', 0.8]],
+  pile: [[0.5, 'pic_paper', 1], [1.2, 'pic_book', 0.9]],
+  reminder: [[0.5, 'pic_bell', 1]],
+  lamp: [[0.5, 'pic_crank', 1]],
+  moon: [[0.4, 'pic_amb_night', 0.9, true]],
+  toybox: [[0.5, 'pic_blocks', 1], [1.4, 'pic_blocks', 0.8]],
+  costume: [[0.5, 'pic_cloth', 1]],
+  idea: [[0.5, 'pic_switch', 1]],
+  gradcap: [[0.7, 'pic_book', 1]],
+  pages: [[0.5, 'pic_flip', 1]],
+  menu: [[0.5, 'pic_paper', 1], [1.3, 'pic_write', 0.8]],
+  plate: [[0.5, 'pic_ceramic', 1], [1.3, 'pic_cutlery', 0.8]],
+  cleanplate: [[0.6, 'pic_cutlery', 1]],
+  jars: [[0.5, 'pic_bottle', 1], [1.3, 'pic_lid', 0.8]],
+  hob: [[0.4, 'pic_boil', 1, true]],
+  nook: [[0.5, 'pic_drawer', 1], [1.4, 'pic_book', 0.7]],
+  receipt: [[0.5, 'pic_printer', 1], [1.5, 'pic_coins', 0.7]],
+  crossout: [[0.7, 'pic_write', 1]],
+  gauge: [[0.6, 'pic_coins', 0.9]],
+  split: [[0.6, 'pic_coins', 1]],
+  bills: [[0.5, 'pic_paper', 1], [1.3, 'pic_paper', 0.8]],
+  snack: [[0.5, 'pic_bag', 1], [1.3, 'pic_coins', 0.7]],
+  wait: [[0.5, 'pic_tick', 0.9, true], [1.4, 'pic_bag', 0.7]],
+  bouquet: [[0.5, 'pic_leaf', 1], [1.2, 'pic_paper', 0.8]],
+  balloons: [[0.6, 'pic_balloon', 1]],
+  album: [[0.5, 'pic_flip', 1]],
+  piles: [[0.5, 'pic_cloth', 1]],
+  key: [[0.6, 'pic_key', 1], [1.6, 'pic_door', 0.7]],
+  flood: [[0.5, 'pic_buzz', 1], [1.3, 'pic_buzz', 0.8]],
+  clock: [[0.5, 'pic_tick', 1, true]],
+  alarm: [[0.45, 'pic_alarm', 1]],
+  storm: [[0.4, 'pic_amb_rain', 0.9, true]],
+  pause: [[0.5, 'pic_tick', 0.7, true]],
+  volume: [[0.6, 'pic_crank', 0.8]],
+  candle: [[0.5, 'pic_match', 0.9]],
+  template: [[0.5, 'pic_paper', 1], [1.2, 'pic_write', 0.8]],
+  neutral: [[0.5, 'pic_paper', 0.9]]
 };
-var DRY_VEG = [[0.35, 'pic_scrub', 1, 1], [1.1, 'pic_scrub', 2, 0.9]];
+// Benda yang sama digambar dalam beberapa bentuk; bunyinya ikut bentuknya.
+var BY_VARIANT = { list: ['pic_write', 'pic_paper', 'pic_chalk'], timer: ['pic_tick', 'pic_sand', 'pic_beep'] };
+// Bahan yang sama boleh berganti gerakan supaya tidak terdengar berulang.
+var FAMILY = [['pic_paper', 'pic_flip', 'pic_fold'], ['pic_rustle', 'pic_cloth', 'pic_shake'], ['pic_write', 'pic_marker'], ['pic_coins', 'pic_coindrop'], ['pic_blocks', 'pic_tumble', 'pic_roll'], ['pic_ceramic', 'pic_stir']];
 
-// Bunyi umum (muncul, centang, jatuh) diambil dari paket suara yang aktif,
-// bunyi khas benda (air, wajan, pisau) tetap dari gambar.
-var KIT_SLOT = { pic_pop: 'bubblePop', pic_check: 'counterLock', pic_drop: 'barLand', pic_thump: 'balanceSettle' };
-// Dua warna untuk bunyi khas yang sering terdengar.
-var SWAP = { pic_paper: 'pic_flip', pic_rustle: 'pic_cloth', pic_write: 'pic_chalk' };
-var TAPS = { list: ['pic_write', 'pic_paper', 'pic_chalk'], timer: ['pic_tick', 'pic_sand', 'pic_beep'], calendar: ['pic_paper', 'pic_flip'] };
-var AMBIENT = { cerah: 'pic_amb_birds', hujan: 'pic_amb_rain', angin: 'pic_amb_wind', sore: 'pic_amb_dusk', malam: 'pic_amb_night' };
+export function soundsFor(plan) {
+  return SOUNDS[plan.recipe + '/' + plan.detail] || SOUNDS[plan.recipe + '/' + plan.place] || SOUNDS[plan.recipe] || SOUNDS.neutral;
+}
+// Bunyi yang masuk akal untuk satu gambar (dipakai tes dan aransemen).
+export function materialOf(sfx) {
+  return FAMILY.filter(function (f) { return f.indexOf(sfx) !== -1; })[0] || [sfx];
+}
 
 // Gambar yang pantas diiringi hening.
 var CALM = { breath: 3, pause: 3, moon: 3, sleep: 3, candle: 3, volume: 3, lamp: 2, rest: 2, spotlight: 2, care: 2, focus: 2, wait: 2, voice: 1, target: 1, gauge: 1, bookmark: 1 };
-var MAX_SFX_BEDS = 2;
+// Bunyi pendek paling panjang (detik); dipakai menjaga hening tetap bersih.
+export var HIT_SEC = 0.85;
 // Jeda tanpa suara sama sekali sebelum adegan penutup.
 export var BREATH_MS = 550;
 
-// Aransemen: satu bunyi khas per adegan, transisi hanya di dua titik, suasana
-// tipis yang datang dan pergi, dan dua hening sungguhan (satu adegan tengah,
-// lalu sesaat sebelum penutup) supaya bunyi berikutnya terasa.
+// Aransemen: satu bunyi benda per adegan tepat saat gambarnya muncul, transisi
+// hanya di dua titik, dan dua hening sungguhan (sisa satu adegan tengah, lalu
+// sesaat sebelum penutup). Di antaranya memang tidak ada latar tambahan.
 // params: sama dengan renderPictureFrame ditambah {density, kit, soundSeed}
 export function buildPictureCues(params) {
   return arrange(params).cues;
@@ -131,9 +154,7 @@ export function arrange(params) {
   var end = scenes[lastIdx].endMs;
   var stage = stageFor(params);
   var rnd = seeded((params.seed || 1) * 131 + (params.soundSeed || 1) * 977 + kit.id.length * 13 + kit.id.charCodeAt(0));
-  var swap = rnd() < 0.5;
   var whoosh = 0;
-  var beds = 0;
   var lastVoice = '';
   function voice(slot, allowWhoosh) {
     var ok = (kit.slots[slot] || []).concat(kit.slots.transSoft || []).filter(function (v) { return !isWhooshSfx(v) || (allowWhoosh && whoosh < MAX_WHOOSH_PER_VIDEO); });
@@ -155,47 +176,36 @@ export function arrange(params) {
   }
   var span = scenes[quiet].endMs - scenes[quiet].startMs;
   var silences = [
-    { from: scenes[quiet].startMs, to: scenes[quiet].startMs + Math.min(1900, span * 0.6) },
+    { from: scenes[quiet].startMs + Math.min(1450, span * 0.5), to: scenes[quiet].endMs },
     { from: scenes[lastIdx].startMs - BREATH_MS, to: scenes[lastIdx].startMs }
   ];
   var raw = [];
-  function add(id, ms, sfx, prio, vol, sec, moment, amb) {
-    raw.push({ id: id, ms: ms, sfx: sfx, prio: prio, vol: vol, sec: sec, moment: moment, amb: !!amb });
+  function add(id, ms, sfx, prio, vol, sec, moment) {
+    raw.push({ id: id, ms: ms, sfx: sfx, prio: prio, vol: vol, sec: sec, moment: moment });
   }
-  function ambience(id, from, to, i) {
-    var night = stage.plans[i].night || stage.plans[i].recipe === 'sleep';
-    if (to - from > 900) add(id, from, night ? AMBIENT.malam : AMBIENT[stage.sets[i].weather], 1, 0.4, (to - from) / 1000, 'Suasana', true);
+  var used = {};
+  var before = '';
+  // Pilih gerakan yang paling jarang dipakai dari bahan yang sama.
+  function pick(sfx) {
+    var best = materialOf(sfx).map(function (v) { return [v, (used[v] || 0) * 2 + (v === before ? 99 : 0) + rnd() * 0.9 + (v === sfx ? 0 : 0.5)]; }).sort(function (a, b) { return a[1] - b[1]; })[0][0];
+    used[best] = (used[best] || 0) + 1;
+    before = best;
+    return best;
   }
-  ambience('p-amb-a', 240, silences[0].from - 80, 0);
-  // Setelah hening, suasana kembali hanya sampai jeda sebelum penutup.
-  ambience('p-amb-b', silences[0].to + 500, silences[1].from - 60, quiet);
-  // Penutup terasa hangat lagi, lalu memudar sebelum video selesai.
-  ambience('p-amb-c', scenes[lastIdx].startMs + 240, end - 350, lastIdx);
-  add('p-hook', 60, voice('hookClick', false), 1, 0.6, 0, 'Pembuka');
-  var middle = quiet === 4 ? 2 : 4;
+  add('p-hook', 60, voice('hookClick', false), 1, 0.45, 0, 'Pembuka');
+  var middle = quiet === 3 ? 3 : 4;
   stage.plans.forEach(function (plan, i) {
     var sc = scenes[i];
     var set = stage.sets[i];
     var dur = (sc.endMs - sc.startMs) / 1000;
-    if (i && i !== quiet) add('p-in-' + i, sc.startMs, voice(i % 2 ? 'transWhip' : 'transFlip', true), i === 1 || i === middle ? 2 : 3, 0.5, 0, 'Transisi ' + set.enter);
-    var list = plan.detail === 'dry' ? DRY_VEG : SOUNDS[plan.recipe] || SOUNDS.neutral;
-    // Bunyi khas utama saja; lapisan kedua hanya untuk pilihan Penuh.
-    var main = list.filter(function (s) { return s[2] === 1; })[0] || list[0];
-    [main].concat(list.filter(function (s) { return s !== main; }).slice(0, 1)).forEach(function (s, j) {
-      // Adegan pendek: rapatkan jadwal supaya bunyi tidak lari ke adegan berikut.
-      var at = Math.max(0.5, s[0] * Math.min(1, dur / 2.4));
-      if (i === quiet) at = Math.max(at, (silences[0].to - sc.startMs) / 1000 + 0.05 + j * 0.5);
-      var room = dur - at - (i === lastIdx - 1 ? BREATH_MS / 1000 + 0.05 : 0.2);
-      if (room < 0.15) return;
-      var alt = TAPS[plan.recipe] && s[1] !== 'pic_check' ? TAPS[plan.recipe][set.variant] : swap ? SWAP[s[1]] || s[1] : s[1];
-      if (plan.recipe === 'timer' && s[1] === 'pic_crank') alt = 'pic_crank';
-      var bed = !!s[4];
-      if (bed && !j && beds >= MAX_SFX_BEDS) {
-        bed = false;
-        alt = 'pic_pop';
-      }
-      if (bed && !j) beds += 1;
-      add('p-' + i + '-' + j, sc.startMs + at * 1000 + rnd() * 40, KIT_SLOT[alt] ? voice(KIT_SLOT[alt], false) : alt, j ? 3 : 1, s[3] * (j ? 0.55 : 0.75), bed ? Math.max(0.4, Math.min(1.9, room)) : 0, plan.recipe);
+    // Batas akhir bunyi adegan ini: hening yang menyusul atau pergantian adegan.
+    var limit = i === quiet ? (silences[0].from - sc.startMs) / 1000 : i === lastIdx - 1 ? dur - BREATH_MS / 1000 : dur;
+    if (i) add('p-in-' + i, sc.startMs, voice(i % 2 ? 'transWhip' : 'transFlip', true), i === 1 || i === middle ? 2 : 3, 0.4, 0, 'Transisi ' + set.enter);
+    soundsFor(plan).forEach(function (s, j) {
+      var at = Math.min(s[0], Math.max(0.2, limit - HIT_SEC));
+      if (j && (level < 3 || at < s[0])) return;
+      var sfx = pick(!j && BY_VARIANT[plan.recipe] ? BY_VARIANT[plan.recipe][set.variant] || s[1] : s[1]);
+      add('p-' + i + '-' + j, sc.startMs + at * 1000 + rnd() * 30, sfx, j ? 3 : 1, s[2] * (j ? 0.6 : 0.85), s[3] ? Math.max(0.5, Math.min(2.2, limit - at - 0.1)) : 0, plan.recipe);
     });
   });
   add('p-cta', Math.min(end - 700, scenes[lastIdx].startMs + 1700), voice('ctaLock', false), 1, 0.7, 0, 'Penutup');
@@ -207,12 +217,13 @@ export function arrange(params) {
     // Pemutar pratinjau menolak cue yang berjarak < 155 ms.
     var ms = Math.max(0, Math.round(Math.max(c.ms, last + 175)));
     if (ms > end - 180) return;
-    // Bunyi pendek ikut menjaga hening: 260 ms terakhirnya tidak boleh bocor.
-    if (!c.amb && silences.some(function (s) { return ms > s.from - 260 && ms < s.to; })) return;
+    // Tidak ada bunyi yang boleh bocor ke hening.
+    var tail = c.id.slice(0, 4) === 'p-in' ? 260 : c.sec ? c.sec * 1000 : HIT_SEC * 1000;
+    if (silences.some(function (s) { return ms + tail > s.from + 40 && ms < s.to; })) return;
     last = ms;
     out.push({
-      id: c.id, ms: ms, sfx: c.sfx, moment: c.moment, kit: kit.id, volMul: Math.round(c.vol * (c.amb ? 1 : 0.92 + rnd() * 0.16) * 100) / 100,
-      durMul: Math.round((0.96 + rnd() * 0.16) * 100) / 100, pitchMul: Math.round((0.84 + rnd() * 0.2) * 100) / 100, pan: c.amb ? 0 : Math.round((rnd() * 0.4 - 0.2) * 100) / 100, bedSec: c.sec, soft: true
+      id: c.id, ms: ms, sfx: c.sfx, moment: c.moment, kit: kit.id, volMul: Math.round(c.vol * (0.92 + rnd() * 0.16) * 100) / 100,
+      durMul: Math.round((0.96 + rnd() * 0.16) * 100) / 100, pitchMul: Math.round((0.84 + rnd() * 0.2) * 100) / 100, pan: Math.round((rnd() * 0.4 - 0.2) * 100) / 100, bedSec: c.sec, soft: true
     });
   });
   return { cues: out, silences: silences };

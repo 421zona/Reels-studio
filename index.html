@@ -693,12 +693,25 @@
                     <div class="daily-fold-body vo-fold-body">
                       <div class="vo-fold-inner" id="voBody">
                         <p class="vo-hint" data-i18n="voiceOver.blockHint">
-                          Rekam suara tiap slide seperti voice note, atau unggah satu file suara. Tanpa rekaman, durasi tiap slide dihitung otomatis dari jumlah kata. Sound Kit turun otomatis saat ada suara.
+                          Boleh tanpa suara: videonya tetap jadi. Kalau mau pakai narasi tapi kurang pede, pilih salah satu cara ini.
                         </p>
+                        <ul class="vo-ways">
+                          <li data-i18n="voiceOver.wayMask">Rekam sendiri, lalu samarkan lewat Karakter suara.</li>
+                          <li data-i18n="voiceOver.wayApp">Salin naskah, tempel ke aplikasi teks-ke-suara, lalu unggah hasilnya.</li>
+                          <li data-i18n="voiceOver.wayAgent">Punya agent AI atau server sendiri? Salin perintahnya, lalu unggah hasilnya.</li>
+                        </ul>
+                        <p class="vo-slide-title" data-i18n="voiceOver.maskTitle">Karakter suara rekaman</p>
+                        <div class="vo-mask-row" id="voMaskRow" role="group" data-i18n-aria="voiceOver.maskTitle" aria-label="Karakter suara rekaman">
+                          <button type="button" class="vo-clip-btn is-active" data-vo-mask="asli" aria-pressed="true" data-i18n="voiceOver.maskAsli">Asli</button>
+                          <button type="button" class="vo-clip-btn" data-vo-mask="dalam" aria-pressed="false" data-i18n="voiceOver.maskDalam">Lebih dalam</button>
+                          <button type="button" class="vo-clip-btn" data-vo-mask="cerah" aria-pressed="false" data-i18n="voiceOver.maskCerah">Lebih cerah</button>
+                          <button type="button" class="vo-clip-btn" data-vo-mask="samar" aria-pressed="false" data-i18n="voiceOver.maskSamar">Samaran</button>
+                        </div>
                         <p class="vo-slide-title" data-i18n="voiceOver.slideListTitle">Rekam per slide (voice note)</p>
                         <div class="vo-slide-list" id="voSlideList"></div>
                         <div class="vo-action-grid">
                           <button type="button" class="btn btn-secondary" id="voCopyScriptBtn" data-i18n="voiceOver.copyScript">Salin naskah</button>
+                          <button type="button" class="btn btn-secondary" id="voCopyAgentBtn" data-i18n="voiceOver.copyAgent">Salin untuk agent AI</button>
                           <button type="button" class="btn btn-secondary btn-narration-upload" id="narrationUploadBtn">
                             <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                               <path d="M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3z" />

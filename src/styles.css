@@ -6951,6 +6951,27 @@ body.is-record-mode.record-playing .record-overlay {
 .vo-fold [hidden] {
   display: none !important;
 }
+.vo-ways {
+  margin: 0;
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  font-size: 11.4px;
+  line-height: 1.45;
+  color: var(--ink-muted);
+}
+.vo-mask-row {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+}
+.vo-mask-row .vo-clip-btn {
+  min-height: 40px;
+}
+.vo-action-grid .btn-narration-upload {
+  grid-column: 1 / -1;
+}
 .vo-action-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));

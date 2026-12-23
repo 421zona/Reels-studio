@@ -12,6 +12,7 @@ import {scheduleExtraFoley} from './audio/extra-foley.js';
 import {audioBufferToWavBase64} from './audio/wav.js';
 import {detectSceneBreaks, proportionalStarts, buildVoBoundaries, buildDuckingEnvelope, scheduleDuckEnvelope} from './audio/vo-sync.js';
 import {validateVoFileMeta, isVoDurationAllowed} from './audio/vo-limits.js';
+import {maskBuffer} from './audio/vo-mask.js';
 import {slideTargetMs, buildPacingBoundaries, MAX_TOTAL_MS} from './audio/vo-pacing.js';
 import {getIconProfile, ICON_MAX_BY_DENSITY, ICON_SCENE_PRIORITY} from './audio/icon-profiles.js';
 import {SOUND_DENSITY_ORDER, SOUND_DENSITIES, DEFAULT_SOUND_DENSITY, DENSITY_KEEP_IDS, WHOOSH_ALLOWED_IDS, pickCueVoice, isWhooshSfx} from './audio/cue-rules.js';
@@ -896,6 +897,9 @@ import {resolveIconDef, detectThemeCategory, keywordContextAllowed, keywordMatch
         var voReplayBtnLabel = null;
         var voRecordStatus = null;
         var voCopyScriptBtn = null;
+        var voCopyAgentBtn = null;
+        var voMaskRow = null;
+        var voMaskId = 'asli';
         var voScriptFallback = null;
         var voSyncNote = null;
         var voSceneListEl = null;
@@ -1253,6 +1257,8 @@ import {resolveIconDef, detectThemeCategory, keywordContextAllowed, keywordMatch
           voPaceStatus = document.getElementById('voPaceStatus');
           voRecordStatus = document.getElementById('voRecordStatus');
           voCopyScriptBtn = document.getElementById('voCopyScriptBtn');
+          voCopyAgentBtn = document.getElementById('voCopyAgentBtn');
+          voMaskRow = document.getElementById('voMaskRow');
           voScriptFallback = document.getElementById('voScriptFallback');
           voSyncNote = document.getElementById('voSyncNote');
           voSceneListEl = document.getElementById('voSceneList');
@@ -10629,7 +10635,7 @@ import {resolveIconDef, detectThemeCategory, keywordContextAllowed, keywordMatch
                       return;
                     }
                     var dur = isFinite(decodedBuf.duration) ? Math.min(decodedBuf.duration, sessionLimit) : elapsedSec;
-                    voSlideClips[clipIdx] = { buffer: decodedBuf, durationSec: dur, mime: blobType };
+                    voSlideClips[clipIdx] = { source: decodedBuf, buffer: maskBuffer(decodedBuf, voMaskId), durationSec: dur, mime: blobType };
                     // Satu sumber aktif: rekaman slide menggantikan unggahan utuh.
                     clearUploadedNarrationState();
                     clearRecordedVoiceOverState();
@@ -10715,9 +10721,39 @@ import {resolveIconDef, detectThemeCategory, keywordContextAllowed, keywordMatch
           return parts.join('\n\n');
         }
 
-        function copyVoScriptToClipboard() {
-          var text = buildVoScriptText();
-          var doneMsg = t('voiceOver.copyDone') || 'Naskah disalin. Buat suaranya (rekam/TTS), lalu unggah di sini.';
+        // Perintah lengkap untuk agent AI/server: naskah bernomor + aturan jeda
+        // yang cocok dengan pendeteksi batas adegan.
+        function buildVoAgentText() {
+          var parts = buildVoScriptText().split('\n\n').filter(Boolean);
+          var script = parts.map(function (line, i) { return (i + 1) + '. ' + line; }).join('\n');
+          return t('voiceOver.agentPrompt', { count: parts.length, seconds: Math.round(TOTAL_DURATION_MS / 1000), script: script });
+        }
+
+        // Ganti karakter suara: selalu dihitung ulang dari rekaman asli.
+        function setVoMask(id) {
+          if (voIsRecording || voRecordingPending) return;
+          voMaskId = id;
+          var btns = voMaskRow ? voMaskRow.querySelectorAll('[data-vo-mask]') : [];
+          var name = id;
+          for (var b = 0; b < btns.length; b++) {
+            var on = btns[b].getAttribute('data-vo-mask') === id;
+            setClassState(btns[b], 'is-active', on);
+            btns[b].setAttribute('aria-pressed', on ? 'true' : 'false');
+            if (on) name = btns[b].textContent.trim();
+          }
+          var has = hasSlideClips();
+          if (has) {
+            stopVoiceOverPlayback();
+            voSlideClips.forEach(function (clip) { if (clip) clip.buffer = maskBuffer(clip.source, id); });
+            hideExportCheckBanner();
+            if (isPlaying) syncRecordedVoiceOverWithPreview(elapsedMs / 1000);
+          }
+          setVoRecordStatus('notice', t(has ? 'voiceOver.maskReady' : 'voiceOver.maskNext', { name: name }));
+        }
+
+        function copyVoScriptToClipboard(forAgent) {
+          var text = forAgent ? buildVoAgentText() : buildVoScriptText();
+          var doneMsg = forAgent ? t('voiceOver.copyAgentDone') : t('voiceOver.copyDone') || 'Naskah disalin. Buat suaranya (rekam/TTS), lalu unggah di sini.';
           var fallback = function () {
             if (voScriptFallback) {
               voScriptFallback.hidden = false;
@@ -10847,7 +10883,12 @@ import {resolveIconDef, detectThemeCategory, keywordContextAllowed, keywordMatch
         }
 
         function bindVoiceOverControls() {
-          safeOn(voCopyScriptBtn, 'click', copyVoScriptToClipboard);
+          safeOn(voCopyScriptBtn, 'click', function () { copyVoScriptToClipboard(false); });
+          safeOn(voCopyAgentBtn, 'click', function () { copyVoScriptToClipboard(true); });
+          safeOn(voMaskRow, 'click', function (ev) {
+            var btn = ev.target && ev.target.closest ? ev.target.closest('[data-vo-mask]') : null;
+            if (btn) setVoMask(btn.getAttribute('data-vo-mask'));
+          });
 
           safeOn(voPaceCheckBtn, 'click', startPaceCheck);
 

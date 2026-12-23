@@ -30,7 +30,7 @@ export function scheduleFoleyOnContext(targetCtx, destNode, whiteNoiseBuf, pinkN
     try {
       var softLp = targetCtx.createBiquadFilter();
       softLp.type = 'lowpass';
-      softLp.frequency.setValueAtTime(5200, t);
+      softLp.frequency.setValueAtTime(7200, t);
       softLp.Q.setValueAtTime(0.5, t);
       softLp.connect(voiceDest);
       voiceDest = softLp;

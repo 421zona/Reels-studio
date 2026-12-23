@@ -4,7 +4,7 @@ import {attachMasterBus, normalizeBufferPeak} from '../audio/mastering.js';
 import {buildDuckingEnvelope, scheduleDuckEnvelope} from '../audio/vo-sync.js';
 
 // Tanpa narasi, efek gambar naskah tidak didorong sampai puncak penuh.
-var SOFT_PEAK_DB = -4;
+var SOFT_PEAK_DB = -7.5;
 
 export function renderMixedVideoAudioBuffer(params) {
   var TOTAL_DURATION_MS = params.totalDurationMs;
