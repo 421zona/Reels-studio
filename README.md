@@ -13,7 +13,7 @@ Aplikasi studio motion graphic vertikal **9:16 (1080×1920)** untuk membuat Reel
   - *Auto-pacing*: Slide tanpa rekaman memakai durasi otomatis dari jumlah kata (`maks 2,5 dtk ; kata / 2,6`), dihitung ulang saat teks berubah, saat *Surprise Me!*, atau saat rekaman slide dihapus.
   - *Cek Tempo Baca (Pratinjau)*: Alat bantu `speechSynthesis` untuk mengecek tempo baca — suaranya tidak masuk ke file MP4 dan tetap melewati validasi QC Syariat (59 istilah terlarang).
 - **Ekspor MP4 Stereo 1080×1920**: Dirender langsung di browser (WebCodecs / MediaRecorder + `mp4-muxer`) beserta generator caption & hashtag.
-- **Dunia Vektor (Mode Studio → Desain & Ikon)**: Mengubah 6 teks adegan menjadi perjalanan beranimasi (*Udara* atau *Darat*) dengan aset path SVG, papan split-flap, checklist 3 langkah, dan kartu progres. Pratinjau, PNG, dan MP4 memakai renderer yang sama (`src/world/render.js`). Cue suara diturunkan dari event gambar yang sama (`src/world/timeline.js`). Warna memakai palet dunia sendiri, jadi *Palet Warna* dan *Gerak* tidak berpengaruh saat mode ini aktif.
+- **Gambar Sesuai Naskah**: Tiap teks adegan dibaca (`src/pictures/read.js`, kata kunci ID & EN, tanpa jaringan), lalu ilustrasi bergeraknya dirakit dari perpustakaan benda SVG: tempat, benda, kondisi kotor/bersih, siang/malam, dan angka di naskah. Kosakata saat ini: dapur, masak, belanja, cucian, dan beres-beres rumah; naskah di luar itu memakai ikon adegan di gambar netral. Pratinjau, PNG, dan MP4 memakai renderer yang sama (`src/pictures/render.js`), dan suaranya mengikuti gambar (`src/pictures/cues.js`). Warna mengikuti *Palet Warna & Style*. Tampilan ikon lama tetap ada di Atur Lanjutan → Desain & Ikon.
 - **QC Syariat & Riwayat Lokal**: Pemeriksaan konten otomatis dan penyimpanan riwayat & antrean secara lokal di `localStorage`.
 - **Dwibahasa (ID | EN)**: Pergantian bahasa instan dan tersimpan otomatis.
 - **PWA Siap Offline**: Dapat dipasang ke layar utama (*Add to Home Screen*) dan tetap bisa dibuka saat koneksi terputus.
@@ -98,7 +98,7 @@ npm run lint       # TypeScript check (tsc --noEmit)
 npm run build      # Bangun folder dist/ siap deploy ke GitHub Pages
 npm run verify     # Cek CSP, hash bootstrap, SRI, https, dan kebocoran kredensial
 npm run smoke      # Uji runtime dist/ via Chrome headless (CHROME_BIN jika tidak di PATH; SMOKE_SANDBOX=1 untuk sandbox)
-npm run world-test # Uji event & cue Dunia Vektor (tanpa browser)
+npm run picture-test # Uji pembaca naskah & cue gambar (tanpa browser)
 npm run dev        # Jalankan mode pengembangan di http://localhost:3000
 npm run preview    # Uji hasil build produksi secara lokal
 ```

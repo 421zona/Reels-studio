@@ -149,7 +149,7 @@
     "weeklyMissed": "Missed",
     "weeklyExpired": "Last week's queue has passed. Tap Plan for the next seven days.",
     "variationBannerV4": "Style: {style} • Motion: {motion} • Sound: {sound}",
-    "variationBannerWorld": "Look: {style} • Sound: {sound}",
+    "variationBannerPicture": "Style: {style} • Sound: {sound}",
     "variationCreatedV4": "New variation ready • Style: {style} • Motion: {motion} • Sound: {sound}",
     "stepIdea": "Pick an idea",
     "stepText": "Edit text (Optional)",
@@ -434,8 +434,8 @@
     "visualFavSaved": "Favorite style saved: {name}.",
     "visualFavSession": "Favorite style set for this session: {name}.",
     "visualFavReturned": "Restored favorite style: {name}.",
-    "worldTitle": "Vector World",
-    "worldSub": "SVG illustration + synced sound",
+    "pictureTitle": "Picture style",
+    "pictureSub": "Follows your script",
     "motionTitle": "Motion",
     "motionSub": "4 presets",
     "previewSoundKit": "Preview sound",
@@ -471,18 +471,14 @@
     "q6Fail": "Restricted term found in {items}. Replace with guideline-friendly wording.",
     "q6Pass": "All text is clean, constructive, and fully compliant."
   },
-  "worlds": {
+  "pictureModes": {
+    "gambar": {
+      "name": "Script pictures",
+      "desc": "Moving illustrations built from your text"
+    },
     "off": {
-      "name": "Off",
-      "desc": "Regular studio look"
-    },
-    "udara": {
-      "name": "Sky",
-      "desc": "Plane, city, mountains, dusk"
-    },
-    "darat": {
-      "name": "Road",
-      "desc": "Road trip, fields, village"
+      "name": "Classic icons",
+      "desc": "Line icons, the previous look"
     }
   },
   "motionPresets": {

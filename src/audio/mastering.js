@@ -2,7 +2,7 @@
 // Dipakai semua kit supaya hasil ekspor tidak terlalu pelan dan puncaknya
 // konsisten di sekitar -1 dB tanpa clipping.
 
-// profile 'dynamic' (Dunia Vektor): ambang tinggi, jadi latar tetap di belakang
+// profile 'dynamic' (gambar naskah): ambang tinggi, jadi latar tetap di belakang
 // dan transien tetap menonjol. Tanpa profile: perilaku lama.
 export function attachMasterBus(offline, profile) {
   var dynamic = profile === 'dynamic';

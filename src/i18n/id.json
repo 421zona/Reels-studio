@@ -149,7 +149,7 @@
     "weeklyMissed": "Terlewat",
     "weeklyExpired": "Antrean minggu lalu sudah lewat. Tekan Susun untuk 7 hari ke depan.",
     "variationBannerV4": "Gaya: {style} • Gerak: {motion} • Suara: {sound}",
-    "variationBannerWorld": "Tampilan: {style} • Suara: {sound}",
+    "variationBannerPicture": "Gaya: {style} • Suara: {sound}",
     "variationCreatedV4": "Variasi baru dibuat • Gaya: {style} • Gerak: {motion} • Suara: {sound}",
     "stepIdea": "Pilih ide",
     "stepText": "Ubah teks (Opsional)",
@@ -434,8 +434,8 @@
     "visualFavSaved": "Style favorit disimpan: {name}.",
     "visualFavSession": "Style favorit disetel untuk sesi ini: {name}.",
     "visualFavReturned": "Kembali ke style favorit: {name}.",
-    "worldTitle": "Dunia Vektor",
-    "worldSub": "Ilustrasi SVG + suara sinkron",
+    "pictureTitle": "Tampilan gambar",
+    "pictureSub": "Mengikuti isi naskah",
     "motionTitle": "Gerak",
     "motionSub": "4 preset",
     "previewSoundKit": "Dengar contoh",
@@ -471,18 +471,14 @@
     "q6Fail": "Terdapat istilah terlarang di {items}. Ganti dengan bahasa yang sesuai panduan aplikasi.",
     "q6Pass": "Seluruh teks bersih, positif, dan sesuai panduan aplikasi."
   },
-  "worlds": {
+  "pictureModes": {
+    "gambar": {
+      "name": "Gambar sesuai naskah",
+      "desc": "Ilustrasi bergerak dirakit dari teksmu"
+    },
     "off": {
-      "name": "Mati",
-      "desc": "Tampilan studio biasa"
-    },
-    "udara": {
-      "name": "Udara",
-      "desc": "Pesawat, kota, gunung, senja"
-    },
-    "darat": {
-      "name": "Darat",
-      "desc": "Mobil mudik, sawah, kampung"
+      "name": "Ikon klasik",
+      "desc": "Ikon garis, tampilan lama"
     }
   },
   "motionPresets": {

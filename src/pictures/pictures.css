@@ -1,4 +1,4 @@
-.world-canvas {
+.picture-canvas {
   display: none;
   position: absolute;
   inset: 0;
@@ -6,17 +6,17 @@
   height: 1920px;
   z-index: 60;
 }
-.stage-canvas.is-world > .world-canvas {
+.stage-canvas.is-picture > .picture-canvas {
   display: block;
 }
 /* Lapisan DOM lama tetap hidup (timer & cue), hanya tidak digambar. */
-.stage-canvas.is-world > *:not(.world-canvas) {
+.stage-canvas.is-picture > *:not(.picture-canvas) {
   visibility: hidden;
 }
-.world-options {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+.picture-options {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   margin-bottom: 18px;
 }
-.world-options .motion-option-desc {
+.picture-options .motion-option-desc {
   white-space: normal;
 }
