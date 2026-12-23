@@ -11,7 +11,7 @@ var FONT = '"Poppins", "Avenir Next", -apple-system, BlinkMacSystemFont, "Segoe 
 var SLIDE_MS = 380;
 var TEXT = { top: 226, h: 340, w: 900 };
 // Resep yang memuat angka/tulisan tidak boleh dicerminkan.
-var NO_FLIP = { timer: 1, list: 1, calendar: 1, neutral: 1 };
+var NO_FLIP = { timer: 1, list: 1, calendar: 1, neutral: 1, study: 1, letter: 1, folder: 1, voice: 1, phone: 1, breath: 1 };
 
 var planKey = '';
 var planCache = null;

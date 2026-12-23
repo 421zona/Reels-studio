@@ -155,6 +155,10 @@ export function schedulePictureFoley(p) {
       sustained('highpass', 3000, 4200, 0.5, 0.11);
       repeat(0.17, function (at, n) { noise(at + (n % 4) * 0.021, 0.012, 'bandpass', 3400 + (n * 531) % 2400, 2600, 3, 0.16, false, 0.001); });
       break;
+    case 'pic_air':
+      // Napas: derau lembut yang naik lalu turun.
+      repeat(1.65, function (at, n) { noise(at, 1.4, 'bandpass', n % 2 ? 900 : 420, n % 2 ? 420 : 900, 0.7, 0.3, true, 0.6); });
+      break;
     case 'pic_grind':
       repeat(0.6, function (at) { noise(at, 0.34, 'bandpass', 420, 900, 1, 0.42, true, 0.14); });
       break;

@@ -3,6 +3,7 @@
 import * as o from './objects.js';
 import {PLACES, floor, table, wall, windowPane} from './places.js';
 import {clamp01, ease, pop} from './pen.js';
+import {LIFE_RECIPES, savings, wallet} from './recipes-life.js';
 
 function inAt(e, i, gap) {
   return pop((e.t - 0.25 - i * (gap || 0.13)) / 0.45);
@@ -171,6 +172,11 @@ function basket(k, e) {
     function () { o.toy(k, 0, 0, 1.5, 'blocks'); }, function () { o.shirt(k, 0, -40, 1.1, C.acc, 12); }, function () { o.toy(k, 0, 0, 1.6, 'ball'); },
     function () { o.toy(k, 0, 0, 1.3, 'book'); }, function () { o.toy(k, 0, 0, 1.4, 'car'); }, function () { o.cloth(k, 0, 0, 1.3, C.blue, 0); }
   ];
+  if (e.detail === 'toys') {
+    items[1] = function () { o.toy(k, 0, 0, 1.4, 'car'); };
+    items[4] = items[0];
+    items[5] = items[2];
+  }
   var slots = [[390, 1330], [660, 1360], [540, 1340], [300, 1400], [760, 1410], [500, 1430]];
   var from = [[60, 900], [1040, 1000], [200, 720], [30, 1300], [1060, 1240], [540, 640]];
   items.forEach(function (fn, i) {
@@ -583,6 +589,8 @@ function box(k, e) {
 }
 
 function money(k, e) {
+  if (e.detail === 'save') return savings(k, e);
+  if (e.detail === 'leak') return wallet(k, e);
   var C = k.C;
   backWall(k, e, 1240);
   o.plant(k, 950, 1250, 1.2, e.t);
@@ -654,8 +662,8 @@ function neutral(k, e) {
   });
 }
 
-export var RECIPES = {
+export var RECIPES = Object.assign({}, LIFE_RECIPES, {
   place: drawPlace, focus: focus, timer: timer, wash: wash, wipe: wipe, sweep: sweep, basket: basket, list: list, calendar: calendar, sort: sort, fold: fold, drink: drink, shelf: shelf,
   fridge: fridge, shop: shop, lunchbox: lunchbox, chop: chop, cook: cook, dish: dish, veg: veg, spice: spice, vegwash: vegwash, box: box, money: money, house: house, neutral: neutral,
   door: function (k, e) { PLACES.door(k, e); }
-};
+});
