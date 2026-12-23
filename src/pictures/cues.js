@@ -1,6 +1,7 @@
 // Cue suara mengikuti gambar tiap adegan. Format sama dengan
 // buildDynamicSfxTimeline, jadi pratinjau dan ekspor memakai jalur audio lama.
-import {plansFor} from './render.js';
+import {isWhooshSfx, MAX_WHOOSH_PER_VIDEO} from '../audio/cue-rules.js';
+import {seeded, stageFor} from './stage.js';
 
 var DENSITY_LEVEL = { minimal: 1, balanced: 2, full: 3 };
 
@@ -57,20 +58,53 @@ var SOUNDS = {
 };
 var DRY_VEG = [[0.35, 'pic_scrub', 1, 1], [1.1, 'pic_scrub', 2, 0.9]];
 
-export function buildPictureCues(scenes, title, density, kitId) {
-  var level = DENSITY_LEVEL[density] || 2;
+// Bunyi umum (muncul, centang, jatuh) diambil dari paket suara yang aktif,
+// bunyi khas benda (air, wajan, pisau) tetap dari gambar.
+var KIT_SLOT = { pic_pop: 'bubblePop', pic_check: 'counterLock', pic_drop: 'barLand', pic_thump: 'balanceSettle' };
+// Dua warna untuk bunyi khas yang sering terdengar.
+var SWAP = { pic_paper: 'pic_flip', pic_rustle: 'pic_cloth', pic_write: 'pic_chalk' };
+var TAPS = { list: ['pic_write', 'pic_paper', 'pic_chalk'], timer: ['pic_tick', 'pic_sand', 'pic_beep'], calendar: ['pic_paper', 'pic_flip'] };
+var AMBIENT = { cerah: 'pic_amb_birds', hujan: 'pic_amb_rain', angin: 'pic_amb_wind', sore: 'pic_amb_dusk', malam: 'pic_amb_night' };
+
+// params: sama dengan renderPictureFrame ditambah {density, kit, soundSeed}
+export function buildPictureCues(params) {
+  var scenes = params.scenes;
+  var kit = params.kit;
+  var level = DENSITY_LEVEL[params.density] || 2;
   var end = scenes[scenes.length - 1].endMs;
+  var stage = stageFor(params);
+  var rnd = seeded((params.seed || 1) * 131 + (params.soundSeed || 1) * 977 + kit.id.length * 13 + kit.id.charCodeAt(0));
+  var swap = rnd() < 0.5;
+  var whoosh = 0;
+  var lastVoice = '';
+  function voice(slot, allowWhoosh) {
+    var ok = (kit.slots[slot] || []).concat(kit.slots.transSoft || []).filter(function (v) { return !isWhooshSfx(v) || (allowWhoosh && whoosh < MAX_WHOOSH_PER_VIDEO); });
+    var main = ok.slice(0, 2).filter(function (v) { return v !== lastVoice; });
+    var v = main[Math.floor(rnd() * main.length)] || ok[0] || 'soft_tap';
+    if (isWhooshSfx(v)) whoosh += 1;
+    lastVoice = v;
+    return v;
+  }
   var raw = [];
-  plansFor(scenes, title).forEach(function (plan, i) {
+  stage.plans.forEach(function (plan, i) {
     var sc = scenes[i];
+    var set = stage.sets[i];
     var dur = (sc.endMs - sc.startMs) / 1000;
-    if (i) raw.push({ id: 'p-slide-' + i, ms: sc.startMs, sfx: 'pic_whoosh', prio: 2, vol: 0.7, sec: 0 });
-    (plan.detail === 'dry' ? DRY_VEG : SOUNDS[plan.recipe] || SOUNDS.neutral).forEach(function (s, j) {
+    var night = plan.night || plan.recipe === 'sleep';
+    if (i) raw.push({ id: 'p-in-' + i, ms: sc.startMs, sfx: voice(i % 2 ? 'transWhip' : 'transFlip', i === 1 || i === 4), prio: 2, vol: 0.8, sec: 0, moment: 'Transisi ' + set.enter });
+    else raw.push({ id: 'p-hook', ms: 60, sfx: voice('hookClick', false), prio: 1, vol: 0.9, sec: 0, moment: 'Pembuka' });
+    // Suasana disambung antar adegan; sedikit tumpang tindih supaya tidak putus.
+    raw.push({ id: 'p-amb-' + i, ms: sc.startMs + 190, sfx: night ? AMBIENT.malam : AMBIENT[set.weather], prio: 1, vol: 0.75, sec: dur + (i < scenes.length - 1 ? 0.5 : -0.25), moment: 'Suasana', bed: true });
+    var list = plan.detail === 'dry' ? DRY_VEG : SOUNDS[plan.recipe] || SOUNDS.neutral;
+    list.forEach(function (s, j) {
       // Adegan pendek: rapatkan jadwal supaya bunyi tidak lari ke adegan berikut.
-      var at = s[0] * Math.min(1, dur / 2.4);
-      raw.push({ id: 'p-' + i + '-' + j, ms: sc.startMs + at * 1000, sfx: s[1], prio: s[2], vol: s[3], sec: s[4] ? Math.max(0.4, dur - at - 0.15) : 0, moment: plan.recipe });
+      var at = Math.max(0.42, s[0] * Math.min(1, dur / 2.4));
+      var alt = TAPS[plan.recipe] && s[1] !== 'pic_check' ? TAPS[plan.recipe][set.variant] : swap ? SWAP[s[1]] || s[1] : s[1];
+      if (plan.recipe === 'timer' && s[1] === 'pic_crank') alt = 'pic_crank';
+      raw.push({ id: 'p-' + i + '-' + j, ms: sc.startMs + at * 1000 + rnd() * 40, sfx: KIT_SLOT[s[1]] ? voice(KIT_SLOT[s[1]], false) : alt, prio: s[2], vol: s[3], sec: s[4] ? Math.max(0.4, dur - at - 0.15) : 0, moment: plan.recipe });
     });
   });
+  raw.push({ id: 'p-cta', ms: Math.min(end - 500, scenes[scenes.length - 1].startMs + 1900), sfx: voice('ctaLock', false), prio: 1, vol: 1, sec: 0, moment: 'Penutup' });
   raw.sort(function (a, b) { return a.ms - b.ms; });
   var out = [];
   var last = -999;
@@ -80,7 +114,10 @@ export function buildPictureCues(scenes, title, density, kitId) {
     var ms = Math.max(0, Math.round(Math.max(c.ms, last + 175)));
     if (ms > end - 180) return;
     last = ms;
-    out.push({ id: c.id, ms: ms, sfx: c.sfx, moment: c.moment || 'Ganti gambar', kit: kitId, volMul: c.vol * 1.35, durMul: 1, pitchMul: 1, pan: 0, bedSec: c.sec });
+    out.push({
+      id: c.id, ms: ms, sfx: c.sfx, moment: c.moment, kit: kit.id, volMul: Math.round(c.vol * (c.bed ? 1 : 1.2 + rnd() * 0.25) * 100) / 100,
+      durMul: Math.round((0.92 + rnd() * 0.2) * 100) / 100, pitchMul: Math.round((0.86 + rnd() * 0.3) * 100) / 100, pan: c.bed ? 0 : Math.round((rnd() * 0.5 - 0.25) * 100) / 100, bedSec: c.sec
+    });
   });
   return out;
 }

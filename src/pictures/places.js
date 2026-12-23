@@ -2,45 +2,116 @@
 // Kondisi kotor/bersih dan siang/malam digambar di tempat yang sama.
 import {basket, cloth, cup, faucet, folded, jar, pan, plant, plate, shirt, shoe, sparkles, splat, stack, toy} from './objects.js';
 
+var CONFETTI = [[90, 700], [250, 560], [420, 690], [620, 600], [800, 720], [980, 580], [150, 940], [930, 960], [60, 1180], [1010, 1220], [330, 860], [760, 880], [200, 180], [540, 110], [860, 190]];
+
 export function wall(k, dirty, tiles) {
   var C = k.C;
+  var ctx = k.ctx;
+  var t = k.t;
+  var kind = dirty ? 'plain' : k.set.pattern;
   k.R(0, 0, 1080, 1920, 0, dirty ? C.wallD : C.wall);
-  if (!tiles) return;
-  var line = dirty ? C.lineD : C.line;
-  k.ctx.strokeStyle = line;
-  k.ctx.lineWidth = 4;
-  k.ctx.beginPath();
-  for (var i = 0; i < 7; i++) {
-    k.ctx.moveTo(0, 640 + i * 92);
-    k.ctx.lineTo(1080, 640 + i * 92);
-    for (var j = 0; j < 7; j++) {
-      k.ctx.moveTo(j * 180 + (i % 2 ? 90 : 0), 640 + i * 92);
-      k.ctx.lineTo(j * 180 + (i % 2 ? 90 : 0), 732 + i * 92);
+  if (tiles && (dirty || kind === 'stripes' || kind === 'dots' || kind === 'confetti' || kind === 'grid')) {
+    ctx.strokeStyle = dirty ? C.lineD : C.line;
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    for (var i = 0; i < 7; i++) {
+      ctx.moveTo(0, 640 + i * 92);
+      ctx.lineTo(1080, 640 + i * 92);
+      for (var j = 0; j < 7; j++) {
+        ctx.moveTo(j * 180 + (i % 2 ? 90 : 0), 640 + i * 92);
+        ctx.lineTo(j * 180 + (i % 2 ? 90 : 0), 732 + i * 92);
+      }
     }
+    ctx.stroke();
+    return;
   }
-  k.ctx.stroke();
+  var a;
+  var b;
+  if (kind === 'burst') {
+    for (a = 0; a < 14; a++) k.g(540, 1060, { r: a * 360 / 14 + t * 5 }, function () { k.P('M0 0L-150-1500H150Z', C.line); });
+  } else if (kind === 'arch') {
+    k.P('M150 1920V1020A390 390 0 0 1 930 1020V1920Z', C.tone);
+    k.L('M96 1920V1020A444 444 0 0 1 984 1020V1920', C.line, 12);
+  } else if (kind === 'moon') {
+    k.E(540, 1040, 470 + Math.sin(t * 1.4) * 8, 470 + Math.sin(t * 1.4) * 8, C.line);
+    k.E(540, 1040, 395, 395, C.tone);
+  } else if (kind === 'stripes') {
+    for (a = 0; a < 6; a++) k.R(a * 180, 0, 90, 1920, 0, C.line);
+  } else if (kind === 'checker') {
+    for (a = 0; a < 6; a++) for (b = 0; b < 11; b++) if ((a + b) % 2) k.R(a * 180, b * 180, 180, 180, 0, C.line);
+  } else if (kind === 'dots') {
+    for (a = 0; a < 9; a++) for (b = 0; b < 15; b++) k.E(60 + a * 120 + (b % 2) * 60, ((b * 120 + t * 14) % 1800), 15, 15, C.line);
+  } else if (kind === 'waves') {
+    for (a = 0; a < 6; a++) k.g(((t * 16 + a * 60) % 360) - 360, 520 + a * 170, null, function () { k.L('M0 0Q90-70 180 0T360 0T540 0T720 0T900 0T1080 0T1260 0T1440 0T1620 0', C.line, 26); });
+  } else if (kind === 'grid') {
+    ctx.strokeStyle = C.line;
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    for (a = 1; a < 12; a++) { ctx.moveTo(a * 90, 0); ctx.lineTo(a * 90, 1920); }
+    for (b = 1; b < 22; b++) { ctx.moveTo(0, b * 90); ctx.lineTo(1080, b * 90); }
+    ctx.stroke();
+  } else if (kind === 'confetti') {
+    CONFETTI.forEach(function (p, i) { k.g(p[0], p[1] + Math.sin(t * 1.2 + i) * 16, { r: i * 47 + t * 24, a: 0.55 }, function () { if (i % 3) k.R(-22, -8, 44, 16, 8, [C.acc, C.hi, C.cab][i % 3]); else k.O(0, 0, 15, C.acc, 9); }); });
+  } else if (kind === 'stars') {
+    CONFETTI.concat([[420, 780], [690, 960], [990, 820], [40, 620]]).forEach(function (p, i) { sparkles(k, t + i, [[p[0], p[1], 12 + (i % 3) * 9, C.hiL]]); });
+  }
 }
 export function floor(k, y) {
-  k.R(0, y, 1080, 1920 - y, 0, k.C.wood);
-  k.R(0, y - 22, 1080, 22, 0, k.C.cer);
-  k.g(0, y, { a: 0.45 }, function () { k.L('M0 90H1080M0 200H1080M0 330H1080M220 0V90M700 0V90M460 90V200M900 90V200M240 200V330M680 200V330', k.C.woodD, 5); });
+  var C = k.C;
+  k.R(0, y, 1080, 1920 - y, 0, C.top);
+  k.R(0, y - 22, 1080, 22, 0, C.cer);
+  var kind = k.set.surface;
+  if (kind === 'cloth') {
+    for (var a = 0; a < 6; a++) for (var b = 0; b < 4; b++) if ((a + b) % 2) k.P('M' + (a * 216 - 108) + ' ' + (y + b * 130) + 'h216l-40 130h-216Z', C.topL);
+  } else if (kind === 'wood') {
+    k.g(0, y, { a: 0.6 }, function () { k.L('M0 90H1080M0 200H1080M0 330H1080M220 0V90M700 0V90M460 90V200M900 90V200M240 200V330M680 200V330', C.topD, 5); });
+  } else k.g(0, y, { a: 0.5 }, function () { for (var i = 0; i < 24; i++) k.E(40 + ((i * 211) % 1040), 50 + ((i * 97) % 420), 12, 6, kind === 'curve' ? C.topL : C.topD); });
 }
 export function table(k, y) {
-  k.R(0, y, 1080, 1920 - y, 0, k.C.wood);
-  k.R(0, y, 1080, 18, 0, k.C.woodL);
-  k.g(0, y, { a: 0.5 }, function () { k.L('M0 150Q400 126 1080 160M0 300Q400 276 1080 310M0 450Q400 426 1080 460', k.C.woodD, 5); });
+  var C = k.C;
+  var kind = k.set.surface;
+  if (kind === 'curve') {
+    k.E(540, y + 170, 900, 170, C.topL);
+    k.E(540, y + 186, 900, 170, C.top);
+    k.R(0, y + 180, 1080, 1740 - y, 0, C.top);
+    return;
+  }
+  k.R(0, y, 1080, 1920 - y, 0, C.top);
+  if (kind === 'cloth') {
+    k.g(0, y, { a: 0.45 }, function () {
+      for (var a = 0; a < 9; a++) k.R(a * 120 + 20, 0, 60, 1920 - y, 0, C.topL);
+      for (var b = 0; b < 6; b++) k.R(0, b * 120 + 30, 1080, 60, 0, C.topL);
+    });
+  } else if (kind === 'counter') {
+    k.R(0, y, 1080, 34, 0, C.topL);
+    k.R(0, y + 34, 1080, 10, 0, C.topD);
+    k.R(0, y + 330, 1080, 1590 - y, 0, C.topD);
+  } else k.g(0, y, { a: 0.5 }, function () { k.L('M0 150Q400 126 1080 160M0 300Q400 276 1080 310M0 450Q400 426 1080 460', C.topD, 5); });
+  if (kind !== 'counter') k.R(0, y, 1080, 18, 0, C.topL);
 }
+// Hiasan dinding: jendela dengan cuacanya, atau pengganti yang seukuran.
 export function windowPane(k, x, y, e) {
   var C = k.C;
+  var kind = e.night || e.dirty ? 'window' : k.set.back;
+  if (kind !== 'window') {
+    k.g(x, y, null, function () { BACK[kind](k, e.t); });
+    return;
+  }
+  var w = e.night ? 'malam' : k.set.weather;
+  var night = w === 'malam';
+  var rain = w === 'hujan' && !e.dirty;
   k.g(x, y, null, function () {
     k.R(0, 0, 330, 370, 18, C.cer);
-    k.R(22, 22, 286, 326, 8, e.night ? '#2F4466' : e.dirty ? '#C5CFC9' : '#BFE3EA');
-    if (e.night) {
+    k.R(22, 22, 286, 326, 8, night ? '#2F4466' : e.dirty ? '#C5CFC9' : rain ? '#9DB4C4' : w === 'sore' ? '#F8B98A' : '#BFE3EA');
+    if (night) {
       k.E(236, 98, 42, 42, '#F7E7B4');
       k.E(218, 88, 38, 38, '#2F4466');
       [[70, 70], [120, 130], [60, 180], [200, 200]].forEach(function (s, i) { k.E(s[0], s[1], 4 + Math.sin(e.t * 2 + i) * 1.5, 4, '#F7E7B4'); });
-    } else if (!e.dirty) k.E(246, 92, 40, 40, C.hi);
-    k.P('M22 280Q96 220 166 270T308 250V348H22Z', e.night ? '#24344F' : e.dirty ? '#93A08C' : C.leafL);
+    } else if (rain) k.P('M60 110q4-46 58-40q28-46 78-16q56-6 52 56Z', '#EEF3F5');
+    else if (!e.dirty) k.E(w === 'sore' ? 200 : 246, w === 'sore' ? 226 : 92, w === 'sore' ? 58 : 40, w === 'sore' ? 58 : 40, w === 'sore' ? '#F4804F' : '#F4B93F');
+    k.P('M22 280Q96 220 166 270T308 250V348H22Z', night ? '#24344F' : e.dirty ? '#93A08C' : rain ? '#7FA08B' : w === 'sore' ? '#B9805F' : C.leafL);
+    if (rain) for (var i = 0; i < 12; i++) k.R(40 + ((i * 83) % 250), 110 + ((e.t * 420 + i * 61) % 200), 5, 32, 2, 'rgba(255,255,255,0.8)');
+    if (w === 'angin' && !e.dirty) for (var j = 0; j < 4; j++) k.g(36 + ((e.t * 130 + j * 74) % 250), 130 + j * 44 + Math.sin(e.t * 4 + j) * 14, { r: e.t * 200 + j * 70 }, function () { k.E(0, 0, 13, 7, C.hi); });
     k.R(158, 22, 14, 326, 0, C.cer);
     k.R(22, 174, 286, 14, 0, C.cer);
     k.R(-18, 362, 366, 28, 10, C.cerS);
@@ -50,6 +121,52 @@ export function windowPane(k, x, y, e) {
     }
   });
 }
+var BACK = {
+  art: function (k) {
+    var C = k.C;
+    k.R(0, 10, 190, 240, 8, C.woodD);
+    k.R(16, 26, 158, 208, 2, C.cer);
+    k.E(95, 104, 44, 44, C.acc);
+    k.P('M16 234V170Q70 120 110 168T174 150V234Z', C.cab);
+    k.R(214, 60, 126, 126, 8, C.cabD);
+    k.R(228, 74, 98, 98, 2, C.hiL);
+    k.L('M254 146Q276 92 304 146', C.accD, 10);
+    k.R(214, 210, 126, 150, 8, C.hi);
+    k.R(228, 224, 98, 122, 2, C.cer);
+    k.L('M277 330V262M277 296L254 272M277 284L300 260', C.leafD, 8);
+  },
+  clock: function (k, t) {
+    var C = k.C;
+    k.E(165, 170, 150, 150, C.accD);
+    k.E(165, 170, 124, 124, C.cer);
+    for (var i = 0; i < 12; i++) k.g(165, 170, { r: i * 30 }, function () { k.R(-4, -112, 8, i % 3 ? 14 : 26, 3, C.ink); });
+    k.g(165, 170, { r: 304 }, function () { k.R(-6, -62, 12, 68, 6, C.ink); });
+    k.g(165, 170, { r: 54 }, function () { k.R(-5, -92, 10, 98, 5, C.ink); });
+    k.g(165, 170, { r: Math.floor(t * 2) * 6 }, function () { k.R(-2, -98, 4, 112, 2, C.acc); });
+    k.E(165, 170, 11, 11, C.acc);
+  },
+  lamp: function (k, t) {
+    var C = k.C;
+    k.g(165, -700, { r: Math.sin(t * 1.3) * 1.6 }, function () {
+      k.R(-4, 0, 8, 760, 0, C.steelD);
+      k.g(0, 0, { a: 0.25 }, function () { k.P('M-120 880L-260 1260H260L120 880Z', C.hiL); });
+      k.E(0, 880, 44, 40, C.hiL);
+      k.P('M-140 880Q-130 750 0 744Q130 750 140 880Z', C.acc);
+      k.R(-140, 868, 280, 18, 9, C.accD);
+    });
+  },
+  bunting: function (k, t) {
+    var C = k.C;
+    k.L('M-40 40Q165 170 380 30', C.steelD, 7);
+    [[0, 66], [72, 96], [146, 106], [220, 98], [294, 74]].forEach(function (p, i) { k.g(p[0], p[1], { r: Math.sin(t * 2 + i) * 7 }, function () { k.P('M-32 0H32L0 78Z', [C.acc, C.hi, C.cab, C.blue, C.acc][i]); }); });
+  },
+  shelf: function (k) {
+    var C = k.C;
+    k.R(-10, 250, 350, 22, 8, C.woodD);
+    [[20, 130, C.acc], [58, 160, C.cab], [96, 116, C.hi], [134, 146, C.blue]].forEach(function (b) { k.R(b[0], 250 - b[1], 32, b[1], 4, b[2]); k.R(b[0], 250 - b[1] + 18, 32, 10, 0, 'rgba(255,255,255,0.5)'); });
+    k.g(250, 250, { s: 0.9 }, function () { jar(k, 0, 0, 96, C.hi); });
+  }
+};
 function fly(k, x, y, t, i) {
   k.g(x + Math.sin(t * 2.3 + i * 2) * 60, y + Math.cos(t * 3.1 + i) * 34, null, function () {
     k.g(-7, -9, { r: 30 }, function () { k.E(0, 0, 10, 6, 'rgba(255,255,255,0.85)'); });

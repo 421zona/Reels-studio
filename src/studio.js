@@ -42,9 +42,11 @@ import {resolveIconDef, detectThemeCategory, keywordContextAllowed, keywordMatch
         function pictureTitle() {
           return isSceneTextUserModified ? '' : String(currentThemeTitle || '');
         }
+        function pictureParams() {
+          return { scenes: SCENES, title: pictureTitle(), style: currentVisualStyle, motion: currentMotionPreset, seed: pictureSeed };
+        }
         function drawPictureAt(ctx, ms) {
-          var title = pictureTitle();
-          renderPictureFrame(ctx, ms, { scenes: SCENES, title: title, style: currentVisualStyle, flip: hashThemeSeed(title + currentVisualStyle) % 2 === 1 });
+          renderPictureFrame(ctx, ms, pictureParams());
         }
 
         function renderSceneToCanvas(scene) {
@@ -1362,6 +1364,8 @@ import {resolveIconDef, detectThemeCategory, keywordContextAllowed, keywordMatch
         // 'gambar' = ilustrasi SVG yang dirakit dari naskah, 'off' = tampilan ikon klasik.
         var PICTURE_MODES = ['gambar', 'off'];
         var pictureMode = 'gambar';
+        // Satu angka menentukan latar, komposisi, transisi, dan cuaca video.
+        var pictureSeed = 1;
         var PICTURE_STORAGE_KEY = 'mg_script_picture_v1';
         var pictureOptionBtns = [];
         var motionOptionsEl = null;
@@ -1686,7 +1690,7 @@ import {resolveIconDef, detectThemeCategory, keywordContextAllowed, keywordMatch
 
         function buildDynamicSfxTimeline() {
           if (isPictureMode()) {
-            return buildPictureCues(SCENES, pictureTitle(), selectedSoundDensity, getActiveSoundKitConfig().id);
+            return buildPictureCues(Object.assign(pictureParams(), { density: selectedSoundDensity, kit: getActiveSoundKitConfig(), soundSeed: soundVariationSeed }));
           }
           var prof = getActiveMotionProfile();
           var kit = getActiveSoundKitConfig();
@@ -3653,6 +3657,7 @@ import {resolveIconDef, detectThemeCategory, keywordContextAllowed, keywordMatch
           } catch (_) {}
           syncMotionPreview(stageCanvas, currentMotionPreset, true);
           syncMotionUI();
+          refreshPicture();
         }
 
         function buildMotionOptions() {
@@ -4721,6 +4726,7 @@ import {resolveIconDef, detectThemeCategory, keywordContextAllowed, keywordMatch
           // Shuffle bag: semua gaya keluar sekali dulu sebelum berulang,
           // termasuk gaya baru yang otomatis masuk lewat VISUAL_STYLE_ORDER.
           var nextStyle = drawNextVibeStyle();
+          pictureSeed = 1 + Math.floor(Math.random() * 99998);
           var styleMoods = getMoodsForVibeStyle(nextStyle).filter(function (m) {
             return MOTION_MOOD_ORDER.indexOf(m) !== -1;
           });
@@ -6619,7 +6625,8 @@ import {resolveIconDef, detectThemeCategory, keywordContextAllowed, keywordMatch
             s.palette || '',
             s.soundKit || '',
             currentMotionPreset,
-            s.picture || ''
+            s.picture || '',
+            pictureSeed
           ].join('::');
         }
 
@@ -8621,6 +8628,8 @@ import {resolveIconDef, detectThemeCategory, keywordContextAllowed, keywordMatch
             soundVariationSeed: soundVariationSeed || 1,
             palette: currentVisualStyle || 'warm',
             picture: pictureMode,
+            pictureSeed: pictureSeed,
+            motionPreset: currentMotionPreset,
             icons: SCENES.map(function (s) { return s.icon || 'clock'; })
           };
         }
@@ -8718,6 +8727,8 @@ import {resolveIconDef, detectThemeCategory, keywordContextAllowed, keywordMatch
             soundVariationSeed: snap.soundVariationSeed,
             palette: snap.palette,
             picture: snap.picture,
+            pictureSeed: snap.pictureSeed,
+            motionPreset: snap.motionPreset,
             icons: snap.icons,
             createdAt: Date.now(),
             status: 'Draft',
@@ -8775,6 +8786,8 @@ import {resolveIconDef, detectThemeCategory, keywordContextAllowed, keywordMatch
           persistMotionMoodSetting(entry.moodSetting || entry.vibe || 'auto');
           persistSoundKitSetting(entry.soundKitSetting || entry.soundKit || 'auto');
           soundVariationSeed = entry.soundVariationSeed || 1;
+          pictureSeed = entry.pictureSeed || 1;
+          if (entry.motionPreset) applyMotionPreset(entry.motionPreset);
 
           // Riwayat lama belum menyimpan mode gambar: tampilkan klasik seperti aslinya.
           setPictureMode(entry.picture || 'off');

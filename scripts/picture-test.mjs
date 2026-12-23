@@ -2,7 +2,13 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {THEME_BANK} from '../src/data/themes.js';
+import {SOUND_MOTION_KITS} from '../src/audio/sound-kits.js';
+import {isWhooshSfx} from '../src/audio/cue-rules.js';
+import {MOTION_PRESET_ORDER} from '../src/motion/presets.js';
+import {contrast} from '../src/pictures/color.js';
+import {buildPictureCues} from '../src/pictures/cues.js';
 import {planPictures, readCount} from '../src/pictures/read.js';
+import {LOOK_IDS, stageFor, TRANSITIONS} from '../src/pictures/stage.js';
 
 // Nama resep dibaca dari sumber: modul gambarnya butuh Canvas.
 const src = (f) => fs.readFileSync(new URL('../src/pictures/' + f, import.meta.url), 'utf8');
@@ -84,5 +90,55 @@ test('angka hanya diambil kalau memang tertulis', () => {
   assert.equal(readCount('timer', 'Set a quick 20-minute timer'), 20);
   assert.equal(readCount('list', 'Masak 15 menit'), 0);
   assert.equal(readCount('list', 'Susun 5 menu'), 5);
+});
+// ---- Variasi: latar, komposisi, dan suara ----
+const params = (id, style, motion, seed) => {
+  const t = theme(id);
+  const texts = [t.hook, t.mainMessage, ...t.steps, t.cta];
+  return { title: t.title, style, motion, seed, scenes: texts.map((text, i) => ({ text, startMs: i * 3000, endMs: (i + 1) * 3000 })) };
+};
+const walls = (p) => stageFor(p).sets.map((s) => [s.wall, s.top, s.pattern, s.layout, s.enter].join(','));
+test('latar tidak pernah sama di dua adegan berurutan, dan teks selalu terbaca', () => {
+  for (const style of LOOK_IDS) for (let seed = 1; seed <= 60; seed++) {
+    const sets = stageFor(params('bank-06', style, 'classic', seed)).sets;
+    sets.forEach((s, i) => {
+      if (i) assert.notEqual(s.wall, sets[i - 1].wall, style);
+      assert.ok(contrast(s.txt, s.bg) >= 3, `${style} teks ${s.txt} di ${s.bg}`);
+      assert.ok(s.em === s.txt || contrast(s.em, s.bg) >= 4.5, `${style} aksen ${s.em} di ${s.bg}`);
+    });
+  }
+});
+test('angka acak dan gaya mengubah panggung; angka yang sama mengulangnya persis', () => {
+  const seen = new Set();
+  for (let seed = 1; seed <= 40; seed++) seen.add(walls(params('bank-06', 'warm', 'classic', seed)).join('|'));
+  assert.ok(seen.size >= 39, String(seen.size));
+  const first = new Set(LOOK_IDS.map((s) => walls(params('bank-06', s, 'classic', 5)).join('|')));
+  assert.equal(first.size, LOOK_IDS.length);
+  const a = walls(params('bank-06', 'neon', 'classic', 9));
+  walls(params('bank-07', 'warm', 'classic', 2));
+  assert.deepEqual(walls(params('bank-06', 'neon', 'classic', 9)), a);
+});
+test('semua gaya gerak punya transisi sendiri', () => {
+  assert.deepEqual(Object.keys(TRANSITIONS).sort(), [...MOTION_PRESET_ORDER].sort());
+});
+test('gambar yang berulang dalam satu video memakai versi berbeda', () => {
+  const sets = stageFor(params('bank-14', 'warm', 'classic', 3)).sets;
+  assert.notEqual(sets[1].variant, sets[2].variant);
+});
+test('paket suara dan acak suara mengubah bunyi, jarak antarbunyi aman', () => {
+  const kits = Object.values(SOUND_MOTION_KITS);
+  assert.ok(kits.length >= 9, String(kits.length));
+  const foley = src('foley.js');
+  const lists = new Set();
+  for (const kit of kits) for (let soundSeed = 1; soundSeed <= 8; soundSeed++) for (const id of ['bank-06', 'bank-14', 'bank-17']) {
+    const cues = buildPictureCues({ ...params(id, 'warm', 'classic', soundSeed), density: 'full', kit, soundSeed });
+    if (id === 'bank-06') lists.add(cues.map((c) => c.sfx).join(' '));
+    assert.ok(cues.filter((c) => isWhooshSfx(c.sfx)).length <= 2);
+    cues.forEach((c, i) => {
+      if (i) assert.ok(c.ms - cues[i - 1].ms >= 175, `${kit.id} ${c.id}`);
+      if (c.sfx.startsWith('pic_')) assert.ok(foley.includes(`case '${c.sfx}'`), c.sfx);
+    });
+  }
+  assert.ok(lists.size >= 60, String(lists.size));
 });
 console.log(`picture-test: ${n} kasus lolos`);

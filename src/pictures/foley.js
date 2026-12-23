@@ -6,6 +6,8 @@ export function schedulePictureFoley(p) {
   var vol = typeof p.volMul === 'number' ? p.volMul : 1;
   var bed = Math.max(0.3, Math.min(120, Number(p.bedSec) || 1));
 
+  var pitch = typeof p.pitchMul === 'number' ? p.pitchMul : 1;
+
   function out(node) {
     node.connect(p.dest);
   }
@@ -16,8 +18,8 @@ export function schedulePictureFoley(p) {
     var f = ctx.createBiquadFilter();
     f.type = type;
     f.Q.value = q;
-    f.frequency.setValueAtTime(f0, at);
-    f.frequency.exponentialRampToValueAtTime(f1, at + dur);
+    f.frequency.setValueAtTime(f0 * pitch, at);
+    f.frequency.exponentialRampToValueAtTime(f1 * pitch, at + dur);
     var g = ctx.createGain();
     g.gain.setValueAtTime(0.0001, at);
     g.gain.linearRampToValueAtTime(peak * vol, at + attack);
@@ -32,8 +34,8 @@ export function schedulePictureFoley(p) {
   function body(at, dur, f0, f1, peak) {
     var o = ctx.createOscillator();
     o.type = 'sine';
-    o.frequency.setValueAtTime(f0, at);
-    o.frequency.exponentialRampToValueAtTime(f1, at + dur);
+    o.frequency.setValueAtTime(f0 * pitch, at);
+    o.frequency.exponentialRampToValueAtTime(f1 * pitch, at + dur);
     var g = ctx.createGain();
     g.gain.setValueAtTime(0.0001, at);
     g.gain.linearRampToValueAtTime(peak * vol, at + 0.004);
@@ -81,7 +83,93 @@ export function schedulePictureFoley(p) {
     for (var x = 0, n = 0; x < bed - 0.05 && n < 60; x += gap, n++) fn(t + x, n);
   }
 
+  // Suasana: datar sepanjang adegan, ujungnya saja yang memudar supaya
+  // tersambung mulus dengan adegan sebelum dan sesudahnya.
+  function ambient(type, freq, q, peak, waveHz, depth) {
+    var src = ctx.createBufferSource();
+    src.buffer = p.pinkBuf || p.whiteBuf;
+    src.loop = true;
+    var f = ctx.createBiquadFilter();
+    f.type = type;
+    f.Q.value = q;
+    f.frequency.setValueAtTime(freq, t);
+    var g = ctx.createGain();
+    var fade = Math.min(0.5, bed / 3);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.linearRampToValueAtTime(peak * vol, t + fade);
+    for (var x = fade + 0.35; x < bed - fade; x += 0.35) g.gain.linearRampToValueAtTime(peak * vol * (1 - depth + depth * Math.sin((t + x) * waveHz * 6.283)), t + x);
+    g.gain.linearRampToValueAtTime(0.0001, t + bed);
+    src.connect(f);
+    f.connect(g);
+    out(g);
+    src.start(t, (t * 0.61) % 1.4);
+    src.stop(t + bed + 0.05);
+    if (p.trackList) p.trackList.push(src);
+  }
+  function chirp(at, f0, f1, dur, peak) {
+    var o = ctx.createOscillator();
+    o.type = 'sine';
+    o.frequency.setValueAtTime(f0, at);
+    o.frequency.exponentialRampToValueAtTime(f1, at + dur);
+    var g = ctx.createGain();
+    g.gain.setValueAtTime(0.0001, at);
+    g.gain.linearRampToValueAtTime(peak * vol, at + dur * 0.3);
+    g.gain.linearRampToValueAtTime(0.0001, at + dur);
+    o.connect(g);
+    out(g);
+    o.start(at);
+    o.stop(at + dur + 0.02);
+    if (p.trackList) p.trackList.push(o);
+  }
+
   switch (p.type) {
+    case 'pic_amb_birds':
+      ambient('bandpass', 1300, 0.4, 0.05, 0.2, 0.3);
+      for (var bi = 0; bi < bed - 0.6; bi += 1.15) {
+        var tone = 2600 + ((Math.floor((t + bi) * 10) * 397) % 1500);
+        var count = 2 + Math.floor(tone) % 3;
+        for (var bn = 0; bn < count; bn++) chirp(t + bi + 0.2 + bn * 0.11, tone, tone * (bn % 2 ? 0.8 : 1.28), 0.08, 0.045);
+      }
+      break;
+    case 'pic_amb_rain':
+      ambient('highpass', 1500, 0.4, 0.09, 0.13, 0.18);
+      repeat(0.13, function (at, n) { noise(at + (n % 5) * 0.017, 0.014, 'bandpass', 1500 + (n * 733) % 2600, 1100, 5, 0.12, false, 0.001); });
+      break;
+    case 'pic_amb_wind':
+      ambient('bandpass', 480, 0.7, 0.13, 0.24, 0.5);
+      ambient('bandpass', 2300, 0.6, 0.035, 0.37, 0.6);
+      break;
+    case 'pic_amb_dusk':
+      ambient('lowpass', 520, 0.5, 0.12, 0.1, 0.2);
+      repeat(1.3, function (at) { for (var dn = 0; dn < 3; dn++) chirp(at + 0.3 + dn * 0.07, 3900, 3750, 0.045, 0.02); });
+      break;
+    case 'pic_amb_night':
+      ambient('lowpass', 420, 0.5, 0.1, 0.09, 0.2);
+      repeat(0.72, function (at, n) { for (var nn = 0; nn < 4; nn++) chirp(at + 0.1 + nn * 0.055, n % 3 ? 4300 : 3500, n % 3 ? 4250 : 3450, 0.035, 0.028); });
+      break;
+    case 'pic_flip':
+      noise(t, 0.16, 'bandpass', 1100, 3600, 0.8, 0.34, false, 0.09);
+      noise(t + 0.15, 0.05, 'bandpass', 1500, 600, 1, 0.4, true, 0.002);
+      break;
+    case 'pic_cloth':
+      for (var cl = 0; cl < 3; cl++) noise(t + cl * 0.11, 0.13, 'bandpass', 420 + cl * 170, 900, 0.8, 0.36, true, 0.04);
+      break;
+    case 'pic_chalk':
+      for (var ck = 0; ck < 5; ck++) {
+        body(t + ck * 0.12, 0.03, 900, 420, 0.16);
+        noise(t + ck * 0.12, 0.09, 'bandpass', 3300, 2500, 2.4, 0.2, false, 0.004);
+      }
+      break;
+    case 'pic_sand':
+      sustained('highpass', 3800, 4600, 0.6, 0.12);
+      break;
+    case 'pic_beep':
+      // Klik tombol plastik, bukan nada.
+      for (var bp = 0; bp < 3; bp++) {
+        noise(t + bp * 0.24, 0.014, 'bandpass', 2700, 1500, 3, 0.5, false, 0.001);
+        body(t + bp * 0.24, 0.03, 420, 210, 0.3);
+      }
+      break;
     case 'pic_whoosh':
       noise(t, 0.34, 'bandpass', 500, 1500, 0.8, 0.3, true, 0.14);
       break;

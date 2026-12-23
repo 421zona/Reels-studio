@@ -1,3 +1,5 @@
+import {luminance, mix} from './color.js';
+
 // Pena vektor tipis di atas Canvas 2D: bentuk memakai path SVG yang di-cache.
 var cache = {};
 function path2d(d) {
@@ -16,24 +18,27 @@ export function pop(v) {
   return 1 + 2.5 * p * p * p + 1.5 * p * p;
 }
 
-export var PALETTES = {
-  sage: { cab: '#6F8A6C', cabD: '#587156', cabL: '#86A082', wall: '#FBF1DF', line: '#F0E1C6', wallD: '#E9DBC2', lineD: '#DCCBAD', acc: '#D9673B', accD: '#B44E27', hi: '#E8AE3C', hiD: '#C98C22', hiL: '#F6CF7C', blue: '#4C7896' },
-  teal: { cab: '#4F8587', cabD: '#386568', cabL: '#6BA0A0', wall: '#FCEFE0', line: '#F3DEC6', wallD: '#EAD9C3', lineD: '#DCC8AE', acc: '#DB6A4C', accD: '#AF4A30', hi: '#EDB54A', hiD: '#C98D25', hiL: '#F8D58C', blue: '#3F6F92' },
-  biru: { cab: '#5E7FA6', cabD: '#456289', cabL: '#7C9ABD', wall: '#F3F4EE', line: '#E1E5DD', wallD: '#DEDFD5', lineD: '#CDD0C4', acc: '#D8703F', accD: '#AE4F25', hi: '#EBB13F', hiD: '#C68B22', hiL: '#F7D285', blue: '#2F5F8C' },
-  mawar: { cab: '#B9808C', cabD: '#96606D', cabL: '#CD9BA5', wall: '#FBF0EC', line: '#F2DDD8', wallD: '#EAD8D1', lineD: '#DCC5BD', acc: '#A05A8A', accD: '#80416D', hi: '#E9B061', hiD: '#C78A3B', hiL: '#F5D2A0', blue: '#6D77A8' },
-  kopi: { cab: '#8B6B55', cabD: '#6C503E', cabL: '#A5846D', wall: '#F8EEDC', line: '#ECDCC1', wallD: '#E4D5BB', lineD: '#D5C3A4', acc: '#4F7B6A', accD: '#355C4D', hi: '#E0A03E', hiD: '#B97C22', hiL: '#F0C67E', blue: '#4F7590' }
-};
 var SHARED = { ink: '#3A2E26', cer: '#FDFBF6', cerS: '#E2D9C8', steel: '#A9B9BD', steelD: '#74878D', leaf: '#6F9A5F', leafD: '#4F7A43', leafL: '#8DB57A', wood: '#D29A66', woodL: '#E4B585', woodD: '#B0764A', water: '#9AD3E3', grime: '#8A6A3C', grimeD: '#6B4F2A', red: '#D9573B', skin: '#E9C7A4', white: '#FFFFFF' };
-var STYLE_PALETTE = { warm: 'sage', nature: 'sage', 'warm-paper': 'kopi', editorial: 'kopi', 'soft-retro': 'teal', bluepr: 'teal', neon: 'teal', modern: 'biru', 'night-calm': 'biru', 'playful-clean': 'biru', feminine: 'mawar', storybook: 'mawar', 'bold-sticker': 'sage' };
 
-export function paletteFor(styleId) {
-  return Object.assign({}, SHARED, PALETTES[STYLE_PALETTE[styleId] || 'sage']);
+// Palet satu adegan: warna benda dari gaya, dinding dan meja dari panggung.
+export function paletteFor(look, set) {
+  var dark = luminance(set.wall) < 0.25;
+  var top = set.top;
+  return Object.assign({}, SHARED, {
+    cab: look.cab, cabD: mix(look.cab, '#000000', 0.22), cabL: mix(look.cab, '#FFFFFF', 0.22),
+    acc: look.acc, accD: mix(look.acc, '#000000', 0.22), hi: look.hi, hiD: mix(look.hi, '#000000', 0.16), hiL: mix(look.hi, '#FFFFFF', 0.45), blue: look.blue,
+    wall: set.wall, line: dark ? mix(set.wall, '#FFFFFF', 0.09) : mix(set.wall, '#7A4A20', 0.1), tone: dark ? mix(set.wall, '#FFFFFF', 0.14) : mix(set.wall, look.hi, 0.42),
+    wallD: mix(set.wall, dark ? '#000000' : '#8A7A60', 0.2), lineD: mix(set.wall, dark ? '#FFFFFF' : '#6B5535', dark ? 0.06 : 0.3),
+    top: top, topL: mix(top, '#FFFFFF', 0.24), topD: mix(top, '#000000', 0.18), dark: dark
+  });
 }
 
-export function createPen(ctx, pal) {
+export function createPen(ctx, pal, set, t) {
   var k = {
     ctx: ctx,
     C: pal,
+    set: set,
+    t: t,
     // Grup: pindah, putar (derajat), skala, transparansi.
     g: function (x, y, o, fn) {
       var opt = o || {};

@@ -3,6 +3,7 @@
 import * as o from './objects.js';
 import {PLACES, floor, table, wall, windowPane} from './places.js';
 import {clamp01, ease, pop} from './pen.js';
+import {chalkboard, dayPages, digital, hourglass, notes} from './recipes-alt.js';
 import {LIFE_RECIPES, savings, wallet} from './recipes-life.js';
 
 function inAt(e, i, gap) {
@@ -37,6 +38,7 @@ function focus(k, e) {
 }
 
 function timer(k, e) {
+  if (k.set.variant) return (k.set.variant === 1 ? hourglass : digital)(k, e);
   var C = k.C;
   backWall(k, e, 1300);
   if (e.place === 'kitchen') {
@@ -189,6 +191,7 @@ function basket(k, e) {
 }
 
 function list(k, e) {
+  if (k.set.variant) return (k.set.variant === 1 ? notes : chalkboard)(k, e);
   var C = k.C;
   backWall(k, e, 1380);
   if (e.place === 'kitchen') {
@@ -230,6 +233,7 @@ function list(k, e) {
 }
 
 function calendar(k, e) {
+  if (k.set.variant) return dayPages(k, e);
   var C = k.C;
   backWall(k, e, 1430);
   o.plant(k, 960, 1450, 1.3, e.t);
@@ -616,8 +620,7 @@ function money(k, e) {
 function house(k, e) {
   var C = k.C;
   wall(k, false, false);
-  k.R(0, 0, 1080, 1920, 0, e.night ? '#D9DEEA' : '#E3F0F1');
-  k.E(860, 760, 66, 66, C.hi);
+    k.E(860, 760, 66, 66, C.hi);
   k.P('M0 1500Q270 1400 540 1480T1080 1440V1920H0Z', C.leafL);
   k.P('M120 960L540 650L960 960Z', C.accD);
   k.P('M200 940L540 690L880 940Z', C.acc);

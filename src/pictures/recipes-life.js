@@ -514,7 +514,7 @@ function gift(k, e) {
 // ---------- rawat diri ----------
 function breath(k, e) {
   var C = k.C;
-  k.R(0, 0, 1080, 1920, 0, C.wall);
+  wall(k, false, false);
   k.P('M0 1560Q280 1460 560 1550T1080 1500V1920H0Z', C.leafL);
   k.P('M0 1680Q340 1590 640 1680T1080 1640V1920H0Z', C.leaf);
   var b = 0.5 - 0.5 * Math.cos(e.t * 1.9);

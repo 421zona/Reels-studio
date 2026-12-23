@@ -93,7 +93,24 @@ export function jar(k, x, y, h, color) {
 }
 export function plant(k, x, y, s, t) {
   k.g(x, y, { s: s }, function () {
-    k.g(0, -80, { r: Math.sin((t || 0) * 1.3) * 2 }, function () {
+    var kind = k.set.plant;
+    var sway = Math.sin((t || 0) * 1.3) * 2;
+    if (kind === 1) {
+      k.R(-30, -210, 60, 150, 30, k.C.leaf);
+      k.L('M-28-120H-60V-160M28-140H58V-184', k.C.leaf, 24);
+      k.L('M-8-190V-90M10-196V-90', k.C.leafL, 5);
+      k.E(0, -214, 16, 13, k.C.acc);
+    } else if (kind === 2) k.g(0, -80, { r: sway }, function () {
+      [[-44, -84, k.C.acc], [0, -128, k.C.hi], [46, -92, k.C.blue]].forEach(function (f) {
+        k.L('M0 10Q' + f[0] / 3 + ' ' + f[1] / 2 + ' ' + f[0] + ' ' + f[1], k.C.leafD, 7);
+        k.g(f[0], f[1], null, function () { k.P('M-24-34L-10-18L0-40L10-18L24-34V-4Q20 18 0 18Q-20 18-24-4Z', f[2]); });
+      });
+      k.P('M0 10Q-50-10-54-46Q-14-40 0 10ZM0 10Q50-10 54-46Q14-40 0 10Z', k.C.leaf);
+    });
+    else if (kind === 3) k.g(0, -76, { r: sway * 0.6 }, function () {
+      [[-30, -110, -14], [0, -160, 0], [28, -126, 12], [-12, -90, -6], [14, -84, 6]].forEach(function (b, i) { k.g(b[0] * 0.5, 0, { r: b[2] }, function () { k.P('M-14 6Q-18 ' + b[1] / 2 + ' 0 ' + b[1] + 'Q18 ' + b[1] / 2 + ' 14 6Z', i % 2 ? k.C.leaf : k.C.leafD); k.L('M0 0V' + b[1] * 0.7, k.C.leafL, 4); }); });
+    });
+    else    k.g(0, -80, { r: Math.sin((t || 0) * 1.3) * 2 }, function () {
       [[-58, -70, -35], [0, -106, 0], [58, -70, 35], [-34, -92, -16], [34, -92, 16]].forEach(function (b, i) {
         k.L('M0 10L' + b[0] + ' ' + b[1], k.C.leafD, 7);
         k.g(b[0], b[1], { r: b[2] }, function () { k.P('M0 30C-34 4-24-40 0-58C24-40 34 4 0 30Z', i % 2 ? k.C.leaf : k.C.leafL); });
