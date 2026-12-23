@@ -4,25 +4,25 @@ import * as o from './objects.js';
 import {PLACES, floor, table, wall, windowPane} from './places.js';
 import {clamp01, ease, pop} from './pen.js';
 
-var SHADE = 'rgba(100,60,30,0.3)';
-var HEART = 'M0 50C-70 0-60-60-24-60Q-6-60 0-40Q6-60 24-60C60-60 70 0 0 50Z';
-var STAR = 'M0-60L18-20L61-16L28 12L38 55L0 32L-38 55L-28 12L-61-16L-18-20Z';
+export var SHADE = 'rgba(100,60,30,0.3)';
+export var HEART = 'M0 50C-70 0-60-60-24-60Q-6-60 0-40Q6-60 24-60C60-60 70 0 0 50Z';
+export var STAR = 'M0-60L18-20L61-16L28 12L38 55L0 32L-38 55L-28 12L-61-16L-18-20Z';
 
-function inAt(e, i, gap) {
+export function inAt(e, i, gap) {
   return pop((e.t - 0.25 - i * (gap || 0.13)) / 0.45);
 }
-function put(k, e, i, x, y, fn, gap) {
+export function put(k, e, i, x, y, fn, gap) {
   k.g(x, y, { s: inAt(e, i, gap) }, fn);
 }
 function shape(k, d, x, y, s, color, rot) {
   k.g(x, y, { s: s, r: rot || 0 }, function () { k.P(d, color); });
 }
-function room(k, e, y) {
+export function room(k, e, y) {
   wall(k, false, false);
   windowPane(k, 60, 660, e);
   table(k, y);
 }
-function openBook(k, x, y, s, lines) {
+export function openBook(k, x, y, s, lines) {
   var C = k.C;
   k.g(x, y, { s: s }, function () {
     k.P('M-330-150Q-160-200 0-140Q160-200 330-150V110Q160 60 0 120Q-160 60-330 110Z', C.cabD);
@@ -38,7 +38,7 @@ function openBook(k, x, y, s, lines) {
     }
   });
 }
-function pencil(k, x, y, rot, s) {
+export function pencil(k, x, y, rot, s) {
   var C = k.C;
   k.g(x, y, { r: rot, s: s || 1 }, function () {
     k.R(-24, -330, 48, 250, 6, C.hi);
@@ -372,7 +372,7 @@ function voice(k, e) {
 }
 
 // ---------- kenangan & perjalanan ----------
-function snapshot(k, x, y, s, rot, kind, blur) {
+export function snapshot(k, x, y, s, rot, kind, blur) {
   var C = k.C;
   k.g(x, y, { s: s, r: rot }, function () {
     k.R(-112, -132, 232, 280, 8, 'rgba(90,60,30,0.18)');
@@ -623,7 +623,7 @@ function bookmark(k, e) {
 }
 
 // ---------- uang ----------
-function coin(k, x, y, s, rot) {
+export function coin(k, x, y, s, rot) {
   k.g(x, y, { s: s, r: rot || 0 }, function () { k.E(0, 6, 46, 46, k.C.hiD); k.E(0, 0, 46, 46, k.C.hi); k.O(0, 0, 32, k.C.hiL, 7); });
 }
 export function savings(k, e) {

@@ -6,14 +6,14 @@ import {SOUND_MOTION_KITS} from '../src/audio/sound-kits.js';
 import {isWhooshSfx} from '../src/audio/cue-rules.js';
 import {MOTION_PRESET_ORDER} from '../src/motion/presets.js';
 import {contrast} from '../src/pictures/color.js';
-import {buildPictureCues} from '../src/pictures/cues.js';
-import {planPictures, readCount} from '../src/pictures/read.js';
+import {arrange, buildPictureCues} from '../src/pictures/cues.js';
+import {pictureKey, planPictures, readCount} from '../src/pictures/read.js';
 import {LOOK_IDS, stageFor, TRANSITIONS} from '../src/pictures/stage.js';
 
 // Nama resep dibaca dari sumber: modul gambarnya butuh Canvas.
 const src = (f) => fs.readFileSync(new URL('../src/pictures/' + f, import.meta.url), 'utf8');
 const names = (text, from) => new Set([...text.slice(text.indexOf(from)).matchAll(/\b([a-z]+): /g)].map((m) => m[1]));
-const RECIPE_NAMES = new Set([...names(src('recipes.js'), 'export var RECIPES'), ...names(src('recipes-life.js'), 'export var LIFE_RECIPES')]);
+const RECIPE_NAMES = new Set([...names(src('recipes.js'), 'export var RECIPES'), ...names(src('recipes-life.js'), 'export var LIFE_RECIPES'), ...names(src('recipes-scene.js'), 'export var SCENE_RECIPES')]);
 const CUE_NAMES = names(src('cues.js'), 'var SOUNDS');
 
 let n = 0;
@@ -28,12 +28,14 @@ const theme = (id) => THEME_BANK.find((t) => t.id === id);
 const recipes = (t) => plan(t).map((p) => p.recipe).join(' ');
 
 const EXPECT = {
-  'bank-06': 'place list house timer focus place',
-  'bank-14': 'place calendar calendar sort fold place',
+  'bank-06': 'place steps house timer focus place',
+  'bank-14': 'place weekline calendar sort fold place',
   'bank-15': 'door focus basket wipe drink place',
-  'bank-21': 'place timer wash wipe shelf place',
-  'bank-17': 'chop spice spice vegwash box place',
+  'bank-21': 'place timer wash wipe shelf sunrise',
+  'bank-17': 'chop spice jars vegwash box fridge',
   'bank-28': 'veg box vegwash box box shop',
+  'bank-26': 'storm pause breath volume voice care',
+  'bank-13': 'balance duty list slots review phone',
 };
 for (const [id, want] of Object.entries(EXPECT)) {
   test(`${id}: gambar sesuai naskah, ID dan EN sama`, () => {
@@ -56,6 +58,12 @@ test('semua adegan tema bawaan punya gambar sendiri, ID dan EN', () => {
       assert.ok(RECIPE_NAMES.has(p.recipe), `${p.recipe} tidak ada gambarnya`);
       assert.ok(CUE_NAMES.has(p.recipe), `${p.recipe} tidak ada suaranya`);
     });
+  }
+});
+test('satu video tidak pernah memakai gambar yang sama dua kali, ID dan EN', () => {
+  for (const t of THEME_BANK) for (const x of [t, en[t.id]]) {
+    const keys = plan(x).map(pictureKey);
+    assert.equal(new Set(keys).size, 6, `${t.id}: ${keys.join(' ')}`);
   }
 });
 test('naskah buatan pengguna tanpa judul tema', () => {
@@ -121,9 +129,26 @@ test('angka acak dan gaya mengubah panggung; angka yang sama mengulangnya persis
 test('semua gaya gerak punya transisi sendiri', () => {
   assert.deepEqual(Object.keys(TRANSITIONS).sort(), [...MOTION_PRESET_ORDER].sort());
 });
-test('gambar yang berulang dalam satu video memakai versi berbeda', () => {
-  const sets = stageFor(params('bank-14', 'warm', 'classic', 3)).sets;
-  assert.notEqual(sets[1].variant, sets[2].variant);
+test('gambar berulang di naskah pengguna memakai versi berbeda', () => {
+  const texts = ['Catat dulu.', 'Tulis daftar isi dompet.', 'Pasang timer 5 menit.', 'Centang yang selesai.', 'Minum teh.', 'Bagikan ke teman.'];
+  const p = { title: '', style: 'warm', motion: 'classic', seed: 3, scenes: texts.map((text, i) => ({ text, startMs: i * 3000, endMs: (i + 1) * 3000 })) };
+  const lists = stageFor(p).plans.map((x, i) => [x.recipe, stageFor(p).sets[i].variant]).filter((x) => x[0] === 'list').map((x) => x[1]);
+  assert.ok(lists.length >= 2);
+  assert.equal(new Set(lists).size, lists.length);
+});
+test('suara lega: sedikit bunyi, dua hening sungguhan, latar tidak bocor ke hening', () => {
+  for (const kit of Object.values(SOUND_MOTION_KITS)) for (const t of THEME_BANK) for (let seed = 1; seed <= 6; seed++) {
+    const { cues, silences } = arrange({ ...params(t.id, 'warm', 'classic', seed), density: 'balanced', kit, soundSeed: seed });
+    // Suasana latar tidak dihitung; efeknya: pembuka, 6 gambar, 2 transisi, penutup.
+    const hits = cues.filter((c) => c.moment !== 'Suasana').length;
+    assert.ok(hits <= 10, `${t.id} ${hits} efek`);
+    assert.ok(silences[0].to - silences[0].from >= 1500 && silences[1].to - silences[1].from >= 500);
+    for (const s of silences) for (const c of cues) {
+      const from = c.ms;
+      const to = c.ms + (c.bedSec ? c.bedSec * 1000 : 200);
+      assert.ok(to <= s.from + 1 || from >= s.to, `${t.id} ${kit.id} ${c.id} ${c.sfx} ${from}-${to} masuk hening ${s.from}-${s.to}`);
+    }
+  }
 });
 test('paket suara dan acak suara mengubah bunyi, jarak antarbunyi aman', () => {
   const kits = Object.values(SOUND_MOTION_KITS);

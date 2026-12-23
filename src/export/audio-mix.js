@@ -3,11 +3,13 @@
 import {attachMasterBus, normalizeBufferPeak} from '../audio/mastering.js';
 import {buildDuckingEnvelope, scheduleDuckEnvelope} from '../audio/vo-sync.js';
 
+// Tanpa narasi, efek gambar naskah tidak didorong sampai puncak penuh.
+var SOFT_PEAK_DB = -4;
+
 export function renderMixedVideoAudioBuffer(params) {
   var TOTAL_DURATION_MS = params.totalDurationMs;
   var soundEnabled = params.soundEnabled;
   var getEffectiveSoundKitGain = params.getEffectiveSoundKitGain;
-  var getActiveSoundKitConfig = params.getActiveSoundKitConfig;
   var buildDynamicSfxTimeline = params.buildDynamicSfxTimeline;
   var scheduleFoleyOnContext = params.scheduleFoleyOnContext;
   var uploadedNarrationBuffer = params.uploadedNarrationBuffer;
@@ -34,6 +36,7 @@ export function renderMixedVideoAudioBuffer(params) {
       // Voice note per slide: [{buffer, startMs}] — tiap klip dijadwalkan
       // tepat di awal slide-nya, dengan fade linear 40 ms di awal & akhir.
       var voSlideClips = Array.isArray(params.voSlideClips) ? params.voSlideClips : [];
+      var hasVoice = (!!voBuffer || voSlideClips.length > 0) && voiceOverVolume > 0.001;
 
       // Build true 2-channel stereo noise buffers for non-musical ambience, ripple & 1-per-transition whoosh
       var effectiveKitGain = getEffectiveSoundKitGain();
@@ -77,7 +80,7 @@ export function renderMixedVideoAudioBuffer(params) {
         }
 
         // Kit-tailored room-air ambience around -28 dB (strictly non-musical)
-        var offAmbCfg = getActiveSoundKitConfig().ambience || { hp: 85, lp: 640, gain: 0.036 };
+        var offAmbCfg = params.getRoomAir();
         var ambSrc = offline.createBufferSource();
         ambSrc.buffer = pinkBuf;
         ambSrc.loop = true;
@@ -163,7 +166,7 @@ export function renderMixedVideoAudioBuffer(params) {
           resolve(null);
           return;
         }
-        resolve(normalizeBufferPeak(buf, -1));
+        resolve(normalizeBufferPeak(buf, params.masterProfile === 'dynamic' && !hasVoice ? SOFT_PEAK_DB : -1));
       }
       offline.oncomplete = function (ev) {
         if (resolved) return;

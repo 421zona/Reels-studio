@@ -5,7 +5,7 @@ import {table, wall, windowPane} from './places.js';
 import {clamp01, ease, pop} from './pen.js';
 
 var SHADE = 'rgba(60,40,20,0.28)';
-function label(k, e, text, x, y, size, color) {
+export function label(k, e, text, x, y, size, color) {
   k.ctx.font = '800 ' + size + 'px ' + e.font;
   k.ctx.textAlign = 'center';
   k.ctx.textBaseline = 'middle';

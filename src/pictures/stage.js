@@ -2,7 +2,7 @@
 // diturunkan dari gaya visual, gaya gerak, dan satu angka acak. Murni, jadi
 // pratinjau, ekspor, suara, dan tes selalu membaca panggung yang sama.
 import {contrast, luminance, mix} from './color.js';
-import {planPictures} from './read.js';
+import {ALIKE, pictureKey, planPictures} from './read.js';
 
 // Satu palet per gaya visual. walls = dinding tiap adegan, tops = meja/lantai.
 var LOOKS = {
@@ -36,7 +36,7 @@ export var TRANSITIONS = {
 };
 export var WEATHERS = ['cerah', 'hujan', 'angin', 'sore'];
 // Gambar yang ruangannya sendiri sudah jadi pesan: jendelanya tidak diganti.
-var ROOMS = { place: 1, focus: 1, house: 1, door: 1, sleep: 1, sunrise: 1, basket: 1, sweep: 1 };
+var ROOMS = { place: 1, focus: 1, house: 1, door: 1, sleep: 1, sunrise: 1, basket: 1, sweep: 1, alarm: 1 };
 var VARIANTS = { list: 3, timer: 3, calendar: 2 };
 
 export function seeded(n) {
@@ -89,15 +89,31 @@ export function plansFor(scenes, title) {
   return planCache;
 }
 
+// Gambar yang bisa saling menggantikan tanpa mengubah arti kalimatnya: dipilih
+// per video, supaya tema yang sama pun tidak selalu memakai gambar yang sama.
+var SWAPS = { bookmark: 1, sleep: 1, rest: 1, 'basket:toys': 1, 'place:kitchen': 1, 'place:living': 1, target: 1 };
+function swapSome(plans, rnd) {
+  var used = {};
+  plans.forEach(function (p) { used[p.recipe] = 1; });
+  return plans.map(function (p) {
+    var key = pictureKey(p);
+    var other = SWAPS[key] && !p.count ? ALIKE[key][0] : '';
+    if (!other || used[other] || rnd() < 0.5) return p;
+    used[other] = 1;
+    return Object.assign({}, p, { recipe: other, detail: '' });
+  });
+}
+
 var stageKey = '';
 var stageCache = null;
 // params: {scenes, title, style, motion, seed}
 export function stageFor(params) {
-  var plans = plansFor(params.scenes, params.title || '');
+  var base = plansFor(params.scenes, params.title || '');
   var key = [planKey, params.style, params.motion, params.seed].join('|');
-  if (key === stageKey && stageCache && stageCache.plans === plans) return stageCache;
+  if (key === stageKey && stageCache && stageCache.base === base) return stageCache;
   var look = LOOKS[params.style] || LOOKS.warm;
   var rnd = seeded((params.seed || 1) * 7919 + textHash(planKey) + textHash(String(params.style)));
+  var plans = swapSome(base, seeded((params.seed || 1) * 613 + textHash(planKey)));
   var n = plans.length;
   var walls = run(look.walls, n, rnd);
   var tops = run(look.tops, n, rnd);
@@ -119,7 +135,7 @@ export function stageFor(params) {
     if (seen[plan.recipe] == null) seen[plan.recipe] = Math.floor(rnd() * kinds);
     else seen[plan.recipe] += 1;
     var wall = walls[i];
-    var layout = plan.recipe === 'focus' ? 'top' : plan.recipe === 'breath' && layouts[i] === 'panel' ? 'card' : layouts[i];
+    var layout = plan.recipe === 'focus' ? 'top' : plan.recipe === 'breath' && layouts[i] === 'panel' ? 'card' : (plan.recipe === 'moon' || plan.recipe === 'lamp') && layouts[i] === 'top' && !look.dark ? 'card' : layouts[i];
     var panel = [look.acc, look.cab, look.blue, look.hi][(i + shift) % 4];
     // Lemari dapur sewarna dengan look.cab: panelnya harus beda supaya tepinya terlihat.
     if (plan.place === 'kitchen' && panel === look.cab) panel = look.acc;
@@ -140,7 +156,7 @@ export function stageFor(params) {
       em: em, treat: treat, serif: !!look.serif, left: look.align === 'left' && layout !== 'card'
     };
   });
-  stageCache = { look: look, plans: plans, sets: sets, weather: weather, flip: flip };
+  stageCache = { look: look, base: base, plans: plans, sets: sets, weather: weather, flip: flip };
   stageKey = key;
   return stageCache;
 }

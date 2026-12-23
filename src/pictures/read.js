@@ -4,6 +4,60 @@
 // Tiap aturan: [resep, bobot, pola]. Bobot tinggi = kata kerja/benda spesifik,
 // bobot rendah = petunjuk umum. Aturan dengan bobot terbesar menang.
 var RULES = [
+  // Kalimat spesifik: benda atau tindakannya jelas, jadi menang dari aturan umum.
+  ['nook', 11, /\b(simpan kembali|pack everything away)\b/],
+  ['hob', 11, /\b(bingung masak|what to cook)\b/],
+  ['care', 11, /\b(rasakan bedanya|feel the shift)\b/],
+  ['template', 11, /\b(tanya jawab|q&a|3 kalimat|3 lines)\b/],
+  ['voice', 11, /\b(alasan|state the reason)\b/],
+  ['letter', 11, /\b(format singkat|brief, clear|tulis salam|warm greeting)\b/],
+  ['bouquet', 11, /\b(ucapan terima kasih|brief thank-you)\b/],
+  ['suitcase', 11, /\b(bawaan mudik|forgetting on trips)\b/],
+  ['drink', 11, /\bwater break\b/],
+  ['bookmark', 11, /\b(hari yang berat|tiring days|when you need it)\b/],
+  ['balance', 11, /\b(bagi ulang|redivide|cuma kamu|chores? alone)\b/],
+  ['duty', 11, /\b(pembagian tugas|bagi tugas|responsibilities|split the chores)\b/],
+  ['slots', 11, /\b(jam luang|waktu luang|free window)\b/],
+  ['review', 11, /\b(evaluasi|tinjau|review your|check in gently)\b/],
+  ['steps', 11, /\b(langkah kecil|sesi singkat|tiny steps|short blocks|small steps)\b/],
+  ['route', 11, /\b(urutan pagi|urutan|morning order)\b/],
+  ['weekline', 11, /\b(pecah jadwal cuci|jadwal cuci|laundry into)\b/],
+  ['lamp', 11, /\b(redupkan|dim)\b/],
+  ['moon', 11, /\b(ritme tenang|sebelum tidur|setelah anak tidur|wind-down|after bedtime)\b(?!.*\bdapur\b)/],
+  ['costume', 11, /\b(main peran|pretend play)\b/],
+  ['toybox', 11, /\b(keluarkan\b.*\bmainan|bring out\b.*\btoy)\b/],
+  ['idea', 11, /\b(lebih cepat masuk|sticks? (much )?faster)\b/],
+  ['pages', 11, /\b(pilih|pick)\b.*\b(bab|chapter)\b/],
+  ['gradcap', 11, /\b(sebelum waktu ujian|temani belajar|before test day|study time\.)/],
+  ['menu', 11, /\b(\d+ menu|menu rumahan|home-cooked meals)\b/],
+  ['plate', 11, /\b(karbo|carb)\b/],
+  ['cleanplate', 11, /\b(mubazir|food waste)\b/],
+  ['jars', 11, /\b\d+ (bumbu|staple spice)\b/],
+  ['receipt', 11, /\b(lewat batas|over budget)\b/],
+  ['crossout', 11, /\b(coret|cross off)\b/],
+  ['gauge', 11, /\b(batas anggaran|spending cap|comfortable budget)\b/],
+  ['split', 11, /\b(pisahkan pos|sort categories|jatah uang|separate pouch)\b/],
+  ['bills', 11, /\b(pengeluaran wajib|tagihan|monthly bills)\b/],
+  ['snack', 11, /\b(jajan kecil|small treats)\b/],
+  ['wait', 11, /\b(impulsif|impulse buys?)\b/],
+  ['bouquet', 11, /\b(apresiasi tulus|sincere care)\b/],
+  ['balloons', 11, /\b(momen apresiasi|family moments|ulang tahun|birthday)\b/],
+  ['flood', 11, /\b(ratusan pesan|group chaos)\b/],
+  ['clock', 11, /\b(jam khusus|set time)\b/],
+  ['alarm', 11, /\b(bangun langsung|hektik|waking up in chaos|pagi tanpa drama|mornings a mess)\b/],
+  ['pile', 11, /\b(sibuk tapi|busy but)\b/],
+  ['podium', 11, /\b(paling berdampak|highest-impact)\b/],
+  ['spotlight', 11, /\b(tanpa disambi|without multitasking)\b/],
+  ['reminder', 11, /\b(pengingat|reminder)\b/],
+  ['storm', 11, /\b(mau marah|about to snap)\b/],
+  ['pause', 11, /\b(jeda \d+ detik|pause \d+ seconds)\b/],
+  ['volume', 11, /\b(turunkan nada|lower your voice)\b/],
+  ['candle', 11, /\b(istirahat tenang|peaceful rest)\b/],
+  ['piles', 11, /\b(per anggota|by family member)\b/],
+  ['key', 11, /\b(kunci pintu|locking the door)\b/],
+  ['album', 11, /\b(mulai dari bulan ini|start with this month)\b/],
+  ['sunrise', 11, /\b(pagi terasa|pagi tenang|calmer kitchen|smoother mornings)\b/],
+  ['fridge', 11, /\b(simpan untuk akhir pekan|save for this weekend)\b/],
   ['timer', 9, /\b(pasang|setel|atur|nyalakan|set|start)\b.*\b(timer|alarm)\b|\btimer\b/],
   ['vegwash', 9, /\b(cuci|bilas|tiriskan|lap|keringkan|wash|rinse|drain|pat|dry)\b.*\b(sayur\w*|buah|veggies|vegetables?|greens|produce)\b/],
   ['box', 9, /\b(wadah|toples|kotak|container|containers|airtight)\b(?!\s*(mainan|toy))(?=.*\b(kering|rapat|label|berlabel|tanggal|tisu|kedap|dated?|towel|airtight|dry|label)\b)|\b(kering|tutup rapat|dated|airtight|seal|dry storage|line)\b.*\b(wadah|toples|kotak|container|containers|tanggal|date|freshness)\b/],
@@ -29,7 +83,7 @@ var RULES = [
   ['shop', 6, /\b(belanja|pasar|supermarket|grocer(y|ies)|shopping|shop|market)\b/],
   ['money', 7, /\b(anggaran|uang|tabungan|gaji|amplop|hemat|budget|money|savings?|spending|salary|envelopes?)\b/],
   ['house', 7, /\b(\d+|satu|one|the)\s+(ruangan|ruang|room)\b/],
-  ['list', 7, /\b(daftar|checklist|ceklis|catat|tulis|coret|centang|list|write|note|cross off|sketch|check off)\b|\b\d+\s+(menu|ide|hal|poin|tugas|simple|ideas?|things?|tasks?)\b/],
+  ['list', 7, /\b(daftar|checklist|ceklis|catat|tulis|coret|centang|list|log|write|note|cross off|sketch|check off)\b|\b\d+\s+(menu|ide|hal|poin|tugas|simple|ideas?|things?|tasks?)\b/],
   ['list', 5, /\b(langkah|bagi kerjaan|pecah|steps?|break\b.*\binto)\b/],
   ['timer', 4, /\b\d+[\s-]*(menit|jam|detik|minutes?|hours?|seconds?)\b/],
   ['focus', 5, /\b(satu|one)\s+(sudut|titik|area|corner|spot)\b|\b(fokus|focus)\b/],
@@ -93,6 +147,18 @@ var TOPICS = { study: 1, play: 1, phone: 1, letter: 1, gift: 1, photo: 1, suitca
 // Petunjuk lembut kalah dari ruangan di naskah beres-beres dan masak.
 var SOFT = { sunrise: 1, sleep: 1, rest: 1, care: 1, bookmark: 1, target: 1 };
 
+// Pengganti yang maknanya sama, dipakai saat gambar utamanya sudah muncul.
+export var ALIKE = {
+  sunrise: ['alarm'], sleep: ['moon', 'lamp'], study: ['gradcap', 'idea'], gift: ['bouquet', 'balloons'], rest: ['candle'], target: ['spotlight', 'podium'], breath: ['pause'],
+  suitcase: ['piles', 'bookmark'], photo: ['album'], 'basket:toys': ['toybox'], letter: ['template', 'bookmark'], bookmark: ['reminder'], care: ['bouquet'], lunchbox: ['plate'], dish: ['plate', 'cleanplate'],
+  spice: ['jars'], calendar: ['review'], voice: ['volume'], 'place:kitchen': ['hob'], 'place:living': ['nook'], 'phone:check': ['clock']
+};
+export function pictureKey(plan) {
+  return plan.recipe + (plan.recipe === 'place' ? ':' + plan.place + (plan.dirty ? ':dirty' : '') : plan.detail ? ':' + plan.detail : '');
+}
+// Daftar, timer, dan kalender punya beberapa bentuk, jadi boleh muncul dua kali.
+var TWICE = { list: 1, timer: 1, calendar: 1 };
+
 function lower(s) {
   return ' ' + String(s || '').toLowerCase().replace(/[’`]/g, "'").replace(/\s+/g, ' ').trim() + ' ';
 }
@@ -155,14 +221,14 @@ function readDetail(recipe, low) {
   }
   if (recipe === 'basket') return /\b(mainan|main|toys?|pack everything away)\b/.test(low) ? 'toys' : '';
   if (recipe === 'letter') return /\b(terima kasih|doa|salam|thank|heartfelt|greeting)/.test(low) ? 'thanks' : 'write';
-  if (recipe === 'voice') return /\b(pendek|singkat|short)\b/.test(low) ? 'short' : 'calm';
+  if (recipe === 'voice') return /\b(pendek|singkat|short|alasan|reason)\b/.test(low) ? 'short' : 'calm';
   if (recipe === 'study') return /\b(soal|ulangan|tanya jawab|ujian|questions?|q&a|quiz|tests?|exam)\b/.test(low) ? 'sheet' : 'book';
   if (recipe === 'photo') return /\b(hapus|buram|ganda|delete|blurry)\b/.test(low) ? 'delete' : /\b(terbaik|favorite|special|pilih)\b/.test(low) ? 'best' : '';
   if (recipe === 'folder') return /\b(obat|medicines?|dokumen|documents?)\b/.test(low) ? 'medicine' : 'backup';
   if (recipe === 'gift') return /\b(bermanfaat|useful)\b/.test(low) ? 'useful' : '';
   if (recipe === 'rest') return /\bskincare\b/.test(low) ? 'skincare' : '';
   if (recipe === 'money') return /\b(tabungan|menabung|celengan|sisihkan|hemat|savings?|save|set aside)\b/.test(low) ? 'save' : /\b(boros|jajan|menguras|bocor|impulsif|habis|draining|leaks?|impulse|gone|vanish\w*)\b/.test(low) ? 'leak' : '';
-  if (recipe === 'veg') return /\b(layu|wilt\w*)\b/.test(low) ? 'wilt' : 'fresh';
+  if (recipe === 'veg') return /\b(layu|wilt\w*|delicate)\b/.test(low) ? 'wilt' : 'fresh';
   if (recipe === 'vegwash') return /\b(lap|keringkan|pat|dry)\b/.test(low) ? 'dry' : 'rinse';
   if (recipe !== 'box') return '';
   if (/\b(tisu|towel)\b/.test(low)) return 'tissue';
@@ -182,6 +248,7 @@ export function planPictures(texts, title) {
   var prev = '';
   var repeat = 0;
   var plans = [];
+  var used = {};
   for (var i = 0; i < 6; i++) {
     var low = lower(list[i]);
     var place = detectPlace(low) || home;
@@ -198,7 +265,7 @@ export function planPictures(texts, title) {
     // Hindari gambar yang sama berturut-turut kalau naskah punya calon lain.
     for (var k = 0; !recipe && k < picks.length; k++) {
       var next = picks[k + 1];
-      if (picks[k].recipe !== prev || !next || next.score < 5) recipe = picks[k].recipe;
+      if (picks[k].score > 10 || picks[k].recipe !== prev || !next || next.score < 5) recipe = picks[k].recipe;
     }
     // Penutup "Simpan…": pokok bahasan dulu, pembatas buku kalau baru dipakai.
     if (recipe === 'bookmark' && topic && topic !== prev) recipe = topic;
@@ -206,6 +273,16 @@ export function planPictures(texts, title) {
     if (recipe === 'sort' && topic === 'suitcase') recipe = 'suitcase';
     if (recipe === 'place' && !placeOk) recipe = topic || 'neutral';
     var detail = readDetail(recipe, low);
+    var plan = { recipe: recipe, place: place || 'living', dirty: dirty, detail: detail };
+    var key = pictureKey(plan);
+    if ((used[key] || 0) >= (TWICE[recipe] ? 2 : 1)) {
+      var other = (ALIKE[key] || ALIKE[recipe] || []).filter(function (r) { return !used[r]; })[0];
+      if (other) {
+        recipe = key = other;
+        detail = '';
+      }
+    }
+    used[key] = (used[key] || 0) + 1;
     repeat = recipe === prev && detail === plans[i - 1].detail ? repeat + 1 : 0;
     plans.push({ recipe: recipe, place: place || 'living', dirty: dirty, night: NIGHT.test(place === 'bedroom' ? all : low), count: readCount(recipe, low), detail: detail, repeat: repeat });
     prev = recipe;

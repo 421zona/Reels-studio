@@ -25,6 +25,18 @@ export function scheduleFoleyOnContext(targetCtx, destNode, whiteNoiseBuf, pinkN
     }
   }
 
+  // Gambar naskah: ujung tajamnya dibulatkan supaya terdengar halus.
+  if (opts && opts.soft && typeof targetCtx.createBiquadFilter === 'function') {
+    try {
+      var softLp = targetCtx.createBiquadFilter();
+      softLp.type = 'lowpass';
+      softLp.frequency.setValueAtTime(5200, t);
+      softLp.Q.setValueAtTime(0.5, t);
+      softLp.connect(voiceDest);
+      voiceDest = softLp;
+    } catch (_) {}
+  }
+
   // Semua suara whoosh/swish/riser/swell dihaluskan: low-pass 3,5 kHz,
   // gain 6 dB di bawah cue utama, dan fade-in minimal 40 ms.
   if (isWhooshSfx(type) && typeof targetCtx.createBiquadFilter === 'function' && typeof targetCtx.createGain === 'function') {

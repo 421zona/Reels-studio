@@ -1664,6 +1664,13 @@ import {resolveIconDef, detectThemeCategory, keywordContextAllowed, keywordMatch
           return detectSoundKitFromTheme(titleStr, sceneText);
         }
 
+        // Udara ruangan terus-menerus milik tampilan klasik. Gambar naskah punya
+        // suasana sendiri yang datang dan pergi, jadi heningnya benar-benar hening.
+        function getRoomAir() {
+          var air = getActiveSoundKitConfig().ambience || { hp: 85, lp: 640, gain: 0.036 };
+          return isPictureMode() ? { hp: air.hp, lp: air.lp, gain: 0 } : air;
+        }
+
         function getActiveSoundKitConfig() {
           var id = resolveEffectiveSoundKit();
           return SOUND_MOTION_KITS[id] || SOUND_MOTION_KITS.clean;
@@ -2666,7 +2673,7 @@ import {resolveIconDef, detectThemeCategory, keywordContextAllowed, keywordMatch
 
           function startAmbienceNow(c) {
             if (!soundEnabled || !c || !pinkBuf || !masterBus || c.state !== 'running') return;
-            var ambCfg = getActiveSoundKitConfig().ambience || { hp: 85, lp: 640, gain: 0.036 };
+            var ambCfg = getRoomAir();
             try {
               if (!ambSrc) {
                 var src = c.createBufferSource();
@@ -2735,7 +2742,7 @@ import {resolveIconDef, detectThemeCategory, keywordContextAllowed, keywordMatch
 
           function updateAmbienceForKit() {
             if (!ctx || !ambSrc || !ambGain || !soundEnabled) return;
-            var ambCfg = getActiveSoundKitConfig().ambience || { hp: 85, lp: 640, gain: 0.036 };
+            var ambCfg = getRoomAir();
             try {
               if (ambHp) ambHp.frequency.setTargetAtTime(ambCfg.hp, ctx.currentTime, 0.12);
               if (ambLp) ambLp.frequency.setTargetAtTime(ambCfg.lp, ctx.currentTime, 0.12);
@@ -2921,7 +2928,7 @@ import {resolveIconDef, detectThemeCategory, keywordContextAllowed, keywordMatch
                 }
                 activeRecordingNodes.push(recKitBus);
 
-                var recAmbCfg = getActiveSoundKitConfig().ambience || { hp: 85, lp: 640, gain: 0.036 };
+                var recAmbCfg = getRoomAir();
                 var recAmbSrc = c.createBufferSource();
                 recAmbSrc.buffer = pinkBuf;
                 recAmbSrc.loop = true;
@@ -8066,7 +8073,7 @@ import {resolveIconDef, detectThemeCategory, keywordContextAllowed, keywordMatch
             totalDurationMs: TOTAL_DURATION_MS,
             soundEnabled: soundEnabled,
             getEffectiveSoundKitGain: getEffectiveSoundKitGain,
-            getActiveSoundKitConfig: getActiveSoundKitConfig,
+            getRoomAir: getRoomAir,
             buildDynamicSfxTimeline: buildDynamicSfxTimeline,
             masterProfile: isPictureMode() ? 'dynamic' : null,
             scheduleFoleyOnContext: scheduleFoleyOnContext,
@@ -8235,7 +8242,7 @@ import {resolveIconDef, detectThemeCategory, keywordContextAllowed, keywordMatch
             isCancelled: function () { return cancelVideoRequested; },
             audioMix: {
               getEffectiveSoundKitGain: getEffectiveSoundKitGain,
-              getActiveSoundKitConfig: getActiveSoundKitConfig,
+              getRoomAir: getRoomAir,
               buildDynamicSfxTimeline: buildDynamicSfxTimeline,
               masterProfile: isPictureMode() ? 'dynamic' : null,
               scheduleFoleyOnContext: scheduleFoleyOnContext,
