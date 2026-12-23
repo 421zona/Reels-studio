@@ -16,6 +16,9 @@ import {slideTargetMs, buildPacingBoundaries, MAX_TOTAL_MS} from './audio/vo-pac
 import {getIconProfile, ICON_MAX_BY_DENSITY, ICON_SCENE_PRIORITY} from './audio/icon-profiles.js';
 import {SOUND_DENSITY_ORDER, SOUND_DENSITIES, DEFAULT_SOUND_DENSITY, DENSITY_KEEP_IDS, WHOOSH_ALLOWED_IDS, pickCueVoice, isWhooshSfx} from './audio/cue-rules.js';
 import './styles.css';
+import './pictures/pictures.css';
+import {buildPictureCues} from './pictures/cues.js';
+import {renderPictureFrame} from './pictures/render.js';
 import {ICON_CATEGORIES, ICON_LIBRARY, ICON_BY_ID, LEGACY_ICON_MAP, CATEGORY_ICON_POOLS, THEME_ICON_BLUEPRINTS} from './data/icons.js';
 import {DEFAULT_THEME_META, THEME_GROUPS, THEME_BANK, HOOK_PRESETS} from './data/themes.js';
 import {VISUAL_STYLE_ORDER, VISUAL_STYLES, MOTION_MOOD_ORDER, MOTION_MOOD_DISPLAY, VIBE_STYLE_GROUPS, getMoodsForVibeStyle, detectMoodFromText, mapMoodToSoundKit, themeDurationMs} from './data/visual-styles.js';
@@ -31,7 +34,30 @@ import {resolveIconDef, detectThemeCategory, keywordContextAllowed, keywordMatch
         'use strict';
 
         // Wrapper state: core renderer murni ada di src/render/canvas.js.
+        function isPictureMode() {
+          return pictureMode === 'gambar';
+        }
+        // Judul tema memberi konteks tempat; tidak dipakai lagi kalau pengguna
+        // sudah menulis naskahnya sendiri.
+        function pictureTitle() {
+          return isSceneTextUserModified ? '' : String(currentThemeTitle || '');
+        }
+        function drawPictureAt(ctx, ms) {
+          var title = pictureTitle();
+          renderPictureFrame(ctx, ms, { scenes: SCENES, title: title, style: currentVisualStyle, flip: hashThemeSeed(title + currentVisualStyle) % 2 === 1 });
+        }
+
         function renderSceneToCanvas(scene) {
+          if (isPictureMode()) {
+            var pictureCanvas = document.createElement('canvas');
+            pictureCanvas.width = 1080;
+            pictureCanvas.height = 1920;
+            var pictureCtx = pictureCanvas.getContext('2d');
+            if (!pictureCtx) return null;
+            // 65% adegan: semua benda sudah masuk.
+            drawPictureAt(pictureCtx, scene.startMs + (scene.endMs - scene.startMs) * 0.65);
+            return pictureCanvas;
+          }
           return renderSceneToCanvasCore(scene, currentVisualStyle, TOTAL_DURATION_MS);
         }
 
@@ -971,6 +997,7 @@ import {resolveIconDef, detectThemeCategory, keywordContextAllowed, keywordMatch
             var bank = typeof THEME_BANK !== 'undefined' && THEME_BANK && THEME_BANK.length ? THEME_BANK : null;
             if (!bank) return;
             var seed = bank[0];
+            lastRandomBankIndex = 0;
             var seedGrp = getThemeGroupLabel(seed.group);
             currentThemeMetaState = { type: 'bankGroup', group: seed.group };
             applyThemeToScenes(seed, seed.duration + ' \u00B7 ' + seedGrp, true);
@@ -1332,6 +1359,11 @@ import {resolveIconDef, detectThemeCategory, keywordContextAllowed, keywordMatch
         var favoriteVisualStyle = 'warm';
         var currentMotionPreset = 'classic';
         var MOTION_PRESET_STORAGE_KEY = 'mg_motion_preset_v1';
+        // 'gambar' = ilustrasi SVG yang dirakit dari naskah, 'off' = tampilan ikon klasik.
+        var PICTURE_MODES = ['gambar', 'off'];
+        var pictureMode = 'gambar';
+        var PICTURE_STORAGE_KEY = 'mg_script_picture_v1';
+        var pictureOptionBtns = [];
         var motionOptionsEl = null;
         var motionOptionBtns = [];
         var visualShuffleBag = [];
@@ -1653,6 +1685,9 @@ import {resolveIconDef, detectThemeCategory, keywordContextAllowed, keywordMatch
         }
 
         function buildDynamicSfxTimeline() {
+          if (isPictureMode()) {
+            return buildPictureCues(SCENES, pictureTitle(), selectedSoundDensity, getActiveSoundKitConfig().id);
+          }
           var prof = getActiveMotionProfile();
           var kit = getActiveSoundKitConfig();
           var tr = prof.transitions || ['whip-slide', 'color-flip', 'whip-slide', 'iris-expand', 'color-flip'];
@@ -3648,6 +3683,102 @@ import {resolveIconDef, detectThemeCategory, keywordContextAllowed, keywordMatch
           });
         }
 
+        // ---- Gambar naskah ----
+        // Pratinjau memakai kanvas dengan renderer yang sama persis dengan ekspor.
+        // Kanvas pratinjau setengah resolusi supaya ringan di ponsel.
+        function syncPicturePreview(safeMs) {
+          if (!stageCanvas) return;
+          var active = isPictureMode();
+          setClassState(stageCanvas, 'is-picture', active);
+          var canvas = document.getElementById('pictureCanvas');
+          if (!active || !canvas) return;
+          var ctx = canvas.getContext('2d');
+          if (!ctx) return;
+          ctx.setTransform(canvas.width / 1080, 0, 0, canvas.height / 1920, 0, 0);
+          // Saat diam di awal, tampilkan judul lengkap sebagai poster.
+          drawPictureAt(ctx, !isPlaying && !safeMs && !isRecordMode ? 1200 : safeMs);
+        }
+
+        function refreshPicture() {
+          TIMELINE_SFX_CUES = buildDynamicSfxTimeline();
+          syncPicturePreview(elapsedMs);
+          pictureOptionBtns.forEach(function (btn) {
+            var active = btn.getAttribute('data-picture-option') === pictureMode;
+            setClassState(btn, 'is-selected', active);
+            btn.setAttribute('aria-checked', active ? 'true' : 'false');
+          });
+        }
+
+        function setPictureMode(id) {
+          pictureMode = PICTURE_MODES.indexOf(id) !== -1 ? id : 'off';
+          try {
+            window.localStorage.setItem(PICTURE_STORAGE_KEY, pictureMode);
+          } catch (_) {}
+          refreshPicture();
+        }
+
+        function buildPictureOptions() {
+          var wrap = document.getElementById('pictureOptions');
+          if (!wrap) return;
+          while (wrap.firstChild) wrap.removeChild(wrap.firstChild);
+          pictureOptionBtns = PICTURE_MODES.map(function (id) {
+            var btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'motion-option-btn';
+            btn.setAttribute('role', 'radio');
+            btn.setAttribute('data-picture-option', id);
+            ['name', 'desc'].forEach(function (part) {
+              var span = document.createElement('span');
+              span.className = 'motion-option-' + part;
+              span.textContent = t('pictureModes.' + id + '.' + part) || id;
+              btn.appendChild(span);
+            });
+            safeOn(btn, 'click', function () {
+              setPictureMode(id);
+              replayAnimation();
+            });
+            wrap.appendChild(btn);
+            return btn;
+          });
+          refreshPicture();
+        }
+
+        // Layar "Ubah teks": di ponsel satu layar penuh, di desktop tetap lipat.
+        function bindTextSheet() {
+          var fold = document.getElementById('dailyTextFold');
+          var doneBtn = document.getElementById('textDoneBtn');
+          if (!fold) return;
+          safeOn(fold, 'toggle', function () {
+            setClassState(document.body, 'is-text-sheet-open', fold.open);
+          });
+          var close = function () {
+            if (!fold.open) return;
+            fold.open = false;
+            var summary = fold.querySelector('summary');
+            if (summary) summary.focus({ preventScroll: true });
+          };
+          safeOn(doneBtn, 'click', function () {
+            close();
+            replayAnimation();
+            scrollToVideoPreview();
+          });
+          safeOn(document, 'keydown', function (e) {
+            if (e.key === 'Escape') close();
+          });
+        }
+
+        function bindPicturePicker() {
+          // cacheDomRefs memindahkan isi panggung ke pembungkus kamera; kanvas ini
+          // harus tetap anak langsung supaya tidak ikut disembunyikan/bergoyang.
+          var pictureCanvasEl = document.getElementById('pictureCanvas');
+          if (stageCanvas && pictureCanvasEl) stageCanvas.appendChild(pictureCanvasEl);
+          try {
+            var saved = window.localStorage.getItem(PICTURE_STORAGE_KEY);
+            if (PICTURE_MODES.indexOf(saved) !== -1) pictureMode = saved;
+          } catch (_) {}
+          buildPictureOptions();
+        }
+
         function bindMotionPresetPicker() {
           loadSavedMotionPreset();
           buildMotionOptions();
@@ -3696,6 +3827,7 @@ import {resolveIconDef, detectThemeCategory, keywordContextAllowed, keywordMatch
         }
 
         function updateSceneDOM(index) {
+          if (!isPlaying) syncPicturePreview(elapsedMs);
           var scene = SCENES[index];
           var layer = sceneLayers[index];
           if (!scene || !layer) return;
@@ -4345,6 +4477,10 @@ import {resolveIconDef, detectThemeCategory, keywordContextAllowed, keywordMatch
           var motionMeta = getMotionPreset(currentMotionPreset);
           var motionName = t('motionPresets.' + currentMotionPreset + '.name') || motionMeta.name;
           var soundLabel = SOUND_KIT_FEEDBACK_DISPLAY[activeKitCfg ? activeKitCfg.id : 'clean'] || (activeKitCfg ? activeKitCfg.label : 'Clean');
+          if (isPictureMode()) {
+            return t('daily.variationBannerPicture', { style: styleMeta.name, sound: soundLabel })
+              || ('Gaya: ' + styleMeta.name + ' \u2022 Suara: ' + soundLabel);
+          }
           return t('daily.variationBannerV4', { style: styleMeta.name, motion: motionName, sound: soundLabel })
             || ('Gaya: ' + styleMeta.name + ' \u2022 Gerak: ' + motionName + ' \u2022 Suara: ' + soundLabel);
         }
@@ -4479,7 +4615,10 @@ import {resolveIconDef, detectThemeCategory, keywordContextAllowed, keywordMatch
             refillShuffleBag();
           }
           var idx = shuffleBag.pop();
-          if (idx === lastRandomBankIndex && THEME_BANK.length > 1) {
+          var isShownNow = function (i) {
+            return i === lastRandomBankIndex || THEME_BANK[i].id === currentThemeId;
+          };
+          for (var tries = 0; isShownNow(idx) && tries < THEME_BANK.length; tries++) {
             if (!shuffleBag.length) refillShuffleBag();
             idx = shuffleBag.pop();
           }
@@ -5849,6 +5988,7 @@ import {resolveIconDef, detectThemeCategory, keywordContextAllowed, keywordMatch
             scrubberBar.setAttribute('aria-valuenow', (safeMs / 1000).toFixed(1));
           }
           updateMotionSyncForTime(safeMs);
+          syncPicturePreview(safeMs);
         }
 
         function setRecordVisualPhase(phase) {
@@ -6477,7 +6617,9 @@ import {resolveIconDef, detectThemeCategory, keywordContextAllowed, keywordMatch
             (s.steps || []).join('|'),
             s.cta || '',
             s.palette || '',
-            s.soundKit || ''
+            s.soundKit || '',
+            currentMotionPreset,
+            s.picture || ''
           ].join('::');
         }
 
@@ -7615,6 +7757,10 @@ import {resolveIconDef, detectThemeCategory, keywordContextAllowed, keywordMatch
           var safeMs = Math.max(0, Math.min(TOTAL_DURATION_MS, timeMs));
           // Saklar debug: window.__finishing = {grain:false} untuk mengukur
           // kontribusi tiap lapisan finishing secara terpisah.
+          if (isPictureMode()) {
+            drawPictureAt(ctx, safeMs);
+            return;
+          }
           var fxFlags = getFxFlags();
           ctx.clearRect(0, 0, 1080, 1920);
 
@@ -7915,6 +8061,7 @@ import {resolveIconDef, detectThemeCategory, keywordContextAllowed, keywordMatch
             getEffectiveSoundKitGain: getEffectiveSoundKitGain,
             getActiveSoundKitConfig: getActiveSoundKitConfig,
             buildDynamicSfxTimeline: buildDynamicSfxTimeline,
+            masterProfile: isPictureMode() ? 'dynamic' : null,
             scheduleFoleyOnContext: scheduleFoleyOnContext,
             uploadedNarrationBuffer: uploadedNarrationBuffer,
             hasActiveRecordedVoiceOver: hasActiveRecordedVoiceOver,
@@ -8083,6 +8230,7 @@ import {resolveIconDef, detectThemeCategory, keywordContextAllowed, keywordMatch
               getEffectiveSoundKitGain: getEffectiveSoundKitGain,
               getActiveSoundKitConfig: getActiveSoundKitConfig,
               buildDynamicSfxTimeline: buildDynamicSfxTimeline,
+              masterProfile: isPictureMode() ? 'dynamic' : null,
               scheduleFoleyOnContext: scheduleFoleyOnContext,
               voSlideClips: getSlideClipsForExport(),
               voiceOverVolume: voiceOverVolume
@@ -8472,6 +8620,7 @@ import {resolveIconDef, detectThemeCategory, keywordContextAllowed, keywordMatch
             soundKitSetting: selectedSoundKit || 'auto',
             soundVariationSeed: soundVariationSeed || 1,
             palette: currentVisualStyle || 'warm',
+            picture: pictureMode,
             icons: SCENES.map(function (s) { return s.icon || 'clock'; })
           };
         }
@@ -8568,6 +8717,7 @@ import {resolveIconDef, detectThemeCategory, keywordContextAllowed, keywordMatch
             soundKitSetting: snap.soundKitSetting,
             soundVariationSeed: snap.soundVariationSeed,
             palette: snap.palette,
+            picture: snap.picture,
             icons: snap.icons,
             createdAt: Date.now(),
             status: 'Draft',
@@ -8626,6 +8776,8 @@ import {resolveIconDef, detectThemeCategory, keywordContextAllowed, keywordMatch
           persistSoundKitSetting(entry.soundKitSetting || entry.soundKit || 'auto');
           soundVariationSeed = entry.soundVariationSeed || 1;
 
+          // Riwayat lama belum menyimpan mode gambar: tampilkan klasik seperti aslinya.
+          setPictureMode(entry.picture || 'off');
           var styleKey = VISUAL_STYLES[entry.palette] ? entry.palette : 'warm';
           currentVisualStyle = styleKey;
           if (document.documentElement) {
@@ -9272,7 +9424,8 @@ import {resolveIconDef, detectThemeCategory, keywordContextAllowed, keywordMatch
         var preExportFitCanvas = null;
         function isSceneTextTruncatedForExport(index) {
           var scene = SCENES[index];
-          if (!scene) return false;
+          // Gambar naskah mengecilkan teks sampai muat, tidak pernah memotong.
+          if (!scene || isPictureMode()) return false;
           var theme = VISUAL_STYLES[currentVisualStyle] || VISUAL_STYLES.warm;
           if (!preExportFitCanvas) {
             preExportFitCanvas = document.createElement('canvas');
@@ -9399,28 +9552,14 @@ import {resolveIconDef, detectThemeCategory, keywordContextAllowed, keywordMatch
         }
 
         function handleCreateNewVideo() {
-          // Return to Mode Harian with reset theme picker without deleting video, caption, or history
+          // Kembali ke layar utama lalu langsung acak ide baru; video, caption,
+          // dan riwayat yang sudah ada tidak dihapus.
           setAdvancedPanelOpen(false);
           setHistoryPanelOpen(false);
           hideVideoFeedback();
           hideExportCheckBanner();
-          if (customThemeInput) {
-            customThemeInput.value = '';
-          }
-          if (dailyThemeSelect) {
-            dailyThemeSelect.value = '';
-            try {
-              dailyThemeSelect.focus();
-            } catch (_) {
-              if (surpriseThemeBtn) {
-                try { surpriseThemeBtn.focus(); } catch (__) {}
-              }
-            }
-          } else if (surpriseThemeBtn) {
-            try { surpriseThemeBtn.focus(); } catch (_) {}
-          }
-          SoundEngine.unlock();
-          SoundEngine.play('click', false);
+          if (customThemeInput) customThemeInput.value = '';
+          handleSmartSurpriseMe();
           updateStageScale();
           setTimeout(updateStageScale, 210);
         }
@@ -10745,6 +10884,12 @@ import {resolveIconDef, detectThemeCategory, keywordContextAllowed, keywordMatch
         }
 
 
+        // Ajakan pasang aplikasi hanya muncul di menu Lainnya agar layar utama ringkas.
+        function isMoreMenuOpen() {
+          var menu = document.getElementById('dailyMoreOptions');
+          return !!(menu && menu.open);
+        }
+
         function renderPwaStatusBanner() {
           if (!pwaStatusBanner || !pwaStatusText) return;
           var isOffline = typeof navigator !== 'undefined' && navigator.onLine === false;
@@ -10782,7 +10927,7 @@ import {resolveIconDef, detectThemeCategory, keywordContextAllowed, keywordMatch
             return;
           }
 
-          if (!isRunningStandalonePwa() && deferredPwaInstallPrompt && !pwaInstallDismissed) {
+          if (isMoreMenuOpen() && !isRunningStandalonePwa() && deferredPwaInstallPrompt && !pwaInstallDismissed) {
             pwaBannerMode = 'install';
             pwaStatusText.textContent = t('pwa.installPrompt') || 'Pasang Reel Studio di layar utama agar lebih cepat dibuka setiap hari.';
             setClassState(pwaStatusBanner, 'is-offline', false);
@@ -10798,7 +10943,7 @@ import {resolveIconDef, detectThemeCategory, keywordContextAllowed, keywordMatch
             return;
           }
 
-          if (!isRunningStandalonePwa() && isIosSafariBrowser() && !pwaIosHintDismissed) {
+          if (isMoreMenuOpen() && !isRunningStandalonePwa() && isIosSafariBrowser() && !pwaIosHintDismissed) {
             pwaBannerMode = 'ios-install';
             pwaStatusText.textContent = t('pwa.iosInstallHint') || 'Di Safari iPhone/iPad: tekan Bagikan lalu pilih Tambahkan ke Layar Utama.';
             setClassState(pwaStatusBanner, 'is-offline', false);
@@ -10886,6 +11031,7 @@ import {resolveIconDef, detectThemeCategory, keywordContextAllowed, keywordMatch
             }, 3400);
           });
 
+          safeOn(document.getElementById('dailyMoreOptions'), 'toggle', renderPwaStatusBanner);
           safeOn(window, 'beforeinstallprompt', function (e) {
             if (e && typeof e.preventDefault === 'function') {
               e.preventDefault();
@@ -11161,6 +11307,7 @@ import {resolveIconDef, detectThemeCategory, keywordContextAllowed, keywordMatch
           }
           syncDurationLabels(TOTAL_DURATION_MS);
           syncLocalizedDefaultPresetsAndScenes(true);
+          buildPictureOptions();
 
           // Re-render all dynamic controls and panels in the newly selected language
           var prevThemeSel = dailyThemeSelect ? dailyThemeSelect.value : '';
@@ -11363,6 +11510,8 @@ import {resolveIconDef, detectThemeCategory, keywordContextAllowed, keywordMatch
             populateIconSelects();
             bindVisualStylePicker();
             bindMotionPresetPicker();
+            bindPicturePicker();
+            bindTextSheet();
             buildSceneList();
             syncAllInputsFromScenes();
             syncAllIconControlsFromScenes();

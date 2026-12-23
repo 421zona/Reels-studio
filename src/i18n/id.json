@@ -44,7 +44,8 @@
     "copiedShort": "Disalin",
     "copyFailed": "Gagal menyalin",
     "failedShort": "Gagal",
-    "newVideo": "Buat Video Baru",
+    "newVideo": "Buat lagi ✨",
+    "done": "Selesai",
     "surpriseMe": "Acak Ide ✨",
     "makingVideo": "Membuat video…",
     "history": "Riwayat",
@@ -148,13 +149,14 @@
     "weeklyMissed": "Terlewat",
     "weeklyExpired": "Antrean minggu lalu sudah lewat. Tekan Susun untuk 7 hari ke depan.",
     "variationBannerV4": "Gaya: {style} • Gerak: {motion} • Suara: {sound}",
+    "variationBannerPicture": "Gaya: {style} • Suara: {sound}",
     "variationCreatedV4": "Variasi baru dibuat • Gaya: {style} • Gerak: {motion} • Suara: {sound}",
     "stepIdea": "Pilih ide",
     "stepText": "Ubah teks (Opsional)",
-    "stepTextMeta": "6 adegan",
+    "stepTextMeta": "6 kolom",
     "stepDownload": "Unduh MP4",
     "stepDownloadHint": "Tekan tombol Unduh MP4 di bawah pratinjau.",
-    "moreOptions": "Opsi lainnya",
+    "moreOptions": "Lainnya",
     "surpriseChipsLabel": "Yang diacak saat menekan Acak Ide ✨"
   },
   "stage": {
@@ -347,12 +349,12 @@
     "customThemeLabel": "Tema Kustom",
     "customThemePlaceholder": "Contoh: Bekal sekolah praktis 15 menit",
     "sceneInputLabels": [
-      "1. Hook",
-      "2. Pesan Utama",
-      "3. Langkah 1",
-      "4. Langkah 2",
-      "5. Langkah 3",
-      "6. CTA"
+      "Pembuka",
+      "Pesan utama",
+      "Langkah 1",
+      "Langkah 2",
+      "Langkah 3",
+      "Penutup"
     ],
     "sceneShortLabels": [
       "Hook",
@@ -432,6 +434,8 @@
     "visualFavSaved": "Style favorit disimpan: {name}.",
     "visualFavSession": "Style favorit disetel untuk sesi ini: {name}.",
     "visualFavReturned": "Kembali ke style favorit: {name}.",
+    "pictureTitle": "Tampilan gambar",
+    "pictureSub": "Mengikuti isi naskah",
     "motionTitle": "Gerak",
     "motionSub": "4 preset",
     "previewSoundKit": "Dengar contoh",
@@ -466,6 +470,16 @@
     "q6Title": "6. Sesuai panduan konten syariat",
     "q6Fail": "Terdapat istilah terlarang di {items}. Ganti dengan bahasa yang sesuai panduan aplikasi.",
     "q6Pass": "Seluruh teks bersih, positif, dan sesuai panduan aplikasi."
+  },
+  "pictureModes": {
+    "gambar": {
+      "name": "Gambar sesuai naskah",
+      "desc": "Ilustrasi bergerak dirakit dari teksmu"
+    },
+    "off": {
+      "name": "Ikon klasik",
+      "desc": "Ikon garis, tampilan lama"
+    }
   },
   "motionPresets": {
     "classic": {

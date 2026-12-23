@@ -198,7 +198,11 @@ const PACE_TICKS_PROBE_EXPRESSION = `(async () => {
 
 // Skrip init: matikan service worker (reload di tengah tes) + penghitung
 // track.stop() mikrofon untuk memverifikasi rekaman benar-benar berhenti.
+// Fase render memeriksa tampilan klasik; gambar naskah diuji tersendiri.
 const INIT_SCRIPT = `try {
+  if (!localStorage.getItem('mg_script_picture_v1')) localStorage.setItem('mg_script_picture_v1', 'off');
+} catch (e) {}
+try {
   navigator.serviceWorker.register = function () { return Promise.resolve(null); };
   navigator.serviceWorker.addEventListener = function () {};
 } catch (e) {}
@@ -508,6 +512,19 @@ function runBrowserChecks() {
               if (errors.length > 8) break;
             }
           }
+        }
+        // --- Gambar naskah: kanvas benar-benar terlihat di pratinjau, bukan hanya di ekspor ---
+        for (const mode of ['gambar', 'off']) {
+          mark(`gambar ${mode}`);
+          const probe = await send('Runtime.evaluate', {returnByValue: true, expression: `(() => {
+            document.querySelector('[data-picture-option="${mode}"]').click();
+            const c = document.getElementById('pictureCanvas');
+            const s = getComputedStyle(c);
+            const px = c.getContext('2d').getImageData(270, 480, 1, 1).data;
+            return s.display !== 'none' && s.visibility === 'visible' && px[3] === 255;
+          })()`}, sessionId, 20000);
+          const shown = probe.result && probe.result.value;
+          if (shown !== (mode !== 'off')) errors.push(`gambar naskah "${mode}": pratinjau ${shown ? 'masih tampil' : 'tidak tampil'}`);
         }
         // --- Fase 3: UX Voice Over (auto-pacing + label dwibahasa) ---
         mark('navigate-vo');

@@ -2,6 +2,7 @@
 // AudioContext/OfflineAudioContext yang diberikan. Dipakai ekspor & SoundEngine.
 import {isWhooshSfx} from './cue-rules.js';
 import {scheduleExtraFoley} from './extra-foley.js';
+import {schedulePictureFoley} from '../pictures/foley.js';
 import {getIconProfile} from './icon-profiles.js';
 
 export function scheduleFoleyOnContext(targetCtx, destNode, whiteNoiseBuf, pinkNoiseBuf, type, startTime, trackList, opts) {
@@ -605,7 +606,7 @@ export function scheduleFoleyOnContext(targetCtx, destNode, whiteNoiseBuf, pinkN
     burst(t, 0.017, 'bandpass', 3200, 1500, 1.6, 0.52, false);
     burst(t + 0.052, 0.019, 'bandpass', 2600, 1200, 1.7, 0.48, false);
   } else {
-    scheduleExtraFoley({
+    var extra = {
       ctx: targetCtx,
       dest: voiceDest,
       whiteBuf: whiteNoiseBuf,
@@ -615,8 +616,10 @@ export function scheduleFoleyOnContext(targetCtx, destNode, whiteNoiseBuf, pinkN
       trackList: trackList,
       volMul: volMul,
       durMul: durMul,
-      pitchMul: pitchMul
-    });
+      pitchMul: pitchMul,
+      bedSec: opts ? opts.bedSec : 0
+    };
+    if (!schedulePictureFoley(extra)) scheduleExtraFoley(extra);
   }
 }
 

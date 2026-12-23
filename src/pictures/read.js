@@ -1,0 +1,214 @@
+// Pembaca naskah: teks adegan → rencana gambar {recipe, place, dirty, count}.
+// Murni dan tanpa jaringan: aturan kata kunci dua bahasa, bisa diuji di Node.
+
+// Tiap aturan: [resep, bobot, pola]. Bobot tinggi = kata kerja/benda spesifik,
+// bobot rendah = petunjuk umum. Aturan dengan bobot terbesar menang.
+var RULES = [
+  ['timer', 9, /\b(pasang|setel|atur|nyalakan|set|start)\b.*\b(timer|alarm)\b|\btimer\b/],
+  ['vegwash', 9, /\b(cuci|bilas|tiriskan|lap|keringkan|wash|rinse|drain|pat|dry)\b.*\b(sayur\w*|buah|veggies|vegetables?|greens|produce)\b/],
+  ['box', 9, /\b(wadah|toples|kotak|container|containers|airtight)\b(?!\s*(mainan|toy))(?=.*\b(kering|rapat|label|berlabel|tanggal|tisu|kedap|dated?|towel|airtight|dry|label)\b)|\b(kering|tutup rapat|dated|airtight|seal|dry storage|line)\b.*\b(wadah|toples|kotak|container|containers|tanggal|date|freshness)\b/],
+  ['calendar', 8, /\b(jadwal|kalender|schedule|calendar)\b|\b\d+\s+(hari|days?)\b|\b\d+\s+\w+\s+(laundry )?days\b|\blighter days\b/],
+  ['sort', 8, /\b(pisahkan|pilah|sortir|kelompokkan|separate|sort)\b.*\b(baju|pakaian|cucian|sprei|clothes|wear|laundry|bedsheets?)\b/],
+  ['fold', 8, /\b(lipat|setrika|gosok baju|jemur|fold|iron|ironing)\b/],
+  ['wash', 8, /\b(cuci|bilas|gosok|sikat|wash|scrub|rinse)\b.*\b(piring|gelas|panci|wajan|alat makan|dish|dishes|plates?|pans?|cups?)\b/],
+  ['wipe', 7, /\b(lap|seka|wipe)\b|\b(bersihkan|clean)\b.*\b(meja|kompor|table|counter|stove)\b/],
+  ['sweep', 7, /\b(sapu|menyapu|pel|mengepel|vakum|sedot debu|debu|sweep|mop|vacuum|dust)\b/],
+  ['basket', 7, /\b(keranjang|basket)\b|\b(kumpulkan|gather|collect)\b|\bkotak mainan\b|\btoy box\b/],
+  ['shelf', 7, /\b(susun|tata|rapikan|line up|arrange|organize)\b.*\b(botol|gelas|cangkir|toples|bumbu|rak|lemari|cups?|bottles?|glasses|jars?|shelf|cabinet)\b|\brak\b|\bshelf\b|\bstok dapur\b|\bpantry staples\b/],
+  ['cook', 7, /\b(tumis|goreng|rebus|kukus|panggang|stir-fry|saute|fry|boil|bake)\b/],
+  ['cook', 6, /\b(masak cepat|memasak|cook in|cook)\b(?!\?)/],
+  ['chop', 7, /\b(potong|iris|cincang|suwir|rajang|chop|slice|dice|shred|food prep)\b|\bprep \d+/],
+  ['spice', 7, /\b(bumbu|rempah|sambal|spices?|seasonings?|paste|pastes)\b/],
+  ['fridge', 6.5, /\b(kulkas|freezer|fridge|refrigerator)\b/],
+  ['lunchbox', 7, /\b(bekal|kotak makan|lunchbox|lunch box|bento)\b|\bkarbo\b|\bcarb\b/],
+  ['veg', 10, /\b(layu|wilt\w*)\b/],
+  ['veg', 6, /\b(sayur\w*|buah|telur|veggies|vegetables?|greens|produce|eggs?)\b/],
+  ['dish', 6, /\b(menu baru|lauk|makanan|sarapan|makan malam|hidangan|sup|leftovers?|meal|dish|breakfast|dinner|soup)\b/],
+  ['drink', 7, /\b(minum|minuman|teh|kopi|tea|coffee|drink)\b/],
+  ['shop', 9, /\b(market|grocery|shopping) trip\b/],
+  ['shop', 6, /\b(belanja|pasar|supermarket|grocer(y|ies)|shopping|shop|market)\b/],
+  ['money', 7, /\b(anggaran|uang|tabungan|gaji|amplop|hemat|budget|money|savings?|spending|salary|envelopes?)\b/],
+  ['house', 7, /\b(\d+|satu|one|the)\s+(ruangan|ruang|room)\b/],
+  ['list', 7, /\b(daftar|checklist|ceklis|catat|tulis|coret|centang|list|write|note|cross off|sketch|check off)\b|\b\d+\s+(menu|ide|hal|poin|tugas|simple|ideas?|things?|tasks?)\b/],
+  ['list', 5, /\b(langkah|bagi kerjaan|pecah|steps?|break\b.*\binto)\b/],
+  ['timer', 4, /\b\d+[\s-]*(menit|jam|detik|minutes?|hours?|seconds?)\b/],
+  ['focus', 5, /\b(satu|one)\s+(sudut|titik|area|corner|spot)\b|\b(fokus|focus)\b/],
+  ['door', 5, /\b(tamu|depan rumah|pintu|teras|guests?|front room|visitors?|door|visits)\b(?!\s+room)/],
+  // anak & sekolah
+  ['school', 9, /\b(seragam|ransel|tas sekolah|uniforms?|backpack|school bag)\b/],
+  ['basket', 9, /\b(kotak mainan|simpan kembali|bereskan mainan|toy (box|bin)|pack everything away|put away)\b/],
+  ['play', 8, /\b(bermain|mainan|sudut main|main (peran|bersama|di luar)|usai main|play|playtime|toys?)\b/],
+  ['study', 8, /\b(pr|soal|ulangan|ujian|belajar|bab|latihan|tanya jawab|homework|tests?|exam|quiz|questions?|chapter|study|studying|q&a|light review)\b/],
+  ['praise', 8, /\b(puji|pujian|usahanya|hebat|prestasi|praise|effort)\b/],
+  ['read', 9, /\b(bacakan|baca buku|membaca|cerita|dongeng|story|stories|bedtime book|read a (book|few pages))\b/],
+  ['sleep', 6.8, /\b(tidur|sleep|bedtime)\b/],
+  // pesan
+  ['letter', 9, /\b(izin|guru|surat|salam|sopan|doa|terima kasih|teachers?|letter|greeting|polite|thank[\s-]?you|gratitude note|heartfelt|state the reason)\b/],
+  ['phone', 8, /\b(ponsel|hp|gawai|layar|notifikasi|chat|grup|pesan|phone|screens?|notifications?|alerts|mute|group (chaos|chats?)|messages?|notices)\b/],
+  ['phone', 7, /\b(bagikan|share)\b/],
+  ['voice', 8, /\b(nada suara|suara pelan|arahan|kalimat pendek|bicara|voice|guidance|speak|short words)\b/],
+  // kenangan & perjalanan
+  ['photo', 8, /\b(foto|galeri|album|momen terbaik|buram|photos?|camera roll|shots|blurry|special moments)\b/],
+  ['folder', 9, /\b(folder|salinan|cadangan data|dokumen|back up|backup|documents?)\b/],
+  ['suitcase', 8, /\b(koper|kemas|mudik|liburan|perjalanan|suitcase|travel|trip|vacation|pack(ing)? (your |the )?(bags?|list))\b/],
+  ['gift', 8, /\b(hadiah|kado|gifts?)\b/],
+  ['gift', 7, /\b(benda bermanfaat|item useful|useful item)\b/],
+  // rawat diri
+  ['breath', 8, /\b(tarik napas|napas dalam|breathe (first|before|in)|breath)\b/],
+  ['care', 8, /\b(syukuri|bersyukur|peluk|grateful|give thanks|grace|hug)\b/],
+  ['care', 6, /\b(berhak|pantas|sayangi|deserves?)\b/],
+  ['rest', 6.5, /\b(istirahat|me-time|waktu sendiri|santai|skincare|tenaga|time for you|recharge|unwind|energy)\b/],
+  ['rest', 3.9, /\b(jeda|lelah|capek|pause|rest|tired|tiring)\b/],
+  ['sunrise', 9, /\b(buka jendela|udara pagi|open a window|morning air)\b/],
+  ['sunrise', 5, /\b(pagi|bangun|morning|mornings|waking up|wake up)\b/],
+  // rencana & uang
+  ['target', 7.5, /\b(fokus|focus|berdampak|tanpa disambi|impact|without multitasking|single-task\w*)\b/],
+  ['target', 6, /\b(prioritas|priority|priorities|goals?)\b/],
+  ['list', 6.5, /\b(urutan|morning order|routine order)\b/],
+  ['money', 6, /\b(dompet|boros|jajan|impulsif|pengeluaran|pisahkan pos|gajian|menabung|celengan|wallet|cash|impulse|expenses?|payday)\b/],
+  ['calendar', 5.5, /\b(awal bulan|bulan ini|per satu bulan|hari minggu|this month|one month|start of the month|sunday)\b/],
+  ['timer', 4, /\b\d+ [a-z]+ minutes?\b/],
+  ['bookmark', 2, /\b(simpan|save)\b/],
+  ['place', 3, /\b(dapur|kompor|wastafel|kitchen|sink|rumah|ruang|kamar|house|home|room|cucian|laundry|cuci)\b/]
+];
+
+var PLACES = [
+  ['kitchen', /\b(dapur|kompor|wastafel|piring|kulkas|masak|memasak|bumbu|sayur\w*|lauk|bekal|menu|kitchen|sink|stove|dish(es)?|fridge|cook|lunchbox|veggies|produce|meals?|leftovers?|pantry|spices?|seasonings?)\b/g],
+  ['laundry', /\b(cucian|cuci baju|setrika|jemuran|sprei|baju|pakaian|laundry|ironing|clothes|bedsheets?)\b/g],
+  ['bedroom', /\b(kamar tidur|kamar|kasur|ranjang|bedroom|bed)\b/g],
+  ['living', /\b(rumah|ruang tamu|ruang keluarga|ruangan|sofa|tamu|mainan|house|home|living room|room|guests?|toys?)\b/g]
+];
+
+// Hanya naskah bersih-bersih yang boleh memunculkan ruangan berantakan.
+var TIDY = /\b(beres\w*|rapi\w*|merapikan|berantakan|bersih\w*|kotor|cuci\w*|setrika|lap|sapu|pel|numpuk|(kerjaan|tugas|pekerjaan rutin) rumah|reset|messy|clean\w*|tidy|laundry|chores?|wipe|dirty|declutter)\b/;
+var DIRTY = /\b(kotor|berantakan|numpuk|menumpuk|berserakan|acak-acakan|bau|lengket|panik|mendadak|messy|dirty|piling|cluttered|chaos|mess)\b/;
+var CLEAN = /\b(beres (semalam|semua)|sudah (beres|bersih|rapi)|lega|kinclong|reset tonight|calmer|already clean|sparkling)\b/;
+var NIGHT = /\b(malam|semalam|sebelum tidur|tonight|night|bedtime)\b/;
+var MAX_COUNT = { timer: 60, list: 5, calendar: 7 };
+
+var WORD_COUNT = { breath: 1, study: 1, letter: 1 };
+var WORDS = { dua: 2, tiga: 3, empat: 4, lima: 5, two: 2, three: 3, four: 4, five: 5 };
+// Resep yang boleh mewakili pokok bahasan naskah untuk kalimat tanpa benda.
+var TOPICS = { study: 1, play: 1, phone: 1, letter: 1, gift: 1, photo: 1, suitcase: 1, money: 1, sunrise: 1, rest: 1, breath: 1, target: 1, read: 1, sleep: 1, school: 1 };
+// Petunjuk lembut kalah dari ruangan di naskah beres-beres dan masak.
+var SOFT = { sunrise: 1, sleep: 1, rest: 1, care: 1, bookmark: 1, target: 1 };
+
+function lower(s) {
+  return ' ' + String(s || '').toLowerCase().replace(/[’`]/g, "'").replace(/\s+/g, ' ').trim() + ' ';
+}
+
+export function detectPlace(text) {
+  var low = lower(text);
+  var best = null;
+  var bestN = 0;
+  PLACES.forEach(function (p) {
+    var n = (low.match(p[1]) || []).length;
+    if (n > bestN) {
+      best = p[0];
+      bestN = n;
+    }
+  });
+  return best;
+}
+
+function rank(low) {
+  var scores = {};
+  RULES.forEach(function (r) {
+    if (r[2].test(low)) scores[r[0]] = Math.max(scores[r[0]] || 0, r[1]);
+  });
+  return Object.keys(scores).map(function (k) { return { recipe: k, score: scores[k] }; })
+    .sort(function (a, b) { return b.score - a.score; });
+}
+
+// Angka yang benar-benar tertulis di naskah; 0 kalau tidak ada.
+export function readCount(recipe, text) {
+  var low = lower(text);
+  var m = recipe === 'timer'
+    ? low.match(/(\d+)[\s-]*(?:[a-z]+ )?(menit|minutes?)\b/)
+    : low.match(/\b(\d+)\b(?![\s-]*(menit|minutes?|jam|hours?|%))/) || (WORD_COUNT[recipe] ? low.match(/\b(dua|tiga|empat|lima|two|three|four|five)\b/) : null);
+  var n = m ? Number(m[1]) || WORDS[m[1]] || 0 : 0;
+  return n > 0 && n <= (MAX_COUNT[recipe] || 9) ? n : 0;
+}
+
+function readTopic(title, list) {
+  var fromTitle = rank(lower(title)).filter(function (p) { return TOPICS[p.recipe] && p.score > 3; })[0];
+  if (fromTitle) return fromTitle.recipe;
+  var hits = {};
+  var best = '';
+  list.forEach(function (text) {
+    rank(lower(text)).forEach(function (p) {
+      if (!TOPICS[p.recipe] || p.score < 5) return;
+      hits[p.recipe] = (hits[p.recipe] || 0) + 1;
+      if (hits[p.recipe] >= 2 && hits[p.recipe] > (hits[best] || 0)) best = p.recipe;
+    });
+  });
+  return best;
+}
+
+function readDetail(recipe, low) {
+  if (recipe === 'phone') {
+    if (/\b(bagikan|share)\b/.test(low)) return 'share';
+    if (/\b(bintang|tandai|star)\b/.test(low)) return 'star';
+    if (/\b(notifikasi|notifications?|alerts|mute|senyap)\b/.test(low)) return 'mute';
+    if (/\b(letakkan|matikan|simpan (hp|ponsel)|aside|turn off|screens? off|off)\b/.test(low)) return 'off';
+    return /\b(cek|check|sekali|once)\b/.test(low) ? 'check' : '';
+  }
+  if (recipe === 'basket') return /\b(mainan|main|toys?|pack everything away)\b/.test(low) ? 'toys' : '';
+  if (recipe === 'letter') return /\b(terima kasih|doa|salam|thank|heartfelt|greeting)/.test(low) ? 'thanks' : 'write';
+  if (recipe === 'voice') return /\b(pendek|singkat|short)\b/.test(low) ? 'short' : 'calm';
+  if (recipe === 'study') return /\b(soal|ulangan|tanya jawab|ujian|questions?|q&a|quiz|tests?|exam)\b/.test(low) ? 'sheet' : 'book';
+  if (recipe === 'photo') return /\b(hapus|buram|ganda|delete|blurry)\b/.test(low) ? 'delete' : /\b(terbaik|favorite|special|pilih)\b/.test(low) ? 'best' : '';
+  if (recipe === 'folder') return /\b(obat|medicines?|dokumen|documents?)\b/.test(low) ? 'medicine' : 'backup';
+  if (recipe === 'gift') return /\b(bermanfaat|useful)\b/.test(low) ? 'useful' : '';
+  if (recipe === 'rest') return /\bskincare\b/.test(low) ? 'skincare' : '';
+  if (recipe === 'money') return /\b(tabungan|menabung|celengan|sisihkan|hemat|savings?|save|set aside)\b/.test(low) ? 'save' : /\b(boros|jajan|menguras|bocor|impulsif|habis|draining|leaks?|impulse|gone|vanish\w*)\b/.test(low) ? 'leak' : '';
+  if (recipe === 'veg') return /\b(layu|wilt\w*)\b/.test(low) ? 'wilt' : 'fresh';
+  if (recipe === 'vegwash') return /\b(lap|keringkan|pat|dry)\b/.test(low) ? 'dry' : 'rinse';
+  if (recipe !== 'box') return '';
+  if (/\b(tisu|towel)\b/.test(low)) return 'tissue';
+  return /\b(label|berlabel|tanggal|dated?|rapat|seal)\b/.test(low) ? 'label' : 'open';
+}
+
+// texts: 6 teks adegan. Hasil selalu 6 rencana; naskah di luar kosakata
+// memakai 'neutral' (ikon adegan di atas meja), bukan gambar yang salah.
+export function planPictures(texts, title) {
+  var list = Array.isArray(texts) ? texts : [];
+  var home = detectPlace(String(title || '') + ' ' + list.join(' '));
+  var all = lower(String(title || '') + ' ' + list.join(' '));
+  var tidy = TIDY.test(all);
+  // Tempat boleh jadi gambar cadangan hanya kalau memang inti naskahnya.
+  var placeOk = !!home && (tidy || home === 'kitchen' || home === 'bedroom');
+  var topic = readTopic(title, list);
+  var prev = '';
+  var repeat = 0;
+  var plans = [];
+  for (var i = 0; i < 6; i++) {
+    var low = lower(list[i]);
+    var place = detectPlace(low) || home;
+    if (place === 'living' && home && home !== 'living' && !/\b(ruang|living|front)\b/.test(low)) place = home;
+    var clean = CLEAN.test(low) || i === 5;
+    var dirty = tidy && !!home && !clean && (DIRTY.test(low) || i < 3);
+    var picks = rank(low).filter(function (p) {
+      if (p.recipe === 'focus' && !placeOk) return false;
+      return !(placeOk && SOFT[p.recipe] && p.score < 8);
+    });
+    var recipe = '';
+    if (i === 0 && dirty && DIRTY.test(low) && placeOk && (!picks[0] || picks[0].score < 6)) recipe = 'place';
+    if (i === 5 && placeOk && (!picks[0] || picks[0].score < 6)) recipe = 'place';
+    // Hindari gambar yang sama berturut-turut kalau naskah punya calon lain.
+    for (var k = 0; !recipe && k < picks.length; k++) {
+      var next = picks[k + 1];
+      if (picks[k].recipe !== prev || !next || next.score < 5) recipe = picks[k].recipe;
+    }
+    // Penutup "Simpan…": pokok bahasan dulu, pembatas buku kalau baru dipakai.
+    if (recipe === 'bookmark' && topic && topic !== prev) recipe = topic;
+    if (!recipe) recipe = 'place';
+    if (recipe === 'sort' && topic === 'suitcase') recipe = 'suitcase';
+    if (recipe === 'place' && !placeOk) recipe = topic || 'neutral';
+    var detail = readDetail(recipe, low);
+    repeat = recipe === prev && detail === plans[i - 1].detail ? repeat + 1 : 0;
+    plans.push({ recipe: recipe, place: place || 'living', dirty: dirty, night: NIGHT.test(place === 'bedroom' ? all : low), count: readCount(recipe, low), detail: detail, repeat: repeat });
+    prev = recipe;
+  }
+  return plans;
+}

@@ -67,6 +67,7 @@
         <section class="stage-column" id="stageColumn" data-i18n-aria="app.stageAria" aria-label="Panggung animasi vertikal 1080 kali 1920">
           <div class="stage-viewport" id="stageViewport">
             <div class="stage-canvas" id="stageCanvas" role="region" aria-live="polite">
+              <canvas class="picture-canvas" id="pictureCanvas" width="540" height="960" aria-hidden="true"></canvas>
               <div class="bg-shape bg-shape-top" aria-hidden="true"></div>
               <div class="bg-shape bg-shape-bottom" aria-hidden="true"></div>
               <div class="stage-grid-bg" aria-hidden="true"></div>
@@ -440,7 +441,7 @@
                       <line x1="12" y1="5" x2="12" y2="19" />
                       <line x1="5" y1="12" x2="19" y2="12" />
                     </svg>
-                    <span data-i18n="buttons.newVideo">Buat Video Baru</span>
+                    <span data-i18n="buttons.newVideo">Buat lagi ✨</span>
                   </button>
                 </div>
                 <div class="video-result-specs-row">
@@ -465,7 +466,6 @@
                 <div class="daily-header-top">
                   <div class="daily-brand">
                     <h1 class="daily-title" data-i18n="app.name">Reel Studio</h1>
-                    <p class="daily-subtitle" data-i18n="app.subtitle">Siap Reels · 9:16</p>
                   </div>
                   <div class="lang-toggle" role="group" data-i18n-aria="lang.switcherAria" aria-label="Pilih bahasa aplikasi">
                     <button type="button" class="lang-toggle-btn is-active" id="langBtnId" data-lang-btn="id" aria-pressed="true" data-i18n="lang.idLabel">ID</button>
@@ -473,19 +473,11 @@
                     <button type="button" class="lang-toggle-btn" id="langBtnEn" data-lang-btn="en" aria-pressed="false" data-i18n="lang.enLabel">EN</button>
                   </div>
                 </div>
-                <p class="daily-tagline" data-i18n="app.tagline">Buat Reels tanpa wajah &amp; tanpa musik, langsung dari HP.</p>
-                <ul class="daily-trust-strip" data-i18n-aria="app.trustAria" aria-label="Ciri video yang dihasilkan">
-                  <li class="trust-pill" data-i18n="app.trustNoMusic">Tanpa musik</li>
-                  <li class="trust-pill" data-i18n="app.trustNoFace">Tanpa wajah</li>
-                  <li class="trust-pill" data-i18n="app.trustRatio">9:16</li>
-                  <li class="trust-pill" data-i18n="app.trustFormat">MP4</li>
-                </ul>
                 <p class="daily-quick-hint" data-i18n="app.quickHint">1. Pilih ide → 2. Cek pratinjau → 3. Unduh MP4.</p>
               </div>
 
               <!-- LANGKAH 1: PILIH IDE -->
               <section class="daily-step daily-step-idea" aria-label="Pilih ide">
-                <p class="daily-step-label"><span class="daily-step-num" aria-hidden="true">1</span><span data-i18n="daily.stepIdea">Pilih ide</span></p>
                 <div class="daily-surprise-wrap">
               <button type="button" class="btn btn-primary btn-surprise" id="surpriseThemeBtn">
                 <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -494,23 +486,6 @@
                 </svg>
                 <span data-i18n="buttons.surpriseMe">Acak Ide ✨</span>
               </button>
-
-            <div class="field-group">
-              <div class="field-label-row">
-                <label class="field-label" for="dailyThemeSelect" data-i18n="daily.selectThemeLabel">Pilih tema</label>
-              </div>
-              <select class="daily-theme-select" id="dailyThemeSelect" data-i18n-aria="daily.selectThemeAria" aria-label="Pilih tema Reels siap pakai">
-                <option value="">Pilih tema</option>
-                <option value="__surprise__">✨ Acak tema</option>
-              </select>
-            </div>
-
-              <div class="theme-active-card" id="activeThemeCard" aria-live="polite">
-                <span class="theme-active-kicker" data-i18n="daily.activeThemeKicker">Tema Aktif</span>
-                <p class="theme-active-title" id="activeThemeTitle">Merapikan rumah saat anak rewel</p>
-                <p class="theme-active-meta" id="activeThemeMeta">15 menit · Contoh awal</p>
-              </div>
-
 
                 <p class="theme-feedback" id="themeFeedback" role="status" aria-live="polite"></p>
                 </div>
@@ -521,7 +496,7 @@
                 <summary class="daily-fold-summary">
                   <span class="daily-fold-heading"><span class="daily-fold-title" data-i18n="daily.stepText">Ubah teks (Opsional)</span></span>
                   <span class="daily-fold-right">
-                    <span class="daily-fold-meta" data-i18n="daily.stepTextMeta">6 adegan</span>
+                    <span class="daily-fold-meta" data-i18n="daily.stepTextMeta">6 kolom</span>
                     <svg class="daily-fold-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9" /></svg>
                   </span>
                 </summary>
@@ -529,7 +504,7 @@
             <form class="template-form" id="templateForm" autocomplete="off">
               <div class="field-group">
                 <div class="field-label-row">
-                  <label class="field-label" for="inputScene0" data-i18n="studio.sceneInputLabels.0">1. Hook</label>
+                  <label class="field-label" for="inputScene0" data-i18n="studio.sceneInputLabels.0">Pembuka</label>
                   <span class="field-count" id="countScene0">6 / 6 kata</span>
                 </div>
                 <input
@@ -545,7 +520,7 @@
 
               <div class="field-group">
                 <div class="field-label-row">
-                  <label class="field-label" for="inputScene1" data-i18n="studio.sceneInputLabels.1">2. Pesan Utama</label>
+                  <label class="field-label" for="inputScene1" data-i18n="studio.sceneInputLabels.1">Pesan utama</label>
                   <span class="field-count" id="countScene1">4 / 6 kata</span>
                 </div>
                 <input
@@ -561,7 +536,7 @@
 
               <div class="field-group">
                 <div class="field-label-row">
-                  <label class="field-label" for="inputScene2" data-i18n="studio.sceneInputLabels.2">3. Langkah 1</label>
+                  <label class="field-label" for="inputScene2" data-i18n="studio.sceneInputLabels.2">Langkah 1</label>
                   <span class="field-count" id="countScene2">4 / 6 kata</span>
                 </div>
                 <input
@@ -577,7 +552,7 @@
 
               <div class="field-group">
                 <div class="field-label-row">
-                  <label class="field-label" for="inputScene3" data-i18n="studio.sceneInputLabels.3">4. Langkah 2</label>
+                  <label class="field-label" for="inputScene3" data-i18n="studio.sceneInputLabels.3">Langkah 2</label>
                   <span class="field-count" id="countScene3">4 / 6 kata</span>
                 </div>
                 <input
@@ -593,7 +568,7 @@
 
               <div class="field-group">
                 <div class="field-label-row">
-                  <label class="field-label" for="inputScene4" data-i18n="studio.sceneInputLabels.4">5. Langkah 3</label>
+                  <label class="field-label" for="inputScene4" data-i18n="studio.sceneInputLabels.4">Langkah 3</label>
                   <span class="field-count" id="countScene4">4 / 6 kata</span>
                 </div>
                 <input
@@ -609,7 +584,7 @@
 
               <div class="field-group">
                 <div class="field-label-row">
-                  <label class="field-label" for="inputScene5" data-i18n="studio.sceneInputLabels.5">6. CTA</label>
+                  <label class="field-label" for="inputScene5" data-i18n="studio.sceneInputLabels.5">Penutup</label>
                   <span class="field-count" id="countScene5">3 / 6 kata</span>
                 </div>
                 <input
@@ -630,25 +605,59 @@
                 </svg>
                 <span data-i18n="buttons.resetExample">Reset ke Contoh</span>
               </button>
+              <button type="button" class="btn btn-primary btn-text-done" id="textDoneBtn" data-i18n="buttons.done">Selesai</button>
             </form>
                 </div>
               </details>
 
-              <!-- LANGKAH 3: UNDUH MP4 -->
-              <section class="daily-step daily-step-download" aria-label="Unduh MP4">
-                <p class="daily-step-label"><span class="daily-step-num" aria-hidden="true">3</span><span data-i18n="daily.stepDownload">Unduh MP4</span></p>
-                <p class="daily-step-hint" data-i18n="daily.stepDownloadHint">Tekan tombol Unduh MP4 di bawah pratinjau.</p>
-              </section>
 
               <!-- OPSI LAINNYA (TERSembunyi default) -->
               <details class="daily-fold" id="dailyMoreOptions">
                 <summary class="daily-fold-summary">
-                  <span class="daily-fold-title" data-i18n="daily.moreOptions">Opsi lainnya</span>
+                  <span class="daily-fold-title" data-i18n="daily.moreOptions">Lainnya</span>
                   <span class="daily-fold-right">
                     <svg class="daily-fold-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9" /></svg>
                   </span>
                 </summary>
                 <div class="daily-fold-body daily-more-body">
+            <div class="field-group">
+              <div class="field-label-row">
+                <label class="field-label" for="dailyThemeSelect" data-i18n="daily.selectThemeLabel">Pilih tema</label>
+              </div>
+              <select class="daily-theme-select" id="dailyThemeSelect" data-i18n-aria="daily.selectThemeAria" aria-label="Pilih tema Reels siap pakai">
+                <option value="">Pilih tema</option>
+                <option value="__surprise__">✨ Acak tema</option>
+              </select>
+            </div>
+
+              <div class="theme-active-card" id="activeThemeCard" aria-live="polite">
+                <span class="theme-active-kicker" data-i18n="daily.activeThemeKicker">Tema Aktif</span>
+                <p class="theme-active-title" id="activeThemeTitle">Merapikan rumah saat anak rewel</p>
+                <p class="theme-active-meta" id="activeThemeMeta">15 menit · Contoh awal</p>
+              </div>
+            <div class="daily-advanced-row">
+              <button type="button" class="btn btn-secondary btn-open-history" id="openHistoryBtn" aria-expanded="false" aria-controls="historyStudioSheet">
+                <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <circle cx="12" cy="12" r="9" />
+                  <polyline points="12 7 12 12 15.5 14" />
+                </svg>
+                <span id="historyBtnLabel" data-i18n="buttons.history">Riwayat</span>
+              </button>
+              <button type="button" class="btn btn-secondary btn-open-advanced" id="openAdvancedBtn" aria-expanded="false" aria-controls="advancedStudioSheet">
+                <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <line x1="4" y1="21" x2="4" y2="14" />
+                  <line x1="4" y1="10" x2="4" y2="3" />
+                  <line x1="12" y1="21" x2="12" y2="12" />
+                  <line x1="12" y1="8" x2="12" y2="3" />
+                  <line x1="20" y1="21" x2="20" y2="16" />
+                  <line x1="20" y1="12" x2="20" y2="3" />
+                  <line x1="1" y1="14" x2="7" y2="14" />
+                  <line x1="9" y1="8" x2="15" y2="8" />
+                  <line x1="17" y1="16" x2="23" y2="16" />
+                </svg>
+                <span data-i18n="buttons.advancedSettings">Atur Lanjutan</span>
+              </button>
+            </div>
             <div class="field-group">
               <div class="field-label-row">
                 <label class="field-label" for="durationSelect" data-i18n="daily.durationLabel">Durasi video</label>
@@ -805,29 +814,6 @@
               </div>
             </div>
 
-            <div class="daily-advanced-row">
-              <button type="button" class="btn btn-secondary btn-open-history" id="openHistoryBtn" aria-expanded="false" aria-controls="historyStudioSheet">
-                <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <circle cx="12" cy="12" r="9" />
-                  <polyline points="12 7 12 12 15.5 14" />
-                </svg>
-                <span id="historyBtnLabel" data-i18n="buttons.history">Riwayat</span>
-              </button>
-              <button type="button" class="btn btn-secondary btn-open-advanced" id="openAdvancedBtn" aria-expanded="false" aria-controls="advancedStudioSheet">
-                <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <line x1="4" y1="21" x2="4" y2="14" />
-                  <line x1="4" y1="10" x2="4" y2="3" />
-                  <line x1="12" y1="21" x2="12" y2="12" />
-                  <line x1="12" y1="8" x2="12" y2="3" />
-                  <line x1="20" y1="21" x2="20" y2="16" />
-                  <line x1="20" y1="12" x2="20" y2="3" />
-                  <line x1="1" y1="14" x2="7" y2="14" />
-                  <line x1="9" y1="8" x2="15" y2="8" />
-                  <line x1="17" y1="16" x2="23" y2="16" />
-                </svg>
-                <span data-i18n="buttons.advancedSettings">Atur Lanjutan</span>
-              </button>
-            </div>
             <p class="app-privacy-footer" id="dailyPrivacyFooter" data-i18n="footer.analyticsNote">
               Statistik kunjungan anonim (GoatCounter, tanpa cookie). Video &amp; suara tidak pernah diunggah.
             </p>
@@ -1254,6 +1240,12 @@
                 </button>
 
                 <p class="theme-feedback" id="visualFeedback" role="status" aria-live="polite"></p>
+
+                <div class="section-heading-row">
+                  <h2 class="section-heading" data-i18n="studio.pictureTitle">Tampilan gambar</h2>
+                  <span class="section-sub" data-i18n="studio.pictureSub">Mengikuti isi naskah</span>
+                </div>
+                <div class="motion-options picture-options" id="pictureOptions" role="radiogroup" data-i18n-aria="studio.pictureTitle" aria-label="Tampilan gambar"></div>
 
                 <div class="section-heading-row">
                   <h2 class="section-heading" data-i18n="studio.colorPaletteTitle">Palet Warna &amp; Style</h2>
