@@ -420,9 +420,12 @@ import {resolveIconDef, detectThemeCategory, keywordContextAllowed, keywordMatch
         // Garis batas adegan di progress bar pratinjau mengikuti timeline nyata
         // (auto-pacing / VO / durasi manual), bukan persentase static 20 dtk.
         function syncStageProgressTicks() {
-          var wrap = typeof document !== 'undefined' ? document.querySelector('.stage-progress-ticks') : null;
-          if (!wrap) return;
-          var ticks = wrap.querySelectorAll('.stage-progress-tick');
+          if (typeof document === 'undefined') return;
+          placeSceneTicks(document.querySelectorAll('.stage-progress-tick'));
+          placeSceneTicks(document.querySelectorAll('.scrubber-tick'));
+        }
+
+        function placeSceneTicks(ticks) {
           var total = TOTAL_DURATION_MS > 0 ? TOTAL_DURATION_MS : BASE_DURATION_MS;
           for (var i = 0; i < ticks.length; i++) {
             var scene = SCENES[i + 1];
@@ -581,7 +584,7 @@ import {resolveIconDef, detectThemeCategory, keywordContextAllowed, keywordMatch
           var clockEl = document.getElementById('clockDisplay');
           if (clockEl) {
             var cur = (clockEl.textContent || '').match(/^\s*[\d.,]+/) || ['00.0'];
-            clockEl.textContent = cur[0].trim() + ' / ' + (total / 1000).toFixed(1) + ' dtk';
+            clockEl.textContent = cur[0].trim() + ' / ' + (total / 1000).toFixed(1);
           }
           var subEl = document.querySelector('.daily-subtitle');
           if (subEl) {
@@ -842,6 +845,7 @@ import {resolveIconDef, detectThemeCategory, keywordContextAllowed, keywordMatch
         var clockDisplay = null;
         var scrubberBar = null;
         var scrubberFill = null;
+        var scrubberThumb = null;
         var sceneListEl = null;
         var styleOptionsEl = null;
         var styleOptionBtns = [];
@@ -1196,6 +1200,7 @@ import {resolveIconDef, detectThemeCategory, keywordContextAllowed, keywordMatch
           clockDisplay = document.getElementById('clockDisplay');
           scrubberBar = document.getElementById('scrubberBar');
           scrubberFill = document.getElementById('scrubberFill');
+          scrubberThumb = document.getElementById('scrubberThumb');
           sceneListEl = document.getElementById('sceneList');
           styleOptionsEl = document.getElementById('styleOptions');
           surpriseVisualBtn = document.getElementById('surpriseVisualBtn');
@@ -5990,11 +5995,13 @@ import {resolveIconDef, detectThemeCategory, keywordContextAllowed, keywordMatch
           if (scrubberFill) {
             scrubberFill.style.transform = 'scaleX(' + ratio + ')';
           }
+          if (scrubberThumb) scrubberThumb.style.left = (ratio * 100).toFixed(2) + '%';
           if (clockDisplay) {
             var clockTotal = (TOTAL_DURATION_MS / 1000).toFixed(1);
-            clockDisplay.textContent = t('studio.clockFormat', { current: formatSeconds(safeMs, TOTAL_DURATION_MS), total: clockTotal }) || (formatSeconds(safeMs, TOTAL_DURATION_MS) + ' / ' + clockTotal + ' dtk');
+            clockDisplay.textContent = t('studio.clockFormat', { current: formatSeconds(safeMs, TOTAL_DURATION_MS), total: clockTotal }) || (formatSeconds(safeMs, TOTAL_DURATION_MS) + ' / ' + clockTotal);
           }
           if (scrubberBar) {
+            scrubberBar.setAttribute('aria-valuemax', (TOTAL_DURATION_MS / 1000).toFixed(1));
             scrubberBar.setAttribute('aria-valuenow', (safeMs / 1000).toFixed(1));
           }
           updateMotionSyncForTime(safeMs);
@@ -6232,7 +6239,8 @@ import {resolveIconDef, detectThemeCategory, keywordContextAllowed, keywordMatch
         }
 
         function seekToRatio(ratio) {
-          if (typeof ratio !== 'number' || !isFinite(ratio)) return;
+          if (typeof ratio !== 'number' || !isFinite(ratio) || isExportingVideo) return;
+          setPosterState(false);
           markPreviewVideoReady();
           var clamped = Math.min(1, Math.max(0, ratio));
           elapsedMs = clamped * TOTAL_DURATION_MS;
@@ -6260,6 +6268,26 @@ import {resolveIconDef, detectThemeCategory, keywordContextAllowed, keywordMatch
 
         // Scrubber Pointer & Keyboard Interactions
         var isScrubbing = false;
+        var resumeAfterScrub = false;
+
+        // Selama digeser video dijeda (gambar tetap ikut jari, suara diam),
+        // lalu lanjut sendiri kalau tadinya sedang diputar.
+        function beginScrub() {
+          if (isExportingVideo) return false;
+          isScrubbing = true;
+          resumeAfterScrub = isPlaying;
+          if (isPlaying) togglePlay();
+          setClassState(scrubberBar, 'is-scrubbing', true);
+          return true;
+        }
+
+        function endScrub() {
+          if (!isScrubbing) return;
+          isScrubbing = false;
+          setClassState(scrubberBar, 'is-scrubbing', false);
+          if (resumeAfterScrub && !isPlaying && elapsedMs < TOTAL_DURATION_MS) togglePlay();
+          resumeAfterScrub = false;
+        }
 
         function handleScrubPointer(clientX) {
           if (!scrubberBar || typeof clientX !== 'number' || !isFinite(clientX)) return;
@@ -6331,7 +6359,7 @@ import {resolveIconDef, detectThemeCategory, keywordContextAllowed, keywordMatch
 
           if (scrubberBar) {
             safeOn(scrubberBar, 'pointerdown', function (e) {
-              isScrubbing = true;
+              if (!beginScrub()) return;
               if (typeof scrubberBar.setPointerCapture === 'function' && e && typeof e.pointerId === 'number') {
                 try {
                   scrubberBar.setPointerCapture(e.pointerId);
@@ -6347,13 +6375,9 @@ import {resolveIconDef, detectThemeCategory, keywordContextAllowed, keywordMatch
               handleScrubPointer(e.clientX);
             });
 
-            safeOn(scrubberBar, 'pointerup', function () {
-              isScrubbing = false;
-            });
+            safeOn(scrubberBar, 'pointerup', endScrub);
 
-            safeOn(scrubberBar, 'pointercancel', function () {
-              isScrubbing = false;
-            });
+            safeOn(scrubberBar, 'pointercancel', endScrub);
 
             safeOn(scrubberBar, 'keydown', function (e) {
               if (!e) return;
@@ -6363,6 +6387,9 @@ import {resolveIconDef, detectThemeCategory, keywordContextAllowed, keywordMatch
               } else if (e.key === 'ArrowLeft') {
                 if (typeof e.preventDefault === 'function') e.preventDefault();
                 seekToRatio((elapsedMs - 1000) / TOTAL_DURATION_MS);
+              } else if (e.key === 'Home' || e.key === 'End') {
+                if (typeof e.preventDefault === 'function') e.preventDefault();
+                seekToRatio(e.key === 'End' ? 1 : 0);
               }
             });
           }

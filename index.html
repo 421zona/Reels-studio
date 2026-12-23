@@ -366,6 +366,22 @@
 
           <!-- Two Prominent Primary Action Buttons Directly Under Vertical Preview -->
           <div class="stage-bottom-action">
+            <div class="scrubber-row">
+              <div class="scrubber-bar" id="scrubberBar" role="slider" tabindex="0" data-i18n-aria="studio.timelineAria" aria-label="Geser untuk maju atau mundur" aria-valuemin="0" aria-valuemax="20" aria-valuenow="0">
+                <div class="scrubber-rail">
+                  <div class="scrubber-fill" id="scrubberFill"></div>
+                  <div class="scrubber-ticks" aria-hidden="true">
+                    <span class="scrubber-tick"></span>
+                    <span class="scrubber-tick"></span>
+                    <span class="scrubber-tick"></span>
+                    <span class="scrubber-tick"></span>
+                    <span class="scrubber-tick"></span>
+                  </div>
+                </div>
+                <span class="scrubber-thumb" id="scrubberThumb" aria-hidden="true"></span>
+              </div>
+              <span class="timeline-clock" id="clockDisplay">00.0 / 20.0</span>
+            </div>
             <div class="stage-primary-actions">
               <button type="button" class="btn btn-stage-action btn-stage-play" id="replayBtn" data-i18n-aria="buttons.playAria" aria-label="Putar animasi" aria-pressed="false">
                 <svg class="btn-icon" id="stageIconPlay" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true">
@@ -971,29 +987,6 @@
                   <div class="timeline-block">
                     <div class="timeline-meta">
                       <span class="timeline-current-label" id="activeSceneLabel">Scene 1 · Hook</span>
-                      <span class="timeline-clock" id="clockDisplay">00.0 / 20.0 dtk</span>
-                    </div>
-                    <div
-                      class="scrubber-bar"
-                      id="scrubberBar"
-                      role="slider"
-                      tabindex="0"
-                      data-i18n-aria="studio.timelineAria"
-                      aria-label="Linimasa animasi 20 detik"
-                      aria-valuemin="0"
-                      aria-valuemax="20"
-                      aria-valuenow="0"
-                    >
-                      <div class="scrubber-rail">
-                        <div class="scrubber-fill" id="scrubberFill"></div>
-                        <div class="scrubber-ticks" aria-hidden="true">
-                          <span class="scrubber-tick tick-15"></span>
-                          <span class="scrubber-tick tick-35"></span>
-                          <span class="scrubber-tick tick-5165"></span>
-                          <span class="scrubber-tick tick-6835"></span>
-                          <span class="scrubber-tick tick-85"></span>
-                        </div>
-                      </div>
                     </div>
                   </div>
 
