@@ -989,6 +989,7 @@ import {resolveIconDef, detectThemeCategory, keywordContextAllowed, keywordMatch
             var bank = typeof THEME_BANK !== 'undefined' && THEME_BANK && THEME_BANK.length ? THEME_BANK : null;
             if (!bank) return;
             var seed = bank[0];
+            lastRandomBankIndex = 0;
             var seedGrp = getThemeGroupLabel(seed.group);
             currentThemeMetaState = { type: 'bankGroup', group: seed.group };
             applyThemeToScenes(seed, seed.duration + ' \u00B7 ' + seedGrp, true);
@@ -1350,7 +1351,9 @@ import {resolveIconDef, detectThemeCategory, keywordContextAllowed, keywordMatch
         var favoriteVisualStyle = 'warm';
         var currentMotionPreset = 'classic';
         var MOTION_PRESET_STORAGE_KEY = 'mg_motion_preset_v1';
-        var currentWorld = 'off';
+        // Pengguna baru langsung melihat Dunia Vektor; pilihan tersimpan tetap menang.
+        var currentWorld = 'udara';
+        var worldShuffleBag = [];
         var WORLD_STORAGE_KEY = 'mg_vector_world_v1';
         var worldOptionBtns = [];
         var motionOptionsEl = null;
@@ -3698,6 +3701,38 @@ import {resolveIconDef, detectThemeCategory, keywordContextAllowed, keywordMatch
           });
         }
 
+        function setWorld(id) {
+          currentWorld = WORLD_ORDER.indexOf(id) !== -1 ? id : 'off';
+          try {
+            window.localStorage.setItem(WORLD_STORAGE_KEY, currentWorld);
+          } catch (_) {}
+          refreshWorld();
+        }
+
+        // Acak Ide: semua dunia (plus tampilan klasik) keluar sekali dulu,
+        // dan tidak pernah sama dua kali berturut-turut.
+        function drawNextWorld() {
+          if (!worldShuffleBag.length) {
+            worldShuffleBag = WORLD_ORDER.slice();
+            for (var i = worldShuffleBag.length - 1; i > 0; i--) {
+              var j = Math.floor(Math.random() * (i + 1));
+              var tmp = worldShuffleBag[i];
+              worldShuffleBag[i] = worldShuffleBag[j];
+              worldShuffleBag[j] = tmp;
+            }
+          }
+          var last = worldShuffleBag.length - 1;
+          if (worldShuffleBag[last] === currentWorld) {
+            // Taruh yang sama ke giliran paling akhir; ambil berikutnya.
+            worldShuffleBag.unshift(worldShuffleBag.pop());
+          }
+          if (worldShuffleBag[worldShuffleBag.length - 1] === currentWorld) {
+            worldShuffleBag = [];
+            return drawNextWorld();
+          }
+          return worldShuffleBag.pop();
+        }
+
         function buildWorldOptions() {
           var wrap = document.getElementById('worldOptions');
           if (!wrap) return;
@@ -3715,17 +3750,37 @@ import {resolveIconDef, detectThemeCategory, keywordContextAllowed, keywordMatch
               btn.appendChild(span);
             });
             safeOn(btn, 'click', function () {
-              currentWorld = id;
-              try {
-                window.localStorage.setItem(WORLD_STORAGE_KEY, id);
-              } catch (_) {}
-              refreshWorld();
+              setWorld(id);
               replayAnimation();
             });
             wrap.appendChild(btn);
             return btn;
           });
           refreshWorld();
+        }
+
+        // Layar "Ubah teks": di ponsel satu layar penuh, di desktop tetap lipat.
+        function bindTextSheet() {
+          var fold = document.getElementById('dailyTextFold');
+          var doneBtn = document.getElementById('textDoneBtn');
+          if (!fold) return;
+          safeOn(fold, 'toggle', function () {
+            setClassState(document.body, 'is-text-sheet-open', fold.open);
+          });
+          var close = function () {
+            if (!fold.open) return;
+            fold.open = false;
+            var summary = fold.querySelector('summary');
+            if (summary) summary.focus({ preventScroll: true });
+          };
+          safeOn(doneBtn, 'click', function () {
+            close();
+            replayAnimation();
+            scrollToVideoPreview();
+          });
+          safeOn(document, 'keydown', function (e) {
+            if (e.key === 'Escape') close();
+          });
         }
 
         function bindWorldPicker() {
@@ -3788,6 +3843,7 @@ import {resolveIconDef, detectThemeCategory, keywordContextAllowed, keywordMatch
         }
 
         function updateSceneDOM(index) {
+          if (!isPlaying) syncWorldPreview(elapsedMs);
           var scene = SCENES[index];
           var layer = sceneLayers[index];
           if (!scene || !layer) return;
@@ -4437,6 +4493,11 @@ import {resolveIconDef, detectThemeCategory, keywordContextAllowed, keywordMatch
           var motionMeta = getMotionPreset(currentMotionPreset);
           var motionName = t('motionPresets.' + currentMotionPreset + '.name') || motionMeta.name;
           var soundLabel = SOUND_KIT_FEEDBACK_DISPLAY[activeKitCfg ? activeKitCfg.id : 'clean'] || (activeKitCfg ? activeKitCfg.label : 'Clean');
+          if (isWorldActive(currentWorld)) {
+            var worldName = t('worlds.' + currentWorld + '.name') || currentWorld;
+            return t('daily.variationBannerWorld', { style: worldName, sound: soundLabel })
+              || ('Tampilan: ' + worldName + ' \u2022 Suara: ' + soundLabel);
+          }
           return t('daily.variationBannerV4', { style: styleMeta.name, motion: motionName, sound: soundLabel })
             || ('Gaya: ' + styleMeta.name + ' \u2022 Gerak: ' + motionName + ' \u2022 Suara: ' + soundLabel);
         }
@@ -4571,7 +4632,10 @@ import {resolveIconDef, detectThemeCategory, keywordContextAllowed, keywordMatch
             refillShuffleBag();
           }
           var idx = shuffleBag.pop();
-          if (idx === lastRandomBankIndex && THEME_BANK.length > 1) {
+          var isShownNow = function (i) {
+            return i === lastRandomBankIndex || THEME_BANK[i].id === currentThemeId;
+          };
+          for (var tries = 0; isShownNow(idx) && tries < THEME_BANK.length; tries++) {
             if (!shuffleBag.length) refillShuffleBag();
             idx = shuffleBag.pop();
           }
@@ -4691,6 +4755,7 @@ import {resolveIconDef, detectThemeCategory, keywordContextAllowed, keywordMatch
 
           var nextMotion = drawNextVibeMotion();
           applyMotionPreset(nextMotion);
+          setWorld(drawNextWorld());
           return nextMood;
         }
 
@@ -6572,7 +6637,7 @@ import {resolveIconDef, detectThemeCategory, keywordContextAllowed, keywordMatch
             s.palette || '',
             s.soundKit || '',
             currentMotionPreset,
-            currentWorld
+            s.world || ''
           ].join('::');
         }
 
@@ -8573,6 +8638,7 @@ import {resolveIconDef, detectThemeCategory, keywordContextAllowed, keywordMatch
             soundKitSetting: selectedSoundKit || 'auto',
             soundVariationSeed: soundVariationSeed || 1,
             palette: currentVisualStyle || 'warm',
+            world: currentWorld,
             icons: SCENES.map(function (s) { return s.icon || 'clock'; })
           };
         }
@@ -8669,6 +8735,7 @@ import {resolveIconDef, detectThemeCategory, keywordContextAllowed, keywordMatch
             soundKitSetting: snap.soundKitSetting,
             soundVariationSeed: snap.soundVariationSeed,
             palette: snap.palette,
+            world: snap.world,
             icons: snap.icons,
             createdAt: Date.now(),
             status: 'Draft',
@@ -8727,6 +8794,8 @@ import {resolveIconDef, detectThemeCategory, keywordContextAllowed, keywordMatch
           persistSoundKitSetting(entry.soundKitSetting || entry.soundKit || 'auto');
           soundVariationSeed = entry.soundVariationSeed || 1;
 
+          // Riwayat lama belum menyimpan dunia: tampilkan klasik seperti aslinya.
+          setWorld(entry.world || 'off');
           var styleKey = VISUAL_STYLES[entry.palette] ? entry.palette : 'warm';
           currentVisualStyle = styleKey;
           if (document.documentElement) {
@@ -9501,28 +9570,14 @@ import {resolveIconDef, detectThemeCategory, keywordContextAllowed, keywordMatch
         }
 
         function handleCreateNewVideo() {
-          // Return to Mode Harian with reset theme picker without deleting video, caption, or history
+          // Kembali ke layar utama lalu langsung acak ide baru; video, caption,
+          // dan riwayat yang sudah ada tidak dihapus.
           setAdvancedPanelOpen(false);
           setHistoryPanelOpen(false);
           hideVideoFeedback();
           hideExportCheckBanner();
-          if (customThemeInput) {
-            customThemeInput.value = '';
-          }
-          if (dailyThemeSelect) {
-            dailyThemeSelect.value = '';
-            try {
-              dailyThemeSelect.focus();
-            } catch (_) {
-              if (surpriseThemeBtn) {
-                try { surpriseThemeBtn.focus(); } catch (__) {}
-              }
-            }
-          } else if (surpriseThemeBtn) {
-            try { surpriseThemeBtn.focus(); } catch (_) {}
-          }
-          SoundEngine.unlock();
-          SoundEngine.play('click', false);
+          if (customThemeInput) customThemeInput.value = '';
+          handleSmartSurpriseMe();
           updateStageScale();
           setTimeout(updateStageScale, 210);
         }
@@ -10847,6 +10902,12 @@ import {resolveIconDef, detectThemeCategory, keywordContextAllowed, keywordMatch
         }
 
 
+        // Ajakan pasang aplikasi hanya muncul di menu Lainnya agar layar utama ringkas.
+        function isMoreMenuOpen() {
+          var menu = document.getElementById('dailyMoreOptions');
+          return !!(menu && menu.open);
+        }
+
         function renderPwaStatusBanner() {
           if (!pwaStatusBanner || !pwaStatusText) return;
           var isOffline = typeof navigator !== 'undefined' && navigator.onLine === false;
@@ -10884,7 +10945,7 @@ import {resolveIconDef, detectThemeCategory, keywordContextAllowed, keywordMatch
             return;
           }
 
-          if (!isRunningStandalonePwa() && deferredPwaInstallPrompt && !pwaInstallDismissed) {
+          if (isMoreMenuOpen() && !isRunningStandalonePwa() && deferredPwaInstallPrompt && !pwaInstallDismissed) {
             pwaBannerMode = 'install';
             pwaStatusText.textContent = t('pwa.installPrompt') || 'Pasang Reel Studio di layar utama agar lebih cepat dibuka setiap hari.';
             setClassState(pwaStatusBanner, 'is-offline', false);
@@ -10900,7 +10961,7 @@ import {resolveIconDef, detectThemeCategory, keywordContextAllowed, keywordMatch
             return;
           }
 
-          if (!isRunningStandalonePwa() && isIosSafariBrowser() && !pwaIosHintDismissed) {
+          if (isMoreMenuOpen() && !isRunningStandalonePwa() && isIosSafariBrowser() && !pwaIosHintDismissed) {
             pwaBannerMode = 'ios-install';
             pwaStatusText.textContent = t('pwa.iosInstallHint') || 'Di Safari iPhone/iPad: tekan Bagikan lalu pilih Tambahkan ke Layar Utama.';
             setClassState(pwaStatusBanner, 'is-offline', false);
@@ -10988,6 +11049,7 @@ import {resolveIconDef, detectThemeCategory, keywordContextAllowed, keywordMatch
             }, 3400);
           });
 
+          safeOn(document.getElementById('dailyMoreOptions'), 'toggle', renderPwaStatusBanner);
           safeOn(window, 'beforeinstallprompt', function (e) {
             if (e && typeof e.preventDefault === 'function') {
               e.preventDefault();
@@ -11467,6 +11529,7 @@ import {resolveIconDef, detectThemeCategory, keywordContextAllowed, keywordMatch
             bindVisualStylePicker();
             bindMotionPresetPicker();
             bindWorldPicker();
+            bindTextSheet();
             buildSceneList();
             syncAllInputsFromScenes();
             syncAllIconControlsFromScenes();

@@ -198,7 +198,11 @@ const PACE_TICKS_PROBE_EXPRESSION = `(async () => {
 
 // Skrip init: matikan service worker (reload di tengah tes) + penghitung
 // track.stop() mikrofon untuk memverifikasi rekaman benar-benar berhenti.
+// Fase render memeriksa tampilan klasik; Dunia Vektor diuji tersendiri.
 const INIT_SCRIPT = `try {
+  if (!localStorage.getItem('mg_vector_world_v1')) localStorage.setItem('mg_vector_world_v1', 'off');
+} catch (e) {}
+try {
   navigator.serviceWorker.register = function () { return Promise.resolve(null); };
   navigator.serviceWorker.addEventListener = function () {};
 } catch (e) {}
@@ -522,6 +526,22 @@ function runBrowserChecks() {
           const shown = probe.result && probe.result.value;
           if (shown !== (world !== 'off')) errors.push(`dunia vektor "${world}": pratinjau ${shown ? 'masih tampil' : 'tidak tampil'}`);
         }
+        // Acak Ide berganti dunia tiap kali ditekan, tanpa pernah sama berurutan.
+        mark('acak dunia');
+        const spin = await send('Runtime.evaluate', {returnByValue: true, awaitPromise: true, expression: `(async () => {
+          const seen = [];
+          for (let i = 0; i < 6; i++) {
+            document.getElementById('surpriseThemeBtn').click();
+            await new Promise((r) => setTimeout(r, 700));
+            seen.push(localStorage.getItem('mg_vector_world_v1'));
+          }
+          return seen;
+        })()`}, sessionId, 20000);
+        const worlds = (spin.result && spin.result.value) || [];
+        if (new Set(worlds).size !== 3 || worlds.some((w, i) => i && w === worlds[i - 1])) {
+          errors.push('Acak Ide: urutan dunia tidak bervariasi (' + worlds.join(',') + ')');
+        }
+        await send('Runtime.evaluate', {expression: `localStorage.setItem('mg_vector_world_v1', 'off')`}, sessionId);
         // --- Fase 3: UX Voice Over (auto-pacing + label dwibahasa) ---
         mark('navigate-vo');
         const loadedVo = waitEvent('Page.loadEventFired', 30000);

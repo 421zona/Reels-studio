@@ -7259,3 +7259,71 @@ body.is-record-mode.record-playing .record-overlay {
   white-space: pre-wrap;
   max-width: calc(100vw - 24px);
 }
+
+/* ===== Tampilan 3 langkah: Acak → Ubah teks → Unduh ===== */
+.daily-mode-view {
+  justify-content: flex-start;
+  overflow-y: auto;
+}
+.daily-mode-main {
+  gap: 12px;
+}
+.daily-surprise-wrap .btn-surprise {
+  min-height: 58px;
+  font-size: 17px;
+}
+.daily-more-body .daily-advanced-row {
+  padding-top: 0;
+  border-top: 0;
+}
+.daily-mode-view .app-privacy-footer {
+  margin-top: auto;
+}
+.btn-text-done {
+  width: 100%;
+  min-height: 52px;
+  font-size: 16px;
+}
+.video-feedback-actions {
+  order: 1;
+}
+.caption-platform-row {
+  order: 2;
+}
+.video-result-specs-row,
+.video-result-advanced-link,
+.video-result-saved-file {
+  order: 3;
+}
+
+@media (max-width: 719px) {
+  .stage-viewport {
+    width: min(66vw, 260px, calc((58dvh - 60px) * 9 / 16));
+  }
+  body.is-text-sheet-open {
+    overflow: hidden;
+  }
+  #dailyTextFold[open] {
+    position: fixed;
+    inset: 0;
+    z-index: 200;
+    border: 0;
+    border-radius: 0;
+    overflow-y: auto;
+    padding: env(safe-area-inset-top) 6px env(safe-area-inset-bottom);
+  }
+  #dailyTextFold[open] > .daily-fold-summary {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    min-height: 54px;
+    background-color: var(--panel-bg);
+  }
+  #dailyTextFold[open] .field-input {
+    font-size: 16px;
+  }
+  #dailyTextFold[open] .btn-text-done {
+    position: sticky;
+    bottom: 10px;
+  }
+}
