@@ -67,6 +67,7 @@
         <section class="stage-column" id="stageColumn" data-i18n-aria="app.stageAria" aria-label="Panggung animasi vertikal 1080 kali 1920">
           <div class="stage-viewport" id="stageViewport">
             <div class="stage-canvas" id="stageCanvas" role="region" aria-live="polite">
+              <canvas class="world-canvas" id="worldCanvas" width="540" height="960" aria-hidden="true"></canvas>
               <div class="bg-shape bg-shape-top" aria-hidden="true"></div>
               <div class="bg-shape bg-shape-bottom" aria-hidden="true"></div>
               <div class="stage-grid-bg" aria-hidden="true"></div>
@@ -1254,6 +1255,12 @@
                 </button>
 
                 <p class="theme-feedback" id="visualFeedback" role="status" aria-live="polite"></p>
+
+                <div class="section-heading-row">
+                  <h2 class="section-heading" data-i18n="studio.worldTitle">Dunia Vektor</h2>
+                  <span class="section-sub" data-i18n="studio.worldSub">Ilustrasi SVG + suara sinkron</span>
+                </div>
+                <div class="motion-options world-options" id="worldOptions" role="radiogroup" data-i18n-aria="studio.worldTitle" aria-label="Dunia Vektor"></div>
 
                 <div class="section-heading-row">
                   <h2 class="section-heading" data-i18n="studio.colorPaletteTitle">Palet Warna &amp; Style</h2>

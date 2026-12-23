@@ -1,0 +1,22 @@
+.world-canvas {
+  display: none;
+  position: absolute;
+  inset: 0;
+  width: 1080px;
+  height: 1920px;
+  z-index: 60;
+}
+.stage-canvas.is-world > .world-canvas {
+  display: block;
+}
+/* Lapisan DOM lama tetap hidup (timer & cue), hanya tidak digambar. */
+.stage-canvas.is-world > *:not(.world-canvas) {
+  visibility: hidden;
+}
+.world-options {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin-bottom: 18px;
+}
+.world-options .motion-option-desc {
+  white-space: normal;
+}

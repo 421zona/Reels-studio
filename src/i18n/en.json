@@ -432,6 +432,8 @@
     "visualFavSaved": "Favorite style saved: {name}.",
     "visualFavSession": "Favorite style set for this session: {name}.",
     "visualFavReturned": "Restored favorite style: {name}.",
+    "worldTitle": "Vector World",
+    "worldSub": "SVG illustration + synced sound",
     "motionTitle": "Motion",
     "motionSub": "4 presets",
     "previewSoundKit": "Preview sound",
@@ -466,6 +468,20 @@
     "q6Title": "6. Meets Sharia content guidelines",
     "q6Fail": "Restricted term found in {items}. Replace with guideline-friendly wording.",
     "q6Pass": "All text is clean, constructive, and fully compliant."
+  },
+  "worlds": {
+    "off": {
+      "name": "Off",
+      "desc": "Regular studio look"
+    },
+    "udara": {
+      "name": "Sky",
+      "desc": "Plane, city, mountains, dusk"
+    },
+    "darat": {
+      "name": "Road",
+      "desc": "Road trip, fields, village"
+    }
   },
   "motionPresets": {
     "classic": {

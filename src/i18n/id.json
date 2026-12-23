@@ -432,6 +432,8 @@
     "visualFavSaved": "Style favorit disimpan: {name}.",
     "visualFavSession": "Style favorit disetel untuk sesi ini: {name}.",
     "visualFavReturned": "Kembali ke style favorit: {name}.",
+    "worldTitle": "Dunia Vektor",
+    "worldSub": "Ilustrasi SVG + suara sinkron",
     "motionTitle": "Gerak",
     "motionSub": "4 preset",
     "previewSoundKit": "Dengar contoh",
@@ -466,6 +468,20 @@
     "q6Title": "6. Sesuai panduan konten syariat",
     "q6Fail": "Terdapat istilah terlarang di {items}. Ganti dengan bahasa yang sesuai panduan aplikasi.",
     "q6Pass": "Seluruh teks bersih, positif, dan sesuai panduan aplikasi."
+  },
+  "worlds": {
+    "off": {
+      "name": "Mati",
+      "desc": "Tampilan studio biasa"
+    },
+    "udara": {
+      "name": "Udara",
+      "desc": "Pesawat, kota, gunung, senja"
+    },
+    "darat": {
+      "name": "Darat",
+      "desc": "Mobil mudik, sawah, kampung"
+    }
   },
   "motionPresets": {
     "classic": {

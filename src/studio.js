@@ -16,6 +16,10 @@ import {slideTargetMs, buildPacingBoundaries, MAX_TOTAL_MS} from './audio/vo-pac
 import {getIconProfile, ICON_MAX_BY_DENSITY, ICON_SCENE_PRIORITY} from './audio/icon-profiles.js';
 import {SOUND_DENSITY_ORDER, SOUND_DENSITIES, DEFAULT_SOUND_DENSITY, DENSITY_KEEP_IDS, WHOOSH_ALLOWED_IDS, pickCueVoice, isWhooshSfx} from './audio/cue-rules.js';
 import './styles.css';
+import './world/world.css';
+import {WORLD_ORDER, isWorldActive} from './world/timeline.js';
+import {buildWorldCues} from './world/cues.js';
+import {renderWorldFrame} from './world/render.js';
 import {ICON_CATEGORIES, ICON_LIBRARY, ICON_BY_ID, LEGACY_ICON_MAP, CATEGORY_ICON_POOLS, THEME_ICON_BLUEPRINTS} from './data/icons.js';
 import {DEFAULT_THEME_META, THEME_GROUPS, THEME_BANK, HOOK_PRESETS} from './data/themes.js';
 import {VISUAL_STYLE_ORDER, VISUAL_STYLES, MOTION_MOOD_ORDER, MOTION_MOOD_DISPLAY, VIBE_STYLE_GROUPS, getMoodsForVibeStyle, detectMoodFromText, mapMoodToSoundKit, themeDurationMs} from './data/visual-styles.js';
@@ -31,7 +35,21 @@ import {resolveIconDef, detectThemeCategory, keywordContextAllowed, keywordMatch
         'use strict';
 
         // Wrapper state: core renderer murni ada di src/render/canvas.js.
+        function drawWorldAt(ctx, ms) {
+          renderWorldFrame(ctx, ms, { world: currentWorld, scenes: SCENES, lang: currentLang });
+        }
+
         function renderSceneToCanvas(scene) {
+          if (isWorldActive(currentWorld)) {
+            var worldCanvas = document.createElement('canvas');
+            worldCanvas.width = 1080;
+            worldCanvas.height = 1920;
+            var worldCtx = worldCanvas.getContext('2d');
+            if (!worldCtx) return null;
+            // 65% adegan: semua kartu sudah mendarat, kerangka garis belum mulai.
+            drawWorldAt(worldCtx, scene.startMs + (scene.endMs - scene.startMs) * 0.65);
+            return worldCanvas;
+          }
           return renderSceneToCanvasCore(scene, currentVisualStyle, TOTAL_DURATION_MS);
         }
 
@@ -1332,6 +1350,9 @@ import {resolveIconDef, detectThemeCategory, keywordContextAllowed, keywordMatch
         var favoriteVisualStyle = 'warm';
         var currentMotionPreset = 'classic';
         var MOTION_PRESET_STORAGE_KEY = 'mg_motion_preset_v1';
+        var currentWorld = 'off';
+        var WORLD_STORAGE_KEY = 'mg_vector_world_v1';
+        var worldOptionBtns = [];
         var motionOptionsEl = null;
         var motionOptionBtns = [];
         var visualShuffleBag = [];
@@ -1653,6 +1674,9 @@ import {resolveIconDef, detectThemeCategory, keywordContextAllowed, keywordMatch
         }
 
         function buildDynamicSfxTimeline() {
+          if (isWorldActive(currentWorld)) {
+            return buildWorldCues(currentWorld, SCENES, selectedSoundDensity, getActiveSoundKitConfig().id);
+          }
           var prof = getActiveMotionProfile();
           var kit = getActiveSoundKitConfig();
           var tr = prof.transitions || ['whip-slide', 'color-flip', 'whip-slide', 'iris-expand', 'color-flip'];
@@ -3646,6 +3670,74 @@ import {resolveIconDef, detectThemeCategory, keywordContextAllowed, keywordMatch
             motionOptionsEl.appendChild(btn);
             return btn;
           });
+        }
+
+        // ---- Dunia Vektor ----
+        // Pratinjau memakai kanvas dengan renderer yang sama persis dengan ekspor.
+        // Kanvas pratinjau setengah resolusi supaya ringan di ponsel.
+        function syncWorldPreview(safeMs) {
+          if (!stageCanvas) return;
+          var active = isWorldActive(currentWorld);
+          setClassState(stageCanvas, 'is-world', active);
+          var canvas = document.getElementById('worldCanvas');
+          if (!active || !canvas) return;
+          var ctx = canvas.getContext('2d');
+          if (!ctx) return;
+          ctx.setTransform(canvas.width / 1080, 0, 0, canvas.height / 1920, 0, 0);
+          // Saat diam di awal, tampilkan judul lengkap sebagai poster.
+          drawWorldAt(ctx, !isPlaying && !safeMs && !isRecordMode ? 1200 : safeMs);
+        }
+
+        function refreshWorld() {
+          TIMELINE_SFX_CUES = buildDynamicSfxTimeline();
+          syncWorldPreview(elapsedMs);
+          worldOptionBtns.forEach(function (btn) {
+            var active = btn.getAttribute('data-world-option') === currentWorld;
+            setClassState(btn, 'is-selected', active);
+            btn.setAttribute('aria-checked', active ? 'true' : 'false');
+          });
+        }
+
+        function buildWorldOptions() {
+          var wrap = document.getElementById('worldOptions');
+          if (!wrap) return;
+          while (wrap.firstChild) wrap.removeChild(wrap.firstChild);
+          worldOptionBtns = WORLD_ORDER.map(function (id) {
+            var btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'motion-option-btn';
+            btn.setAttribute('role', 'radio');
+            btn.setAttribute('data-world-option', id);
+            ['name', 'desc'].forEach(function (part) {
+              var span = document.createElement('span');
+              span.className = 'motion-option-' + part;
+              span.textContent = t('worlds.' + id + '.' + part) || id;
+              btn.appendChild(span);
+            });
+            safeOn(btn, 'click', function () {
+              currentWorld = id;
+              try {
+                window.localStorage.setItem(WORLD_STORAGE_KEY, id);
+              } catch (_) {}
+              refreshWorld();
+              replayAnimation();
+            });
+            wrap.appendChild(btn);
+            return btn;
+          });
+          refreshWorld();
+        }
+
+        function bindWorldPicker() {
+          // cacheDomRefs memindahkan isi panggung ke pembungkus kamera; kanvas ini
+          // harus tetap anak langsung supaya tidak ikut disembunyikan/bergoyang.
+          var worldCanvasEl = document.getElementById('worldCanvas');
+          if (stageCanvas && worldCanvasEl) stageCanvas.appendChild(worldCanvasEl);
+          try {
+            var saved = window.localStorage.getItem(WORLD_STORAGE_KEY);
+            if (WORLD_ORDER.indexOf(saved) !== -1) currentWorld = saved;
+          } catch (_) {}
+          buildWorldOptions();
         }
 
         function bindMotionPresetPicker() {
@@ -5849,6 +5941,7 @@ import {resolveIconDef, detectThemeCategory, keywordContextAllowed, keywordMatch
             scrubberBar.setAttribute('aria-valuenow', (safeMs / 1000).toFixed(1));
           }
           updateMotionSyncForTime(safeMs);
+          syncWorldPreview(safeMs);
         }
 
         function setRecordVisualPhase(phase) {
@@ -6477,7 +6570,9 @@ import {resolveIconDef, detectThemeCategory, keywordContextAllowed, keywordMatch
             (s.steps || []).join('|'),
             s.cta || '',
             s.palette || '',
-            s.soundKit || ''
+            s.soundKit || '',
+            currentMotionPreset,
+            currentWorld
           ].join('::');
         }
 
@@ -7615,6 +7710,10 @@ import {resolveIconDef, detectThemeCategory, keywordContextAllowed, keywordMatch
           var safeMs = Math.max(0, Math.min(TOTAL_DURATION_MS, timeMs));
           // Saklar debug: window.__finishing = {grain:false} untuk mengukur
           // kontribusi tiap lapisan finishing secara terpisah.
+          if (isWorldActive(currentWorld)) {
+            drawWorldAt(ctx, safeMs);
+            return;
+          }
           var fxFlags = getFxFlags();
           ctx.clearRect(0, 0, 1080, 1920);
 
@@ -7915,6 +8014,7 @@ import {resolveIconDef, detectThemeCategory, keywordContextAllowed, keywordMatch
             getEffectiveSoundKitGain: getEffectiveSoundKitGain,
             getActiveSoundKitConfig: getActiveSoundKitConfig,
             buildDynamicSfxTimeline: buildDynamicSfxTimeline,
+            masterProfile: isWorldActive(currentWorld) ? 'dynamic' : null,
             scheduleFoleyOnContext: scheduleFoleyOnContext,
             uploadedNarrationBuffer: uploadedNarrationBuffer,
             hasActiveRecordedVoiceOver: hasActiveRecordedVoiceOver,
@@ -8083,6 +8183,7 @@ import {resolveIconDef, detectThemeCategory, keywordContextAllowed, keywordMatch
               getEffectiveSoundKitGain: getEffectiveSoundKitGain,
               getActiveSoundKitConfig: getActiveSoundKitConfig,
               buildDynamicSfxTimeline: buildDynamicSfxTimeline,
+              masterProfile: isWorldActive(currentWorld) ? 'dynamic' : null,
               scheduleFoleyOnContext: scheduleFoleyOnContext,
               voSlideClips: getSlideClipsForExport(),
               voiceOverVolume: voiceOverVolume
@@ -9272,7 +9373,8 @@ import {resolveIconDef, detectThemeCategory, keywordContextAllowed, keywordMatch
         var preExportFitCanvas = null;
         function isSceneTextTruncatedForExport(index) {
           var scene = SCENES[index];
-          if (!scene) return false;
+          // Dunia Vektor mengecilkan teks sampai muat, tidak pernah memotong.
+          if (!scene || isWorldActive(currentWorld)) return false;
           var theme = VISUAL_STYLES[currentVisualStyle] || VISUAL_STYLES.warm;
           if (!preExportFitCanvas) {
             preExportFitCanvas = document.createElement('canvas');
@@ -11161,6 +11263,7 @@ import {resolveIconDef, detectThemeCategory, keywordContextAllowed, keywordMatch
           }
           syncDurationLabels(TOTAL_DURATION_MS);
           syncLocalizedDefaultPresetsAndScenes(true);
+          buildWorldOptions();
 
           // Re-render all dynamic controls and panels in the newly selected language
           var prevThemeSel = dailyThemeSelect ? dailyThemeSelect.value : '';
@@ -11363,6 +11466,7 @@ import {resolveIconDef, detectThemeCategory, keywordContextAllowed, keywordMatch
             populateIconSelects();
             bindVisualStylePicker();
             bindMotionPresetPicker();
+            bindWorldPicker();
             buildSceneList();
             syncAllInputsFromScenes();
             syncAllIconControlsFromScenes();

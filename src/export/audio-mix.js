@@ -26,7 +26,7 @@ export function renderMixedVideoAudioBuffer(params) {
       var durationSec = TOTAL_DURATION_MS / 1000;
       var frameCount = Math.ceil(sr * durationSec);
       var offline = new OfflineCtx(2, frameCount, sr);
-      var masterInput = attachMasterBus(offline);
+      var masterInput = attachMasterBus(offline, params.masterProfile);
 
       // Satu sumber suara narasi: unggahan menang atas klip slide.
       var voBuffer = uploadedNarrationBuffer ||

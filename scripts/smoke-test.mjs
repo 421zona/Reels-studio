@@ -509,6 +509,19 @@ function runBrowserChecks() {
             }
           }
         }
+        // --- Dunia Vektor: kanvas benar-benar terlihat di pratinjau, bukan hanya di ekspor ---
+        for (const world of ['udara', 'darat', 'off']) {
+          mark(`dunia ${world}`);
+          const probe = await send('Runtime.evaluate', {returnByValue: true, expression: `(() => {
+            document.querySelector('[data-world-option="${world}"]').click();
+            const c = document.getElementById('worldCanvas');
+            const s = getComputedStyle(c);
+            const px = c.getContext('2d').getImageData(270, 480, 1, 1).data;
+            return s.display !== 'none' && s.visibility === 'visible' && px[3] === 255;
+          })()`}, sessionId, 20000);
+          const shown = probe.result && probe.result.value;
+          if (shown !== (world !== 'off')) errors.push(`dunia vektor "${world}": pratinjau ${shown ? 'masih tampil' : 'tidak tampil'}`);
+        }
         // --- Fase 3: UX Voice Over (auto-pacing + label dwibahasa) ---
         mark('navigate-vo');
         const loadedVo = waitEvent('Page.loadEventFired', 30000);
