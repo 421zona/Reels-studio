@@ -1,5 +1,5 @@
 /* Reel Studio Service Worker — safe app-shell caching with relative paths for GitHub Pages */
-var CACHE_VERSION = 'reel-studio-v2';
+var CACHE_VERSION = 'reel-studio-v3';
 var SHELL_CACHE = CACHE_VERSION + '-shell';
 var STATIC_CACHE = CACHE_VERSION + '-static';
 

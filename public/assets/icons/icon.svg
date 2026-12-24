@@ -1,22 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Reel Studio">
-  <defs>
-    <linearGradient id="bg" x1="0.2" y1="0" x2="0.8" y2="1">
-      <stop offset="0%" stop-color="#617557" />
-      <stop offset="100%" stop-color="#4B5C43" />
-    </linearGradient>
-    <linearGradient id="card" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0%" stop-color="#FBF7EF" />
-      <stop offset="100%" stop-color="#F2E9D9" />
-    </linearGradient>
-  </defs>
-  <rect x="10" y="10" width="492" height="492" rx="108" fill="url(#bg)" />
-  <circle cx="256" cy="256" r="192" fill="none" stroke="#FAF6EE" stroke-opacity="0.22" stroke-width="6" />
-  <rect x="151" y="87" width="210" height="338" rx="32" fill="url(#card)" />
-  <rect x="178" y="120" width="48" height="11" rx="5.5" fill="#55674C" />
-  <rect x="232" y="120" width="48" height="11" rx="5.5" fill="#876548" />
-  <rect x="286" y="120" width="48" height="11" rx="5.5" fill="#C2B29D" />
-  <circle cx="256" cy="248" r="61" fill="#55674C" fill-opacity="0.12" />
-  <path d="M236 214 L236 282 L294 248 Z" fill="#55674C" stroke="#55674C" stroke-width="14" stroke-linejoin="round" />
-  <rect x="197" y="349" width="118" height="13" rx="6.5" fill="#876548" />
-  <rect x="219" y="374" width="74" height="12" rx="6" fill="#C2B29D" />
+<rect x="10" y="10" width="492" height="492" rx="108" fill="#22B8A0"/>
+<g><circle cx="256" cy="256" r="200" fill="#4CCBB6"/>
+<g transform="rotate(-7 256 256)"><rect x="156" y="82" width="212" height="352" rx="38" fill="#0B6B5E" opacity=".35"/><rect x="146" y="74" width="212" height="352" rx="38" fill="#fff"/>
+<clipPath id="s"><rect x="162" y="90" width="180" height="320" rx="24"/></clipPath><g clip-path="url(#s)"><rect x="162" y="90" width="180" height="320" fill="#C6DEFF"/><circle cx="296" cy="146" r="30" fill="#FFC83D"/><path d="M150 330Q210 260 270 310T360 280V420H150Z" fill="#8DB57A"/><path d="M150 372Q240 330 360 366V420H150Z" fill="#6F9A5F"/></g>
+<circle cx="252" cy="250" r="66" fill="#fff"/><path transform="translate(247 250) scale(0.86)" d="M-20-34V34L38 0Z" fill="#F25C43" stroke="#F25C43" stroke-width="16" stroke-linejoin="round"/></g>
+<g transform="translate(386 142) rotate(12) scale(.72)"><path d="M0-60L18-20L61-16L28 12L38 55L0 32L-38 55L-28 12L-61-16L-18-20Z" fill="#FFC83D" stroke="#fff" stroke-width="16" stroke-linejoin="round" paint-order="stroke"/></g><g transform="translate(130 384) scale(0.8695652173913043)"><circle r="46" fill="#F25C43"/><path d="M-44-6Q0 22 44-6M0-46Q-24 0 0 46" fill="none" stroke="#fff" stroke-width="9"/></g></g>
 </svg>
