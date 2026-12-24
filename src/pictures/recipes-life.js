@@ -385,7 +385,10 @@ export function snapshot(k, x, y, s, rot, kind, blur) {
     if (kind % 4 === 0) { k.E(40, -74, 24, 24, C.hi); k.P('M-100 70V20Q-50-40-6 14Q40-30 92 24V70Z', C.leaf); }
     if (kind % 4 === 1) { k.R(-54, -10, 100, 80, 0, C.cer); k.P('M-72-6L-4-70L64-6Z', C.accD); k.R(-20, 24, 32, 46, 4, C.woodD); }
     if (kind % 4 === 2) k.g(-4, -20, { s: 1.1 }, function () { k.P(HEART, C.acc); });
-    if (kind % 4 === 3) { k.R(-58, 10, 108, 56, 10, C.acc); k.R(-58, 10, 108, 18, 8, C.cer); [-34, -4, 26].forEach(function (c) { k.R(c - 4, -26, 8, 36, 3, C.blue); k.E(c, -34, 7, 11, C.hi); }); }
+    if (kind % 4 === 3) {
+      // selembar daun
+      k.g(-4, -22, { r: 28, s: 1.25 }, function () { k.P('M0 44C-48 6-34-46 0-70C34-46 48 6 0 44Z', C.leaf); k.L('M0 60V-46M0 14L-16-2M0 14L16-2M0-14L-13-28M0-14L13-28', '#FFFFFF', 5); });
+    }
   });
 }
 function photo(k, e) {

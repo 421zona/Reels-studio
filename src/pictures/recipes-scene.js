@@ -583,11 +583,13 @@ function balloons(k, e) {
     k.L('M540 1440Q' + (b[0] + 20) + ' ' + Math.round(y + 330) + ' ' + b[0] + ' ' + Math.round(y + 120), 'rgba(90,70,50,0.55)', 5);
     k.g(b[0], y, { r: Math.sin(e.t * 1.5 + i) * 4 }, function () { k.E(0, 0, 100, 122, b[2]); k.P('M-16 134L0 114L16 134Z', b[2]); k.L('M-52-34Q-44-78-10-88', 'rgba(255,255,255,0.6)', 14); });
   });
-  k.E(540, 1640, 280, 30, SHADE);
-  k.R(330, 1470, 420, 160, 26, C.hiL);
-  k.P('M330 1500Q330 1460 370 1460H710Q750 1460 750 1500Q730 1550 690 1510Q650 1560 610 1510Q570 1560 530 1510Q490 1560 450 1510Q410 1560 370 1510Q340 1530 330 1500Z', C.acc);
-  k.R(290, 1620, 500, 26, 13, '#FFFFFF');
-  [450, 540, 630].forEach(function (x, i) { k.R(x - 9, 1380, 18, 84, 6, [C.blue, C.cab, C.accD][i]); k.g(x, 1366, { sy: 1 + Math.sin(e.t * 9 + i) * 0.12 }, function () { k.P('M0-34Q22 0 0 16Q-22 0 0-34Z', C.hi); }); });
+  // balon terikat pada keranjang bunga
+  k.E(540, 1650, 280, 30, SHADE);
+  k.g(540, 1645, null, function () {
+    o.basket(k, 0, 0, 1.1, false);
+    [[-130, -270, C.acc], [-45, -300, C.hi], [50, -290, C.blue], [135, -265, C.acc]].forEach(function (f, i) { k.L('M' + f[0] * 0.6 + '-180L' + f[0] + ' ' + f[1], C.leafD, 9); k.g(f[0], f[1], { s: inAt(e, 3 + i) }, function () { for (var n = 0; n < 5; n++) k.g(0, 0, { r: n * 72 }, function () { k.E(0, -24, 19, 25, f[2]); }); k.E(0, 0, 16, 16, '#FFFFFF'); }); });
+    o.basket(k, 0, 0, 1.1, true);
+  });
 }
 function album(k, e) {
   var C = k.C;
