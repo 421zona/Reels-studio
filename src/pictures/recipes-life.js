@@ -491,7 +491,15 @@ function gift(k, e) {
   k.E(520, 1620, 350, 40, SHADE);
   if (e.detail === 'useful') {
     put(k, e, 4, 370, 1240, function () { o.cup(k, 0, 40, -8, C.blue, false, 2); });
-    put(k, e, 5, 530, 1200, function () { o.bottle(k, 0, 90, C.leaf, 1.4); });
+    // botol minum bertutup dengan tali jinjing
+    put(k, e, 5, 530, 1290, function () {
+      k.L('M-34-318Q0-382 34-318', C.blue, 15);
+      k.R(-62, -260, 124, 260, 32, '#DDF1F6');
+      k.R(-52, -170, 104, 170, 24, C.water);
+      k.R(-62, -196, 124, 46, 0, C.hi);
+      k.R(-40, -238, 12, 32, 6, '#FFFFFF');
+      k.R(-54, -314, 108, 62, 16, C.blue);
+    });
     put(k, e, 6, 690, 1210, function () { k.g(0, 0, { r: 78 }, function () { o.toy(k, 0, 40, 1.9, 'book'); }); });
   } else for (var i = 0; i < 8; i++) {
     var f = (e.t * 0.35 + i * 0.125) % 1;
