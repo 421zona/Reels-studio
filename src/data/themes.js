@@ -417,6 +417,138 @@ export var THEME_BANK = [
     steps: ['Isi pot dengan tanah gembur', 'Tanam biji kangkung', 'Siram tipis setiap pagi'],
     cta: 'Lihat tumbuh tiap hari.'
   },
+  {
+    id: 'bank-48',
+    group: 'libur',
+    formula: 'Checklist Harian',
+    title: 'Sortir Mainan untuk Donasi',
+    duration: '20 menit',
+    icons: ['blocks', 'blocks', 'check-circle', 'sparkles', 'box', 'heart'],
+    hook: 'Mainan numpuk di rumah?',
+    mainMessage: 'Pilih yang jarang dimainkan.',
+    steps: ['Cek mainan masih utuh', 'Cuci mainan sampai bersih', 'Masukkan ke kardus donasi'],
+    cta: 'Titipkan ke panti terdekat.'
+  },
+  {
+    id: 'bank-49',
+    group: 'libur',
+    formula: '3 Langkah Cepat',
+    title: 'Kurasi Buku Anak untuk Donasi',
+    duration: '20 menit',
+    icons: ['book', 'heart', 'book', 'clipboard', 'box', 'heart'],
+    hook: 'Rak buku anak sudah penuh?',
+    mainMessage: 'Simpan favorit, bagikan sisanya.',
+    steps: ['Pilih 5 buku kesayangan', 'Perbaiki halaman yang lepas', 'Kemas buku ke dalam kardus'],
+    cta: 'Kirim ke taman baca.'
+  },
+  {
+    id: 'bank-50',
+    group: 'libur',
+    formula: 'Sebelum → Sesudah',
+    title: 'Baju Kekecilan Jadi Manfaat',
+    duration: '20 menit',
+    icons: ['hanger', 'heart', 'hanger', 'sparkles', 'box', 'heart'],
+    hook: 'Baju anak sudah kekecilan?',
+    mainMessage: 'Masih bagus? Donasikan saja.',
+    steps: ['Pisahkan baju yang masih layak', 'Cuci bersih lalu lipat rapi', 'Kemas sesuai ukuran baju'],
+    cta: 'Antar ke yang membutuhkan.'
+  },
+  {
+    id: 'bank-51',
+    group: 'libur',
+    formula: '3 Langkah Cepat',
+    title: 'Kreasi Kardus Bekas Bareng Anak',
+    duration: '30 menit',
+    icons: ['box', 'home', 'clipboard', 'blocks', 'sparkles', 'heart'],
+    hook: 'Kardus bekas jangan dibuang.',
+    mainMessage: 'Ubah jadi rumah mainan.',
+    steps: ['Gambar pintu dan jendela', 'Gunting bersama orang tua', 'Warnai pakai krayon'],
+    cta: 'Foto hasil karyanya.'
+  },
+  {
+    id: 'bank-52',
+    group: 'libur',
+    formula: 'Kebiasaan Kecil',
+    title: 'Bikin Kue Bareng Anak',
+    duration: '30 menit',
+    icons: ['utensils', 'list-checks', 'sparkles', 'bowl', 'timer', 'plate'],
+    hook: 'Libur? Ajak anak ke dapur.',
+    mainMessage: 'Mulai dari resep mudah.',
+    steps: ['Cuci tangan lebih dulu', 'Aduk adonan di mangkuk', 'Panggang bersama orang tua'],
+    cta: 'Nikmati kuenya bersama.'
+  },
+  {
+    id: 'bank-53',
+    group: 'libur',
+    formula: 'Kebiasaan Kecil',
+    title: 'Liburan Hemat ke Perpustakaan',
+    duration: '30 menit',
+    icons: ['book', 'book', 'clock', 'book', 'shopping-bag', 'calendar'],
+    hook: 'Libur hemat? Ke perpustakaan.',
+    mainMessage: 'Baca buku sepuasnya bersama.',
+    steps: ['Cek jam buka dulu', 'Biarkan anak memilih 3 buku', 'Bawa tas kain dan minum'],
+    cta: 'Kembalikan buku tepat waktu.'
+  },
+  {
+    id: 'bank-54',
+    group: 'libur',
+    formula: 'Kebiasaan Kecil',
+    title: 'Jurnal Liburan Anak',
+    duration: '15 menit',
+    icons: ['heart', 'book', 'leaf', 'sparkles', 'list-checks', 'backpack'],
+    hook: 'Kenangan libur cepat terlupa?',
+    mainMessage: 'Simpan di satu buku jurnal.',
+    steps: ['Tempel tiket dan daun kering', 'Gambar satu momen seru', 'Tulis 3 kalimat tiap malam'],
+    cta: 'Baca lagi saat masuk sekolah.'
+  },
+  {
+    id: 'bank-55',
+    group: 'libur',
+    formula: '3 Langkah Cepat',
+    title: 'Cuci Tas dan Sepatu Sekolah',
+    duration: '30 menit',
+    icons: ['backpack', 'calendar', 'backpack', 'sparkles', 'sun', 'check-circle'],
+    hook: 'Tas sekolah sudah kusam?',
+    mainMessage: 'Cuci mumpung hari libur.',
+    steps: ['Kosongkan semua kantong tas', 'Sikat sepatu dengan sabun', 'Jemur di tempat teduh'],
+    cta: 'Siap dipakai hari pertama.'
+  },
+  {
+    id: 'bank-56',
+    group: 'libur',
+    formula: 'Kebiasaan Kecil',
+    title: 'Malam Puzzle Keluarga',
+    duration: '30 menit',
+    icons: ['bell-off', 'blocks', 'box', 'blocks', 'cup', 'moon-star'],
+    hook: 'Malam tanpa layar? Bisa.',
+    mainMessage: 'Susun puzzle sekeluarga.',
+    steps: ['Pilih puzzle 100 keping', 'Mulai dari bagian tepi', 'Siapkan teh hangat'],
+    cta: 'Coba malam ini juga.'
+  },
+  {
+    id: 'bank-57',
+    group: 'libur',
+    formula: 'Kebiasaan Kecil',
+    title: 'Hafalan Surat Pendek Saat Libur',
+    duration: '10 menit',
+    icons: ['book', 'book', 'bell', 'sun', 'home', 'bookmark'],
+    hook: 'Libur, tambah satu hafalan, yuk.',
+    mainMessage: 'Satu surat pendek saja.',
+    steps: ['Simak bacaannya dulu', 'Ulangi 3 ayat tiap pagi', 'Baca lagi saat salat'],
+    cta: 'Sedikit demi sedikit, hafal.'
+  },
+  {
+    id: 'bank-58',
+    group: 'libur',
+    formula: 'Problem → Solusi',
+    title: 'Tukar Mainan dengan Teman',
+    duration: '15 menit',
+    icons: ['blocks', 'calendar', 'blocks', 'clipboard', 'message', 'heart'],
+    hook: 'Bosan mainan lama? Tukar saja.',
+    mainMessage: 'Pinjam 7 hari, lalu kembalikan.',
+    steps: ['Pilih mainan yang masih bagus', 'Tempel nama pemiliknya', 'Kirim pesan ke orang tua teman'],
+    cta: 'Belajar menjaga amanah.'
+  },
 
   // Ramadhan (musiman)
   {

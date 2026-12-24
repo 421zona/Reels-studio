@@ -4,6 +4,61 @@
 // Tiap aturan: [resep, bobot, pola]. Bobot tinggi = kata kerja/benda spesifik,
 // bobot rendah = petunjuk umum. Aturan dengan bobot terbesar menang.
 var RULES = [
+  // Kegiatan liburan: donasi, berkarya, memasak, perpustakaan, merawat barang
+  ['toybox', 13, /\b(mainan (numpuk|menumpuk)|toys piling)\b/],
+  ['toysort', 13, /\b(jarang dimainkan|rarely played)\b/],
+  ['toycheck', 13, /\b(mainan (masih )?(utuh|lengkap)|toys (still work|are complete))\b/],
+  ['toywash', 13, /\b(cuci|lap|bersihkan|wash|clean|wipe)\b.*\b(mainan|toys)\b/],
+  ['donate', 13, /\b(donasi|donasikan|disumbangkan|sumbangkan|donate|donation)\b/],
+  ['donate', 13, /\b(buku|mainan|books?|toys?)\b.*\b(ke dalam kardus|into a box)\b/],
+  ['deliver', 13, /\b(panti|taman baca|orphanage|reading corner|yang membutuhkan|those in need)\b/],
+  ['bookshelf', 13, /\b(rak buku|bookshelf)\b/],
+  ['booksort', 13, /\b(bagikan sisanya|share the rest)\b/],
+  ['favbooks', 13, /\b(buku (kesayangan|favorit)|(best-loved|favorite) books|(memilih|pilih|choose|pick) \d+ (buku|books))\b/],
+  ['bookmend', 13, /\b(halaman yang (lepas|sobek)|(loose|torn) pages)\b/],
+  ['smallshirt', 13, /\b(kekecilan|too small|outgrown)\b/],
+  ['sizebox', 13, /\b(ukuran baju|clothes by size)\b/],
+  ['cardboard', 13, /\b(kardus bekas|that cardboard)\b/],
+  ['boxhouse', 13, /\b(rumah mainan|rumah kardus|toy house|cardboard house)\b/],
+  ['drawcard', 13, /\b(gambar pintu|draw a door)\b/],
+  ['scissors', 13, /\b(gunting|menggunting|cut it out|scissors)\b/],
+  ['crayons', 13, /\b(krayon|crayons?|mewarnai|gambar satu|draw one)\b/],
+  ['photo', 13, /\b(foto hasil|photo of the result)\b/],
+  ['apron', 13, /\b(ke dapur|to the kitchen)\b/],
+  ['menu', 13, /\b(resep|recipes?)\b/],
+  ['handwash', 13, /\b(cuci tangan|wash (your )?hands)\b/],
+  ['mixbowl', 13, /\b(adonan|batter|dough)\b/],
+  ['oven', 13, /\b(panggang bersama|memanggang|bake)\b/],
+  ['muffins', 13, /\b(kuenya|kue bersama|muffins?|cupcakes?)\b/],
+  ['library', 13, /\b(perpustakaan|library)\b/],
+  ['read', 13, /\b(baca buku sepuasnya|read together)\b/],
+  ['list', 13, /\b\d+ (kalimat tiap|sentences each)\b/],
+  ['clock', 13, /\b(jam buka|opening hours)\b/],
+  ['totebag', 13, /\b(tas kain|tote bag)\b/],
+  ['calendar', 13, /\b(tepat waktu|on time|mumpung hari libur|during the break|pinjam \d+ hari|borrow for \d+ days)\b/],
+  ['album', 13, /\b(kenangan|memories)\b/],
+  ['journal', 13, /\b(jurnal|journal|daun kering|dry leaves)\b/],
+  ['schoolgate', 13, /\b(saat masuk sekolah|when school starts)\b/],
+  ['bagwash', 13, /\b(tas sekolah sudah|school bag looking|cuci tas|wash (the |your )?(school )?bags?)\b/],
+  ['emptybag', 13, /\b(kosongkan|empty)\b.*\b(tas|bag|kantong|pocket)\b/],
+  ['shoebrush', 13, /\b(sikat|cuci|scrub|wash|brush)\b.*\b(sepatu|shoes)\b/],
+  ['drying', 13, /\b(tempat teduh|in the shade)\b/],
+  ['school', 13, /\b(dipakai hari pertama|ready for the first day)\b/],
+  ['phone', 13, /\b(tanpa layar\? bisa|screen-free)\b/],
+  ['puzzlebox', 14, /\b(\d+ keping|\d+-piece)\b/],
+  ['puzzle', 13, /\b(puzzle|bagian tepi|edge pieces)\b/],
+  ['drink', 13, /\b(teh hangat|warm tea)\b/],
+  ['moon', 13, /\b(malam ini juga|try it tonight)\b/],
+  ['mushaf', 13, /\b(hafalan, yuk|surah?t? pendek|more surah|short surah)\b/],
+  ['listen', 13, /\b(simak|dengarkan|listen)\b.*\b(bacaan\w*|recitation|ayat|surah?)\b/],
+  ['sunrise', 13, /\b\d+ (ayat|verses)\b/],
+  ['prayer', 13, /\b(saat salat|in your prayer)\b/],
+  ['steps', 13, /\bsedikit demi sedikit\b/],
+  ['swap', 13, /\b(tukar|bertukar|swap)\b/],
+  ['play', 13, /\b(mainan yang masih bagus|toys in good shape)\b/],
+  ['nametag', 13, /\b(nama pemilik\w*|its owner)\b/],
+  ['phone', 13, /\b(kirim pesan|message the)\b/],
+  ['care', 13, /\b(amanah|keep a trust)\b/],
   // Libur sekolah
   ['schoolgate', 12, /\b(anak bosan terus|already bored|sebelum masuk sekolah|before school starts)\b/],
   ['kite', 12, /\b(liburan ini|for the holidays|layang-layang|layangan|kites?)\b/],
@@ -218,7 +273,7 @@ var TIDY = /\b(beres\w*|rapi\w*|merapikan|berantakan|bersih\w*|kotor|cuci\w*|set
 var DIRTY = /\b(kotor|berantakan|numpuk|menumpuk|berserakan|acak-acakan|bau|lengket|panik|mendadak|messy|dirty|piling|cluttered|chaos|mess)\b/;
 var CLEAN = /\b(beres (semalam|semua)|sudah (beres|bersih|rapi)|lega|kinclong|reset tonight|calmer|already clean|sparkling)\b/;
 var NIGHT = /\b(malam|semalam|sebelum tidur|tonight|night|bedtime)\b/;
-var MAX_COUNT = { timer: 60, list: 5, calendar: 7 };
+var MAX_COUNT = { timer: 60, list: 5, calendar: 7, puzzlebox: 999 };
 
 var WORD_COUNT = { breath: 1, study: 1, letter: 1 };
 var WORDS = { dua: 2, tiga: 3, empat: 4, lima: 5, two: 2, three: 3, four: 4, five: 5 };
@@ -292,16 +347,26 @@ function readTopic(title, list) {
   return best;
 }
 
-function readDetail(recipe, low) {
+function readDetail(recipe, low, all) {
+  if (recipe === 'donate') {
+    // Isi kardus: dari kalimatnya, kalau tidak disebut dari pokok naskahnya.
+    var kinds = [['books', /\b(buku|books?)\b/g], ['toys', /\b(mainan|toys?)\b/g], ['clothes', /\b(baju|pakaian|clothes)\b/g]];
+    var here = kinds.filter(function (d) { return low.match(d[1]); });
+    if (here.length) return here.length === 1 ? here[0][0] : '';
+    var top = kinds.map(function (d) { return [d[0], (all.match(d[1]) || []).length]; }).sort(function (a, b) { return b[1] - a[1]; });
+    return top[0][1] > top[1][1] ? top[0][0] : '';
+  }
+  if (recipe === 'puzzle') return /\b(tepi|pinggir|edges?)\b/.test(low) ? 'edge' : '';
+  if (recipe === 'journal') return /\b(tempel|daun|tiket|paste|tickets?|leaves)\b/.test(low) ? 'open' : '';
   if (recipe === 'phone') {
     if (/\b(bagikan|share|ingatkan|remind)\b/.test(low)) return 'share';
     if (/\b(bintang|tandai|star)\b/.test(low)) return 'star';
     if (/\b(notifikasi|notifications?|alerts|mute|senyap)\b/.test(low)) return 'mute';
-    if (/\b(letakkan|jauhkan|matikan|simpan (hp|ponsel)|aside|turn off|screens? off|off)\b/.test(low)) return 'off';
+    if (/\b(letakkan|jauhkan|matikan|simpan (hp|ponsel)|tanpa layar|screen-free|aside|turn off|screens? off|off)\b/.test(low)) return 'off';
     return /\b(cek|check|sekali|once)\b/.test(low) ? 'check' : '';
   }
   if (recipe === 'pot') return /\b(tanah|soil)\b/.test(low) ? 'soil' : /\b(biji|benih|seeds?)\b/.test(low) ? 'seed' : /\b(tumbuh|grow|menunggu|wait)\b/.test(low) ? 'grow' : '';
-  if (recipe === 'mushaf') return /\b(satu halaman|single page)\b/.test(low) ? 'open' : '';
+  if (recipe === 'mushaf') return /\b(satu halaman|single page|surah?t? pendek|short surah)\b/.test(low) ? 'open' : '';
   if (recipe === 'basket') return /\b(mainan|main|toys?|pack everything away)\b/.test(low) ? 'toys' : '';
   if (recipe === 'letter') return /\b(terima kasih|doa|salam|thank|heartfelt|greeting)/.test(low) ? 'thanks' : 'write';
   if (recipe === 'voice') return /\b(pendek|singkat|short|alasan|reason)\b/.test(low) ? 'short' : 'calm';
@@ -355,7 +420,7 @@ export function planPictures(texts, title) {
     if (!recipe) recipe = 'place';
     if (recipe === 'sort' && topic === 'suitcase') recipe = 'suitcase';
     if (recipe === 'place' && !placeOk) recipe = topic || 'neutral';
-    var detail = readDetail(recipe, low);
+    var detail = readDetail(recipe, low, all);
     var plan = { recipe: recipe, place: place || 'living', dirty: dirty, detail: detail };
     var key = pictureKey(plan);
     if ((used[key] || 0) >= (TWICE[recipe] ? 2 : 1)) {

@@ -15,7 +15,7 @@ import {LOOK_IDS, seeded, stageFor, TRANSITIONS} from '../src/pictures/stage.js'
 // Nama resep dibaca dari sumber: modul gambarnya butuh Canvas.
 const src = (f) => fs.readFileSync(new URL('../src/pictures/' + f, import.meta.url), 'utf8');
 const names = (text, from) => new Set([...text.slice(text.indexOf(from)).matchAll(/\b([a-z]+): /g)].map((m) => m[1]));
-const RECIPE_NAMES = new Set([...names(src('recipes.js'), 'export var RECIPES'), ...names(src('recipes-life.js'), 'export var LIFE_RECIPES'), ...names(src('recipes-scene.js'), 'export var SCENE_RECIPES'), ...names(src('recipes-season.js'), 'export var SEASON_RECIPES')]);
+const RECIPE_NAMES = new Set([...names(src('recipes.js'), 'export var RECIPES'), ...names(src('recipes-life.js'), 'export var LIFE_RECIPES'), ...names(src('recipes-scene.js'), 'export var SCENE_RECIPES'), ...names(src('recipes-season.js'), 'export var SEASON_RECIPES'), ...names(src('recipes-holiday.js'), 'export var HOLIDAY_RECIPES')]);
 const CUE_NAMES = names(src('cues.js'), 'var SOUNDS');
 
 let n = 0;
@@ -40,6 +40,17 @@ const EXPECT = {
   'bank-13': 'balance duty list slots review phone',
   'bank-31': 'picnic park lunchbox bottles trash calendar',
   'bank-34': 'garden pot pot pot watering pot',
+  'bank-48': 'toybox toysort toycheck toywash donate deliver',
+  'bank-49': 'bookshelf booksort favbooks bookmend donate deliver',
+  'bank-50': 'smallshirt donate piles fold sizebox deliver',
+  'bank-51': 'cardboard boxhouse drawcard scissors crayons photo',
+  'bank-52': 'apron menu handwash mixbowl oven muffins',
+  'bank-53': 'library read clock favbooks totebag calendar',
+  'bank-54': 'album journal journal crayons list schoolgate',
+  'bank-55': 'bagwash calendar emptybag shoebrush drying school',
+  'bank-56': 'phone puzzle puzzlebox puzzle drink moon',
+  'bank-57': 'mushaf mushaf listen sunrise prayer steps',
+  'bank-58': 'swap calendar play nametag phone care',
   'bank-38': 'iftar plate dates prayer dish cleanplate',
   'bank-40': 'mushaf calendar pages phone letter mushaf',
   'bank-42': 'zakat mosque shoes ricemeasure charity phone',
@@ -73,6 +84,12 @@ test('satu video tidak pernah memakai gambar yang sama dua kali, ID dan EN', () 
     const keys = plan(x).map(pictureKey);
     assert.equal(new Set(keys).size, 6, `${t.id}: ${keys.join(' ')}`);
   }
+});
+test('isi kardus donasi mengikuti naskah', () => {
+  const box = (id) => plan(theme(id)).find((p) => p.recipe === 'donate').detail;
+  assert.deepEqual(['bank-48', 'bank-49', 'bank-50'].map(box), ['toys', 'books', 'clothes']);
+  const own = planPictures(['Rumah penuh barang?', 'Donasikan yang jarang dipakai.', '', '', '', ''], '');
+  assert.deepEqual([own[1].recipe, own[1].detail], ['donate', '']);
 });
 test('naskah buatan pengguna tanpa judul tema', () => {
   const p = planPictures(['Dompet bocor terus?', 'Catat semua jajan.', 'Isi celengan tiap pagi.', 'Matikan notifikasi promo.', 'Tarik napas dulu sebelum checkout.', 'Bagikan ke teman.'], '');
@@ -156,7 +173,7 @@ test('suara lega: maksimal 10 bunyi, dua hening sungguhan tanpa bocor', () => {
   }
 });
 test('bunyi = benda di gambar: tiap adegan berbunyi, tidak ada latar tanpa sumber', () => {
-  const home = { pic_amb_birds: 'sunrise', pic_amb_rain: 'storm', pic_amb_night: 'moon', pic_amb_wind: 'kite' };
+  const home = { pic_amb_birds: 'sunrise', pic_amb_rain: 'storm', pic_amb_night: 'moon', pic_amb_wind: 'kite drying' };
   for (const kit of Object.values(SOUND_MOTION_KITS)) for (const t of THEME_BANK) for (let seed = 1; seed <= 4; seed++) {
     const p = params(t.id, 'warm', 'classic', seed);
     const { plans } = stageFor(p);
@@ -168,7 +185,7 @@ test('bunyi = benda di gambar: tiap adegan berbunyi, tidak ada latar tanpa sumbe
       if (!['list', 'timer'].includes(plans[i].recipe)) assert.ok(materialOf(soundsFor(plans[i])[0][1]).includes(c.sfx), `${plans[i].recipe} ${c.sfx}`);
       if (i) assert.notEqual(c.sfx, own[i - 1].sfx, `${t.id} ${c.sfx} dua kali berturut`);
     });
-    cues.filter((c) => c.sfx.startsWith('pic_amb')).forEach((c) => assert.equal(c.moment, home[c.sfx]));
+    cues.filter((c) => c.sfx.startsWith('pic_amb')).forEach((c) => assert.ok(home[c.sfx].split(' ').includes(c.moment), c.moment));
   }
 });
 test('paket suara dan acak suara mengubah bunyi, jarak antarbunyi aman', () => {

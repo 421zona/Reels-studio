@@ -1638,6 +1638,149 @@
         "Put the phone aside while talking"
       ],
       "cta": "Greet one relative today."
+    },
+    "bank-48": {
+      "title": "Sort Toys to Donate",
+      "duration": "20 mins",
+      "formulaKey": "daily_checklist",
+      "hook": "Toys piling up at home?",
+      "mainMessage": "Pick the ones rarely played with.",
+      "steps": [
+        "Check the toys still work",
+        "Wash the toys until clean",
+        "Put them in the donation box"
+      ],
+      "cta": "Bring them to a nearby orphanage."
+    },
+    "bank-49": {
+      "title": "Curate Kids' Books to Donate",
+      "duration": "20 mins",
+      "formulaKey": "three_steps",
+      "hook": "Is the kids' bookshelf full?",
+      "mainMessage": "Keep favorites, share the rest.",
+      "steps": [
+        "Choose 5 best-loved books",
+        "Mend any loose pages",
+        "Pack the books into a box"
+      ],
+      "cta": "Send them to a reading corner."
+    },
+    "bank-50": {
+      "title": "Outgrown Clothes, New Purpose",
+      "duration": "20 mins",
+      "formulaKey": "before_after",
+      "hook": "Kids' clothes too small now?",
+      "mainMessage": "Still good? Donate them.",
+      "steps": [
+        "Set aside what is still good to wear",
+        "Wash, then fold neatly",
+        "Pack clothes by size"
+      ],
+      "cta": "Deliver them to those in need."
+    },
+    "bank-51": {
+      "title": "Cardboard Crafts with Kids",
+      "duration": "30 mins",
+      "formulaKey": "three_steps",
+      "hook": "Don't throw that cardboard away.",
+      "mainMessage": "Turn it into a toy house.",
+      "steps": [
+        "Draw a door and windows",
+        "Cut it out with a grown-up",
+        "Color it with crayons"
+      ],
+      "cta": "Take a photo of the result."
+    },
+    "bank-52": {
+      "title": "Bake Muffins with Kids",
+      "duration": "30 mins",
+      "formulaKey": "small_habit",
+      "hook": "On a break? Bring kids to the kitchen.",
+      "mainMessage": "Start with an easy recipe.",
+      "steps": [
+        "Wash hands first",
+        "Stir the batter in a bowl",
+        "Bake with a grown-up"
+      ],
+      "cta": "Enjoy the muffins together."
+    },
+    "bank-53": {
+      "title": "A Budget Library Day",
+      "duration": "30 mins",
+      "formulaKey": "small_habit",
+      "hook": "A budget day out? Try the library.",
+      "mainMessage": "Read together all you like.",
+      "steps": [
+        "Check opening hours first",
+        "Let kids choose 3 books",
+        "Bring a tote bag and water"
+      ],
+      "cta": "Return the books on time."
+    },
+    "bank-54": {
+      "title": "A Kids' Holiday Journal",
+      "duration": "15 mins",
+      "formulaKey": "small_habit",
+      "hook": "Holiday memories fading fast?",
+      "mainMessage": "Keep them in one journal.",
+      "steps": [
+        "Paste in tickets and dry leaves",
+        "Draw one fun moment",
+        "Write 3 sentences each night"
+      ],
+      "cta": "Reread it when school starts."
+    },
+    "bank-55": {
+      "title": "Wash School Bags and Shoes",
+      "duration": "30 mins",
+      "formulaKey": "three_steps",
+      "hook": "School bag looking dull?",
+      "mainMessage": "Wash it during the break.",
+      "steps": [
+        "Empty every bag pocket",
+        "Scrub the shoes with soap",
+        "Dry them in the shade"
+      ],
+      "cta": "Ready for the first day."
+    },
+    "bank-56": {
+      "title": "Family Puzzle Night",
+      "duration": "30 mins",
+      "formulaKey": "small_habit",
+      "hook": "A screen-free night? Yes.",
+      "mainMessage": "Do a puzzle as a family.",
+      "steps": [
+        "Pick a 100-piece puzzle",
+        "Start with the edge pieces",
+        "Serve some warm tea"
+      ],
+      "cta": "Try it tonight."
+    },
+    "bank-57": {
+      "title": "Memorize a Short Surah on Break",
+      "duration": "10 mins",
+      "formulaKey": "small_habit",
+      "hook": "On a break? Memorize one more surah.",
+      "mainMessage": "Just one short surah.",
+      "steps": [
+        "Listen to the recitation first",
+        "Repeat 3 verses each morning",
+        "Recite it in your prayer"
+      ],
+      "cta": "Little by little, it sticks."
+    },
+    "bank-58": {
+      "title": "Swap Toys with Friends",
+      "duration": "15 mins",
+      "formulaKey": "problem_solution",
+      "hook": "Tired of old toys? Swap them.",
+      "mainMessage": "Borrow for 7 days, then return.",
+      "steps": [
+        "Pick toys in good shape",
+        "Label each with its owner",
+        "Message the other parents"
+      ],
+      "cta": "Learn to keep a trust."
     }
   }
 }

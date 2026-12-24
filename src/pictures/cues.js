@@ -159,6 +159,43 @@ var SOUNDS = {
   teatable: [[0.6, 'pic_pour', 1], [1.6, 'pic_ceramic', 0.8]],
   hamper: [[0.5, 'pic_crumple', 0.9], [1.3, 'pic_bottle', 0.7]],
   greet: [[0.45, 'pic_door', 1], [1.3, 'pic_step', 0.7]],
+  donate: [[0.5, 'pic_blocks', 1], [1.3, 'pic_fold', 0.8]],
+  'donate/books': [[0.5, 'pic_book', 1], [1.2, 'pic_fold', 0.8]],
+  'donate/toys': [[0.5, 'pic_blocks', 1], [1.2, 'pic_fold', 0.8]],
+  'donate/clothes': [[0.5, 'pic_cloth', 1], [1.2, 'pic_fold', 0.8]],
+  deliver: [[0.55, 'pic_thump', 1], [1.3, 'pic_knock', 0.8]],
+  toysort: [[0.6, 'pic_blocks', 1], [1.4, 'pic_blocks', 0.8]],
+  toycheck: [[0.5, 'pic_roll', 1]],
+  toywash: [[0.45, 'pic_water', 1, true], [1.2, 'pic_scrub', 0.8]],
+  bookshelf: [[0.5, 'pic_drawer', 0.9], [1.3, 'pic_book', 0.8]],
+  booksort: [[0.45, 'pic_book', 1], [1.2, 'pic_paper', 0.8]],
+  favbooks: [[0.5, 'pic_thump', 1], [1.3, 'pic_flip', 0.7]],
+  bookmend: [[0.5, 'pic_flip', 1], [1.3, 'pic_marker', 0.7]],
+  smallshirt: [[0.5, 'pic_metal', 0.8], [1.2, 'pic_cloth', 0.8]],
+  sizebox: [[0.5, 'pic_fold', 1], [1.2, 'pic_cloth', 0.8]],
+  cardboard: [[0.5, 'pic_fold', 1], [1.2, 'pic_thump', 0.8]],
+  boxhouse: [[0.6, 'pic_fold', 1], [1.3, 'pic_roll', 0.7]],
+  drawcard: [[0.4, 'pic_marker', 1], [1.3, 'pic_write', 0.8]],
+  scissors: [[0.5, 'pic_key', 0.8], [1.3, 'pic_paper', 0.8]],
+  crayons: [[0.5, 'pic_marker', 1], [1.3, 'pic_write', 0.8]],
+  apron: [[0.5, 'pic_cloth', 1], [1.3, 'pic_rustle', 0.8]],
+  handwash: [[0.45, 'pic_water', 1, true]],
+  mixbowl: [[0.45, 'pic_stir', 1], [1.3, 'pic_ceramic', 0.8]],
+  oven: [[0.5, 'pic_crank', 0.9], [1.3, 'pic_tick', 0.7, true]],
+  muffins: [[0.5, 'pic_ceramic', 1], [1.3, 'pic_paper', 0.7]],
+  library: [[0.5, 'pic_book', 1], [1.3, 'pic_flip', 0.8]],
+  totebag: [[0.5, 'pic_cloth', 1], [1.3, 'pic_bottle', 0.7]],
+  journal: [[0.5, 'pic_book', 1], [1.3, 'pic_write', 0.8]],
+  'journal/open': [[0.5, 'pic_paper', 1], [1.3, 'pic_leaf', 0.8]],
+  bagwash: [[0.45, 'pic_scrub', 1], [1.3, 'pic_scrub', 0.8]],
+  emptybag: [[0.5, 'pic_tumble', 1], [1.3, 'pic_paper', 0.8]],
+  shoebrush: [[0.45, 'pic_broom', 1], [1.2, 'pic_scrub', 0.8]],
+  drying: [[0.4, 'pic_amb_wind', 0.8, true], [0.9, 'pic_drop', 0.7]],
+  puzzle: [[0.5, 'pic_blocks', 1], [1.3, 'pic_blocks', 0.8]],
+  puzzlebox: [[0.5, 'pic_shake', 1], [1.2, 'pic_lid', 0.8]],
+  swap: [[0.6, 'pic_roll', 1], [1.4, 'pic_blocks', 0.8]],
+  nametag: [[0.6, 'pic_write', 1], [1.4, 'pic_paper', 0.8]],
+  listen: [[0.5, 'pic_switch', 0.8]],
   neutral: [[0.5, 'pic_paper', 0.9]]
 };
 // Benda yang sama digambar dalam beberapa bentuk; bunyinya ikut bentuknya.
@@ -175,7 +212,7 @@ export function materialOf(sfx) {
 }
 
 // Gambar yang pantas diiringi hening.
-var CALM = { breath: 3, pause: 3, moon: 3, sleep: 3, candle: 3, volume: 3, lamp: 2, rest: 2, spotlight: 2, care: 2, focus: 2, wait: 2, voice: 1, target: 1, gauge: 1, bookmark: 1, ramadhan: 3, mushaf: 3, prayer: 3, mosque: 2, halfday: 1 };
+var CALM = { breath: 3, pause: 3, moon: 3, sleep: 3, candle: 3, volume: 3, lamp: 2, rest: 2, spotlight: 2, care: 2, focus: 2, wait: 2, voice: 1, target: 1, gauge: 1, bookmark: 1, ramadhan: 3, mushaf: 3, prayer: 3, mosque: 2, listen: 3, halfday: 1 };
 // Bunyi pendek paling panjang (detik); dipakai menjaga hening tetap bersih.
 export var HIT_SEC = 0.85;
 // Jeda tanpa suara sama sekali sebelum adegan penutup.

@@ -1639,6 +1639,149 @@
         "Letakkan ponsel saat mengobrol"
       ],
       "cta": "Sapa satu keluarga hari ini."
+    },
+    "bank-48": {
+      "title": "Sortir Mainan untuk Donasi",
+      "duration": "20 menit",
+      "formulaKey": "daily_checklist",
+      "hook": "Mainan numpuk di rumah?",
+      "mainMessage": "Pilih yang jarang dimainkan.",
+      "steps": [
+        "Cek mainan masih utuh",
+        "Cuci mainan sampai bersih",
+        "Masukkan ke kardus donasi"
+      ],
+      "cta": "Titipkan ke panti terdekat."
+    },
+    "bank-49": {
+      "title": "Kurasi Buku Anak untuk Donasi",
+      "duration": "20 menit",
+      "formulaKey": "three_steps",
+      "hook": "Rak buku anak sudah penuh?",
+      "mainMessage": "Simpan favorit, bagikan sisanya.",
+      "steps": [
+        "Pilih 5 buku kesayangan",
+        "Perbaiki halaman yang lepas",
+        "Kemas buku ke dalam kardus"
+      ],
+      "cta": "Kirim ke taman baca."
+    },
+    "bank-50": {
+      "title": "Baju Kekecilan Jadi Manfaat",
+      "duration": "20 menit",
+      "formulaKey": "before_after",
+      "hook": "Baju anak sudah kekecilan?",
+      "mainMessage": "Masih bagus? Donasikan saja.",
+      "steps": [
+        "Pisahkan baju yang masih layak",
+        "Cuci bersih lalu lipat rapi",
+        "Kemas sesuai ukuran baju"
+      ],
+      "cta": "Antar ke yang membutuhkan."
+    },
+    "bank-51": {
+      "title": "Kreasi Kardus Bekas Bareng Anak",
+      "duration": "30 menit",
+      "formulaKey": "three_steps",
+      "hook": "Kardus bekas jangan dibuang.",
+      "mainMessage": "Ubah jadi rumah mainan.",
+      "steps": [
+        "Gambar pintu dan jendela",
+        "Gunting bersama orang tua",
+        "Warnai pakai krayon"
+      ],
+      "cta": "Foto hasil karyanya."
+    },
+    "bank-52": {
+      "title": "Bikin Kue Bareng Anak",
+      "duration": "30 menit",
+      "formulaKey": "small_habit",
+      "hook": "Libur? Ajak anak ke dapur.",
+      "mainMessage": "Mulai dari resep mudah.",
+      "steps": [
+        "Cuci tangan lebih dulu",
+        "Aduk adonan di mangkuk",
+        "Panggang bersama orang tua"
+      ],
+      "cta": "Nikmati kuenya bersama."
+    },
+    "bank-53": {
+      "title": "Liburan Hemat ke Perpustakaan",
+      "duration": "30 menit",
+      "formulaKey": "small_habit",
+      "hook": "Libur hemat? Ke perpustakaan.",
+      "mainMessage": "Baca buku sepuasnya bersama.",
+      "steps": [
+        "Cek jam buka dulu",
+        "Biarkan anak memilih 3 buku",
+        "Bawa tas kain dan minum"
+      ],
+      "cta": "Kembalikan buku tepat waktu."
+    },
+    "bank-54": {
+      "title": "Jurnal Liburan Anak",
+      "duration": "15 menit",
+      "formulaKey": "small_habit",
+      "hook": "Kenangan libur cepat terlupa?",
+      "mainMessage": "Simpan di satu buku jurnal.",
+      "steps": [
+        "Tempel tiket dan daun kering",
+        "Gambar satu momen seru",
+        "Tulis 3 kalimat tiap malam"
+      ],
+      "cta": "Baca lagi saat masuk sekolah."
+    },
+    "bank-55": {
+      "title": "Cuci Tas dan Sepatu Sekolah",
+      "duration": "30 menit",
+      "formulaKey": "three_steps",
+      "hook": "Tas sekolah sudah kusam?",
+      "mainMessage": "Cuci mumpung hari libur.",
+      "steps": [
+        "Kosongkan semua kantong tas",
+        "Sikat sepatu dengan sabun",
+        "Jemur di tempat teduh"
+      ],
+      "cta": "Siap dipakai hari pertama."
+    },
+    "bank-56": {
+      "title": "Malam Puzzle Keluarga",
+      "duration": "30 menit",
+      "formulaKey": "small_habit",
+      "hook": "Malam tanpa layar? Bisa.",
+      "mainMessage": "Susun puzzle sekeluarga.",
+      "steps": [
+        "Pilih puzzle 100 keping",
+        "Mulai dari bagian tepi",
+        "Siapkan teh hangat"
+      ],
+      "cta": "Coba malam ini juga."
+    },
+    "bank-57": {
+      "title": "Hafalan Surat Pendek Saat Libur",
+      "duration": "10 menit",
+      "formulaKey": "small_habit",
+      "hook": "Libur, tambah satu hafalan, yuk.",
+      "mainMessage": "Satu surat pendek saja.",
+      "steps": [
+        "Simak bacaannya dulu",
+        "Ulangi 3 ayat tiap pagi",
+        "Baca lagi saat salat"
+      ],
+      "cta": "Sedikit demi sedikit, hafal."
+    },
+    "bank-58": {
+      "title": "Tukar Mainan dengan Teman",
+      "duration": "15 menit",
+      "formulaKey": "problem_solution",
+      "hook": "Bosan mainan lama? Tukar saja.",
+      "mainMessage": "Pinjam 7 hari, lalu kembalikan.",
+      "steps": [
+        "Pilih mainan yang masih bagus",
+        "Tempel nama pemiliknya",
+        "Kirim pesan ke orang tua teman"
+      ],
+      "cta": "Belajar menjaga amanah."
     }
   }
 }
