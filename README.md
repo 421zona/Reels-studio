@@ -191,4 +191,6 @@ jobs:
 ## Lisensi & Hak Cipta
 
 Copyright (c) 2026 421zona. All rights reserved.  
-Lihat berkas [`LICENSE`](./LICENSE) untuk rincian hak cipta.
+Lihat berkas [`LICENSE`](./LICENSE) untuk rincian hak cipta, dan
+[`THIRD_PARTY_NOTICES.md`](./THIRD_PARTY_NOTICES.md) untuk pustaka pihak ketiga
+(mp4-muxer, lisensi MIT) serta catatan skrip analitik GoatCounter.
