@@ -362,6 +362,88 @@ const OWN_SCRIPT_PROBE_EXPRESSION = `(async () => {
   return JSON.stringify(out);
 })()`;
 
+// Probe tombol "Bagikan video": canShare/share tiruan, berkas MP4, caption,
+// AbortError tanpa pesan, gagal lain berpesan, blob dilepas saat kartu ditutup.
+const SHARE_PROBE_EXPRESSION = `(async () => {
+  const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+  const out = { checks: {} };
+  const state = () => window.__debugResultShareState();
+  const revoked = [];
+  const asliRevoke = URL.revokeObjectURL.bind(URL);
+  URL.revokeObjectURL = function (u) { revoked.push(String(u)); return asliRevoke(u); };
+  let copied = [];
+  let clipboardFail = false;
+  try {
+    Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: (txt) => { if (clipboardFail) return Promise.reject(new Error('ditolak')); copied.push(String(txt)); return Promise.resolve(); } } });
+  } catch (e) { out.clipboardError = String(e); }
+  let canShareValue = true;
+  const canShareArgs = [];
+  const shareCalls = [];
+  let shareMode = 'ok';
+  try {
+    Object.defineProperty(navigator, 'canShare', { configurable: true, value: (data) => {
+      const fl = data && data.files ? data.files[0] : null;
+      canShareArgs.push({ keys: data ? Object.keys(data).sort().join(',') : '', count: data && data.files ? data.files.length : 0, type: fl ? fl.type : '', size: fl ? fl.size : 0, name: fl ? fl.name : '' });
+      return canShareValue;
+    } });
+    Object.defineProperty(navigator, 'share', { configurable: true, value: (data) => {
+      const fl = data && data.files ? data.files[0] : null;
+      shareCalls.push({ keys: data ? Object.keys(data).sort().join(',') : '', count: data && data.files ? data.files.length : 0, type: fl ? fl.type : '', size: fl ? fl.size : 0, name: fl ? fl.name : '', isFile: typeof File === 'function' ? fl instanceof File : false });
+      if (shareMode === 'abort') { const err = new Error('dibatalkan'); err.name = 'AbortError'; return Promise.reject(err); }
+      if (shareMode === 'fail') return Promise.reject(new Error('share ditolak'));
+      return Promise.resolve();
+    } });
+  } catch (e) { out.shareError = String(e); }
+
+  canShareValue = true;
+  out.checks.shown = window.__debugShowResultCard({ fileName: 'reel-uji.mp4' });
+  await sleep(60);
+  out.checks.supported = state();
+  out.checks.urlBefore = document.getElementById('videoManualDownloadLink').getAttribute('href');
+  document.getElementById('shareVideoBtn').click();
+  await sleep(90);
+  out.checks.afterShare = state();
+  out.checks.shareCall = shareCalls[0] || null;
+  out.checks.shareCallCount = shareCalls.length;
+  out.checks.canShareArg = canShareArgs[0] || null;
+  out.checks.copiedLen = copied[0] ? copied[0].length : 0;
+  out.checks.copiedHead = copied[0] ? copied[0].slice(0, 40) : '';
+
+  shareMode = 'abort'; clipboardFail = true; copied = [];
+  const beforeAbort = shareCalls.length;
+  document.getElementById('shareVideoBtn').click();
+  await sleep(90);
+  out.checks.abort = state();
+  out.checks.abortCopied = copied.length;
+  out.checks.abortShared = shareCalls.length - beforeAbort;
+
+  shareMode = 'fail'; clipboardFail = false;
+  document.getElementById('shareVideoBtn').click();
+  await sleep(90);
+  out.checks.fail = state();
+
+  window.__debugHideResultCard();
+  await sleep(50);
+  out.checks.afterHide = state();
+  out.checks.revoked = revoked.slice();
+
+  canShareValue = true;
+  window.__debugShowResultCard({ ext: 'webm', fileName: 'reel-uji.webm' });
+  await sleep(60);
+  out.checks.webm = state();
+  window.__debugHideResultCard();
+
+  canShareValue = false;
+  window.__debugShowResultCard({ fileName: 'reel-uji.mp4' });
+  await sleep(60);
+  out.checks.unsupported = state();
+  window.__debugHideResultCard();
+  canShareValue = true;
+  window.__debugShowResultCard({ fileName: 'reel-uji.mp4' });
+  await sleep(60);
+  return JSON.stringify(out);
+})()`;
+
 function newProfile() {
   // Profil unik menghindari Chrome meneruskan URL ke instance lain yang sudah jalan.
   return fs.mkdtempSync(path.join(os.tmpdir(), 'reels-smoke-'));
@@ -492,6 +574,8 @@ function runBrowserChecks() {
       let onboarding = null;
       let paceTicks = null;
       let ownScriptProbe = null;
+      let shareProbe = null;
+      let share360 = null;
       try {
         mark('attach');
         const created = await send('Target.createTarget', {url: 'about:blank'});
@@ -805,13 +889,90 @@ function runBrowserChecks() {
             ownScriptProbe = own;
           }
         }
+
+        // --- Fase 6: tombol "Bagikan video" (canShare/share tiruan) ---
+        mark('navigate-share');
+        const loadedShare = waitEvent('Page.loadEventFired', 30000);
+        await send('Page.navigate', {url: `${baseUrl}?debug=frame`}, sessionId);
+        await loadedShare;
+        let shareReady = false;
+        for (let i = 0; i < 80 && !shareReady; i += 1) {
+          const chk = await send('Runtime.evaluate', {
+            expression: "typeof window.__debugShowResultCard === 'function' && typeof window.__debugResultShareState === 'function' && typeof window.__debugHideResultCard === 'function'",
+            returnByValue: true,
+          }, sessionId, 15000);
+          shareReady = !!(chk.result && chk.result.value);
+          if (!shareReady) await sleep(250);
+        }
+        if (!shareReady) {
+          errors.push('bagikan video: hook ?debug=frame untuk kartu hasil tidak tersedia');
+        } else {
+          mark('share');
+          try {
+            const res = await send('Runtime.evaluate', {expression: SHARE_PROBE_EXPRESSION, returnByValue: true, awaitPromise: true}, sessionId, 30000);
+            shareProbe = JSON.parse(res.result && res.result.value);
+          } catch (error) {
+            errors.push('bagikan video: probe gagal — ' + String(error.message || error));
+          }
+          if (shareProbe && shareProbe.error) {
+            errors.push('bagikan video: ' + shareProbe.error);
+          } else if (shareProbe) {
+            const c = shareProbe.checks || {};
+            if (shareProbe.clipboardError || shareProbe.shareError) errors.push('bagikan video: stub navigator gagal (' + (shareProbe.clipboardError || shareProbe.shareError) + ')');
+            if (!c.supported || !c.supported.shareVisible) errors.push('bagikan video: tombol tidak tampil saat canShare benar');
+            if (c.supported && c.supported.shareLabel !== 'Bagikan video') errors.push(`bagikan video: label ID "${c.supported && c.supported.shareLabel}"`);
+            if (c.supported && c.supported.copyPrimary) errors.push('bagikan video: Salin Caption masih tombol utama saat tombol bagikan tampil');
+            if (c.supported && c.supported.blobType !== 'video/mp4') errors.push(`bagikan video: blob ${c.supported && c.supported.blobType}`);
+            if (!c.shareCall) errors.push('bagikan video: navigator.share tidak dipanggil');
+            else {
+              if (c.shareCall.keys !== 'files') errors.push(`bagikan video: share membawa kunci lain (${c.shareCall.keys})`);
+              if (c.shareCall.type !== 'video/mp4') errors.push(`bagikan video: berkas dibagikan bertipe ${c.shareCall.type}`);
+              if (!(c.shareCall.size > 0)) errors.push('bagikan video: ukuran berkas dibagikan 0');
+              if (c.shareCall.name !== 'reel-uji.mp4') errors.push(`bagikan video: nama berkas "${c.shareCall.name}"`);
+              if (!c.shareCall.isFile) errors.push('bagikan video: yang dibagikan bukan File');
+            }
+            if (!(c.copiedLen > 0)) errors.push('bagikan video: caption tidak disalin sebelum berbagi');
+            if (!c.afterShare || c.afterShare.note !== 'Caption disalin. Tempel setelah memilih aplikasi.') errors.push(`bagikan video: pesan caption "${c.afterShare && c.afterShare.note}"`);
+            if (!c.abort || c.abort.note !== '' || c.abort.noteError) errors.push(`bagikan video: AbortError menampilkan pesan (${c.abort && c.abort.note})`);
+            if (!(c.abortShared >= 1)) errors.push('bagikan video: salin gagal menghentikan berbagi');
+            if (!c.fail || c.fail.note !== 'Belum bisa dibagikan. Pakai Unduh ulang.' || !c.fail.noteError) errors.push(`bagikan video: pesan gagal "(${c.fail && c.fail.note})"`);
+            if (!c.afterHide || c.afterHide.hasBlob) errors.push('bagikan video: blob masih dipegang setelah kartu ditutup');
+            if (c.urlBefore && Array.isArray(c.revoked) && !c.revoked.includes(c.urlBefore)) errors.push('bagikan video: object URL tidak di-revoke saat kartu ditutup');
+            if (c.webm && c.webm.shareVisible) errors.push('bagikan video: tombol tampil untuk WebM');
+            if (c.webm && c.webm.hasBlob) errors.push('bagikan video: Blob WebM ikut disimpan');
+            if (!c.unsupported || c.unsupported.shareVisible) errors.push('bagikan video: tombol tetap tampil saat canShare salah');
+            if (c.unsupported && !c.unsupported.copyPrimary) errors.push('bagikan video: susunan tombol berubah saat berbagi tidak didukung');
+          }
+          mark('share-360');
+          try {
+            await send('Emulation.setDeviceMetricsOverride', {width: 360, height: 800, deviceScaleFactor: 1, mobile: false}, sessionId);
+            await sleep(200);
+            const res360 = await send('Runtime.evaluate', {returnByValue: true, awaitPromise: true, expression: `(async () => {
+              const s = window.__debugResultShareState();
+              const b = document.getElementById('shareVideoBtn').getBoundingClientRect();
+              const row = document.getElementById('videoFeedbackActions').getBoundingClientRect();
+              const card = document.getElementById('videoFeedback').getBoundingClientRect();
+              window.__debugHideResultCard();
+              return JSON.stringify({shareVisible: s.shareVisible, shareHeight: s.shareHeight, shareLebar: Math.round(b.width), rowLebar: Math.round(row.width), cardLebar: Math.round(card.width), overflow: s.overflow});
+            })()`}, sessionId, 15000);
+            share360 = JSON.parse(res360.result && res360.result.value);
+            await send('Emulation.clearDeviceMetricsOverride', {}, sessionId);
+          } catch (error) {
+            errors.push('bagikan video 360: probe gagal — ' + String(error.message || error));
+          }
+          if (share360) {
+            if (!share360.shareVisible) errors.push('bagikan video 360: tombol tidak tampil dengan canShare tiruan');
+            if (!(share360.shareHeight >= 44)) errors.push(`bagikan video 360: tinggi tombol ${share360.shareHeight}px`);
+            if (share360.overflow > 1) errors.push(`bagikan video 360: melebar keluar 360px (${share360.overflow}px)`);
+          }
+        }
         if (pageErrors.length) {
           for (const text of pageErrors.slice(0, 5)) errors.push('error JS: ' + text);
         }
       } catch (error) {
         errors.push('smoke: ' + String(error.message || error));
       }
-      finish({errors, optionCount, frameCount, voUx, voHold, onboarding, paceTicks, ownScriptProbe});
+      finish({errors, optionCount, frameCount, voUx, voHold, onboarding, paceTicks, ownScriptProbe, shareProbe, share360});
     })();
   });
 }

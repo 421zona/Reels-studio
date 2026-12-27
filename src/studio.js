@@ -967,6 +967,9 @@ import {splitScriptToScenes} from './lib/split-script.js';
         var newVideoBtn = null;
         var copyCaptionBtn = null;
         var copyCaptionLabel = null;
+        var shareVideoBtn = null;
+        var shareVideoLabel = null;
+        var resultShareNote = null;
         var exportCheckBanner = null;
         var exportCheckIssues = null;
         var proceedExportBtn = null;
@@ -1151,6 +1154,9 @@ import {splitScriptToScenes} from './lib/split-script.js';
           newVideoBtn = document.getElementById('newVideoBtn');
           copyCaptionBtn = document.getElementById('copyCaptionBtn');
           copyCaptionLabel = document.getElementById('copyCaptionLabel');
+          shareVideoBtn = document.getElementById('shareVideoBtn');
+          shareVideoLabel = document.getElementById('shareVideoLabel');
+          resultShareNote = document.getElementById('resultShareNote');
           exportCheckBanner = document.getElementById('exportCheckBanner');
           exportCheckIssues = document.getElementById('exportCheckIssues');
           proceedExportBtn = document.getElementById('proceedExportBtn');
@@ -6764,6 +6770,7 @@ import {splitScriptToScenes} from './lib/split-script.js';
         var cancelVideoRequested = false;
         var activeMediaRecorder = null;
         var lastVideoBlobUrl = '';
+        var activeResultBlob = null;
         var uploadedNarrationBuffer = null;
         var uploadedNarrationUrl = '';
         var uploadedNarrationName = '';
@@ -6815,6 +6822,94 @@ import {splitScriptToScenes} from './lib/split-script.js';
           }
         }
 
+        function buildShareFileForResult() {
+          if (!activeResultBlob || !activeResultMeta || activeResultMeta.ext !== 'mp4') return null;
+          var name = activeResultMeta.fileName || buildVideoFileName('mp4');
+          try {
+            if (typeof File === 'function') return new File([activeResultBlob], name, { type: 'video/mp4' });
+          } catch (_) {}
+          return null;
+        }
+
+        function canShareResultFile() {
+          if (typeof navigator === 'undefined' || typeof navigator.canShare !== 'function') return false;
+          var file = buildShareFileForResult();
+          if (!file) return false;
+          try { return !!navigator.canShare({ files: [file] }); } catch (_) { return false; }
+        }
+
+        function setResultShareNote(message, isError) {
+          if (!resultShareNote) return;
+          resultShareNote.textContent = message || '';
+          if (message) resultShareNote.removeAttribute('hidden');
+          else resultShareNote.setAttribute('hidden', '');
+          setClassState(resultShareNote, 'is-error', !!isError);
+        }
+
+        // Tombol "Bagikan video" hanya tampil bila berbagi berkas didukung browser.
+        function syncShareResultButton() {
+          var supported = canShareResultFile();
+          if (shareVideoBtn) {
+            if (supported) shareVideoBtn.removeAttribute('hidden');
+            else shareVideoBtn.setAttribute('hidden', '');
+          }
+          if (shareVideoLabel) {
+            shareVideoLabel.textContent = t('buttons.shareVideo') || 'Bagikan video';
+          }
+          if (copyCaptionBtn) {
+            if (supported) {
+              copyCaptionBtn.classList.remove('btn-primary');
+              copyCaptionBtn.classList.add('btn-secondary');
+            } else {
+              copyCaptionBtn.classList.remove('btn-secondary');
+              copyCaptionBtn.classList.add('btn-primary');
+            }
+          }
+          if (!supported) setResultShareNote('');
+        }
+
+        // Lepas Blob MP4 dari memori saat kartu hasil ditutup / video baru dibuat.
+        function releaseResultShareBlob() {
+          activeResultBlob = null;
+          setResultShareNote('');
+          if (shareVideoBtn) shareVideoBtn.setAttribute('hidden', '');
+          if (lastVideoBlobUrl && typeof URL !== 'undefined' && typeof URL.revokeObjectURL === 'function') {
+            try { URL.revokeObjectURL(lastVideoBlobUrl); } catch (_) {}
+          }
+          lastVideoBlobUrl = '';
+          if (videoManualDownloadLink) {
+            videoManualDownloadLink.removeAttribute('href');
+            videoManualDownloadLink.style.display = 'none';
+          }
+        }
+
+        function handleShareFailure() {
+          setResultShareNote(t('resultCard.shareFailed') || 'Belum bisa dibagikan. Pakai Unduh ulang.', true);
+        }
+
+        function handleShareVideoClick() {
+          if (!activeResultBlob || !activeResultMeta) return;
+          var file = buildShareFileForResult();
+          if (!file || typeof navigator === 'undefined' || typeof navigator.share !== 'function') return;
+          var captionText = buildPostingCaption(lastExportedCaptionSnapshot || captureCurrentContentSnapshot(), null, captionPlatform);
+          copyTextToClipboard(captionText).then(function (ok) {
+            if (ok) setResultShareNote(t('resultCard.shareCaptionCopied') || 'Caption disalin. Tempel setelah memilih aplikasi.', false);
+            else setResultShareNote('');
+            var sharePromise;
+            try {
+              // Hanya files: sebagian aplikasi menolak bila title/text/url ikut dikirim.
+              sharePromise = navigator.share({ files: [file] });
+            } catch (err) {
+              handleShareFailure();
+              return;
+            }
+            Promise.resolve(sharePromise).then(function () {}, function (err) {
+              if (err && err.name === 'AbortError') return;
+              handleShareFailure();
+            });
+          });
+        }
+
         function showVideoReadyCard(opts) {
           var options = opts || {};
           var extUpper = options.ext === 'webm' ? 'WebM' : 'MP4';
@@ -6828,6 +6923,13 @@ import {splitScriptToScenes} from './lib/split-script.js';
             blobUrl: options.blobUrl || '',
             showFileName: !!options.showFileName
           };
+
+          // Blob MP4 disimpan di memori untuk menu berbagi HP (bukan WebM).
+          activeResultBlob = null;
+          if (activeResultMeta.ext === 'mp4' && options.blob && typeof Blob !== 'undefined'
+            && options.blob instanceof Blob && options.blob.size > 0) {
+            activeResultBlob = options.blob;
+          }
 
           if (videoFeedback) {
             videoFeedback.classList.remove('is-warning');
@@ -6857,6 +6959,8 @@ import {splitScriptToScenes} from './lib/split-script.js';
           if (copyCaptionLabel) {
             copyCaptionLabel.textContent = t('buttons.copyCaptionFull') || 'Salin Caption Lengkap';
           }
+          setResultShareNote('');
+          syncShareResultButton();
           updateResultDownloadState(alreadyDownloaded, !!options.showFileName);
 
           if (stageColumn) {
@@ -6882,6 +6986,7 @@ import {splitScriptToScenes} from './lib/split-script.js';
 
         function hideVideoFeedback() {
           activeResultMeta = null;
+          releaseResultShareBlob();
           if (videoFeedback) {
             videoFeedback.classList.remove('is-visible');
             videoFeedback.classList.remove('is-warning');
@@ -8567,6 +8672,7 @@ import {splitScriptToScenes} from './lib/split-script.js';
             finishVideoExportUI(wasPlayingBefore);
             showVideoReadyCard({
               title: currentSnap.title,
+              blob: result.blob,
               blobUrl: blobUrl,
               fileName: fileName,
               ext: result.ext,
@@ -11565,6 +11671,8 @@ import {splitScriptToScenes} from './lib/split-script.js';
             var alreadyDl = !!(activeResultMeta.signature && downloadedVideoSignatures[activeResultMeta.signature]);
             updateResultDownloadState(alreadyDl, !!activeResultMeta.showFileName);
             lastExportedCaptionSnapshot = captureCurrentContentSnapshot();
+            syncShareResultButton();
+            setResultShareNote('');
           }
 
           // Re-run pre-export check text if banner is currently visible
@@ -11613,6 +11721,7 @@ import {splitScriptToScenes} from './lib/split-script.js';
           renderShariaQcReport();
 
           safeOn(copyCaptionBtn, 'click', handleCopyCaptionClick);
+          safeOn(shareVideoBtn, 'click', handleShareVideoClick);
           captionPlatformBtns.forEach(function (chip) {
             safeOn(chip, 'click', function () {
               captionPlatform = normalizeCaptionPlatform(chip.getAttribute('data-caption-platform'));
@@ -11850,6 +11959,43 @@ import {splitScriptToScenes} from './lib/split-script.js';
             renderVideoFrameAtTime(canvas.getContext('2d'), ms || 0, backdrop, theme);
             return canvas.toDataURL('image/png');
           };
+          // Kartu hasil tiruan untuk menguji tombol berbagi tanpa render penuh.
+          window.__debugShowResultCard = function (opts) {
+            opts = opts || {};
+            var ext = opts.ext === 'webm' ? 'webm' : 'mp4';
+            var type = ext === 'webm' ? 'video/webm' : 'video/mp4';
+            var blob = new Blob([new Uint8Array([0, 0, 0, 24, 102, 116, 121, 112, 109, 112, 52, 50, 0, 0, 0, 0])], { type: type });
+            var fileName = opts.fileName || buildVideoFileName(ext);
+            if (lastVideoBlobUrl && typeof URL !== 'undefined' && typeof URL.revokeObjectURL === 'function') {
+              try { URL.revokeObjectURL(lastVideoBlobUrl); } catch (_) {}
+            }
+            var blobUrl = URL.createObjectURL(blob);
+            lastVideoBlobUrl = blobUrl;
+            showVideoReadyCard({ blob: blob, blobUrl: blobUrl, fileName: fileName, ext: ext, signature: 'debug-result', alreadyDownloaded: true });
+            return { fileName: fileName, size: blob.size, type: blob.type };
+          };
+          window.__debugResultShareState = function () {
+            function tampak(el) {
+              if (!el || el.hasAttribute('hidden')) return false;
+              var s = getComputedStyle(el);
+              return s.display !== 'none' && s.visibility !== 'hidden' && el.getBoundingClientRect().width > 0;
+            }
+            var r = shareVideoBtn ? shareVideoBtn.getBoundingClientRect() : null;
+            return {
+              shareVisible: tampak(shareVideoBtn),
+              shareLabel: shareVideoLabel ? shareVideoLabel.textContent : '',
+              shareHeight: r ? Math.round(r.height) : 0,
+              copyClass: copyCaptionBtn ? copyCaptionBtn.className : '',
+              copyPrimary: !!(copyCaptionBtn && copyCaptionBtn.classList.contains('btn-primary')),
+              hasBlob: !!activeResultBlob,
+              blobSize: activeResultBlob ? activeResultBlob.size : 0,
+              blobType: activeResultBlob ? activeResultBlob.type : '',
+              note: resultShareNote && !resultShareNote.hasAttribute('hidden') ? resultShareNote.textContent : '',
+              noteError: !!(resultShareNote && resultShareNote.classList.contains('is-error')),
+              overflow: document.documentElement.scrollWidth - innerWidth
+            };
+          };
+          window.__debugHideResultCard = hideVideoFeedback;
           window.__debugCaption = function (platform, lang) {
             return buildPostingCaption(null, lang || currentLang, platform || 'instagram');
           };

@@ -39,6 +39,7 @@
     "exportFrames": "Ekspor Frame",
     "exportingFrames": "Mengekspor {current}/{total}...",
     "copyCaptionFull": "Salin Caption Lengkap",
+    "shareVideo": "Bagikan video",
     "copyCaptionShort": "Salin Caption",
     "captionCopied": "Caption disalin",
     "copiedShort": "Disalin",
@@ -277,7 +278,9 @@
     "specsLine": "{ext} • 1080 × 1920 • {seconds} detik • Stereo",
     "savedFilePrefix": "Tersimpan: {fileName}",
     "dismissAria": "Tutup kartu hasil",
-    "openAdvanced": "Ingin ubah teks atau tambah suara sendiri? Buka Atur Lanjutan"
+    "openAdvanced": "Ingin ubah teks atau tambah suara sendiri? Buka Atur Lanjutan",
+    "shareCaptionCopied": "Caption disalin. Tempel setelah memilih aplikasi.",
+    "shareFailed": "Belum bisa dibagikan. Pakai Unduh ulang."
   },
   "exportCheck": {
     "title": "Periksa cepat sebelum unduh:",

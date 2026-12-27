@@ -445,6 +445,16 @@
                   <button type="button" class="caption-platform-chip" data-caption-platform="shorts" aria-pressed="false">Shorts</button>
                 </div>
                 <div class="video-feedback-actions" id="videoFeedbackActions">
+                  <button type="button" class="btn btn-primary btn-share-video" id="shareVideoBtn" hidden>
+                    <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <circle cx="18" cy="5" r="3" />
+                      <circle cx="6" cy="12" r="3" />
+                      <circle cx="18" cy="19" r="3" />
+                      <line x1="8.6" y1="10.6" x2="15.4" y2="6.4" />
+                      <line x1="8.6" y1="13.4" x2="15.4" y2="17.6" />
+                    </svg>
+                    <span id="shareVideoLabel" data-i18n="buttons.shareVideo">Bagikan video</span>
+                  </button>
                   <button type="button" class="btn btn-primary btn-copy-caption" id="copyCaptionBtn">
                     <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                       <rect x="9" y="9" width="13" height="13" rx="2" />
@@ -460,6 +470,7 @@
                     <span data-i18n="buttons.newVideo">Buat lagi ✨</span>
                   </button>
                 </div>
+                <p class="video-result-share-note" id="resultShareNote" hidden></p>
                 <div class="video-result-specs-row">
                   <p class="video-result-specs" id="videoResultSpecs"></p>
                   <a class="video-result-redownload-link" id="videoManualDownloadLink" download="">

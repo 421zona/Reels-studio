@@ -39,6 +39,7 @@
     "exportFrames": "Export Frames",
     "exportingFrames": "Exporting {current}/{total}...",
     "copyCaptionFull": "Copy Full Caption",
+    "shareVideo": "Share video",
     "copyCaptionShort": "Copy Caption",
     "captionCopied": "Caption copied",
     "copiedShort": "Copied",
@@ -277,7 +278,9 @@
     "specsLine": "{ext} • 1080 × 1920 • {seconds} secs • Stereo",
     "savedFilePrefix": "Saved: {fileName}",
     "dismissAria": "Close result card",
-    "openAdvanced": "Want to edit text or add your own voice? Open Advanced Settings"
+    "openAdvanced": "Want to edit text or add your own voice? Open Advanced Settings",
+    "shareCaptionCopied": "Caption copied. Paste it after choosing an app.",
+    "shareFailed": "Couldn't share yet. Use Download again."
   },
   "exportCheck": {
     "title": "Quick check before downloading:",
