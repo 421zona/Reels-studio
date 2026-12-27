@@ -500,6 +500,62 @@ const WAKE_LOCK_PROBE_EXPRESSION = `(async () => {
   return JSON.stringify(out);
 })()`;
 
+// Fase area ketuk & teks kecil (RS-05): di 360 px semua tombol/tautan minimal
+// 44x44 px dan semua teks minimal 12 px. Pengecualian ditulis satu per satu
+// dengan alasannya, bukan dilewati diam-diam.
+const TAP_EXCEPTIONS = {
+  stageToggleBtn: 'tombol "Fokus" ada di dalam kanvas pratinjau 1080x1920 yang diperkecil transform: scale (ukuran CSS 393x92 px, tampak 54x17 px)',
+  narrationFileInput: 'input file tersembunyi 1x1 px; ketukannya lewat tombol "Unggah file suara"',
+};
+const TAP_PROBE_EXPRESSION = `(() => {
+  const EXCEPTIONS = ${JSON.stringify(TAP_EXCEPTIONS)};
+  const EXC = new Set(Object.keys(EXCEPTIONS));
+  const tampak = (el) => {
+    const r = el.getBoundingClientRect();
+    const s = getComputedStyle(el);
+    return r.width > 0 && r.height > 0 && s.visibility !== 'hidden' && s.display !== 'none';
+  };
+  const els = [...document.querySelectorAll('button,select,a[href],input,textarea,summary')].filter(tampak);
+  const boxes = els.map((el) => ({el, r: el.getBoundingClientRect()}));
+  const small = [];
+  for (const b of boxes) {
+    if (EXC.has(b.el.id)) continue;
+    if (b.r.width < 43.5 || b.r.height < 43.5) {
+      small.push({teks: (b.el.getAttribute('aria-label') || b.el.textContent || b.el.id || b.el.tagName).trim().replace(/\\s+/g, ' ').slice(0, 40), id: b.el.id, l: Math.round(b.r.width), t: Math.round(b.r.height)});
+    }
+  }
+  const overlaps = [];
+  for (let i = 0; i < boxes.length; i += 1) {
+    for (let j = i + 1; j < boxes.length; j += 1) {
+      const a = boxes[i]; const b = boxes[j];
+      if (EXC.has(a.el.id) || EXC.has(b.el.id)) continue;
+      if (a.el.contains(b.el) || b.el.contains(a.el)) continue;
+      // Hanya pasangan seinduk (satu baris/tumpukan) yang dinilai; elemen di
+      // bawah bilah sticky atau di bawah kanvas pratinjau memang tertutup.
+      if (a.el.parentElement !== b.el.parentElement) continue;
+      const ox = Math.min(a.r.right, b.r.right) - Math.max(a.r.left, b.r.left);
+      const oy = Math.min(a.r.bottom, b.r.bottom) - Math.max(a.r.top, b.r.top);
+      if (ox > 1 && oy > 1) overlaps.push({a: a.el.id || a.el.tagName, b: b.el.id || b.el.tagName, ox: Math.round(ox), oy: Math.round(oy)});
+    }
+  }
+  const mini = new Set();
+  const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  while (walk.nextNode()) {
+    const el = walk.currentNode.parentElement;
+    const isi = walk.currentNode.textContent.trim();
+    if (!isi || !el || !tampak(el)) continue;
+    const f = parseFloat(getComputedStyle(el).fontSize);
+    if (f < 11.95) mini.add(f.toFixed(1) + 'px: ' + isi.slice(0, 40));
+  }
+  return JSON.stringify({
+    small: small, overlaps: overlaps, mini: [...mini],
+    jumlahKecil: small.length, jumlahMini: mini.size, jumlahOverlap: overlaps.length,
+    exception: Object.keys(EXCEPTIONS).length,
+    lebarLebih: document.documentElement.scrollWidth - innerWidth,
+    tinggi: document.documentElement.scrollHeight
+  });
+})()`;
+
 function newProfile() {
   // Profil unik menghindari Chrome meneruskan URL ke instance lain yang sudah jalan.
   return fs.mkdtempSync(path.join(os.tmpdir(), 'reels-smoke-'));
@@ -633,6 +689,7 @@ function runBrowserChecks() {
       let shareProbe = null;
       let share360 = null;
       let wakeProbe = null;
+      let tap360 = null;
       try {
         mark('attach');
         const created = await send('Target.createTarget', {url: 'about:blank'});
@@ -1048,13 +1105,65 @@ function runBrowserChecks() {
           if (!c.warn || c.warn.wakeWarning !== 'Videonya mungkin terputus. Coba buat ulang.') errors.push(`wake lock: peringatan MediaRecorder tidak tampil (\"${c.warn && c.warn.wakeWarning}\")`);
           if (c.noWarn && c.noWarn.wakeWarning) errors.push('wake lock: peringatan muncul padahal tidak terputus');
         }
+        // --- Fase 8: area ketuk 44 px & teks minimal 12 px di HP 360 px (RS-05) ---
+        mark('tap-360');
+        try {
+          await send('Emulation.setDeviceMetricsOverride', {width: 360, height: 800, deviceScaleFactor: 1, mobile: false}, sessionId);
+          const loadedTap = waitEvent('Page.loadEventFired', 30000);
+          await send('Page.navigate', {url: `${baseUrl}?debug=frame`}, sessionId);
+          await loadedTap;
+          let tapReady = false;
+          for (let i = 0; i < 80 && !tapReady; i += 1) {
+            const chk = await send('Runtime.evaluate', {
+              expression: "!!document.getElementById('surpriseThemeBtn') && typeof window.__debugShowResultCard === 'function'",
+              returnByValue: true,
+            }, sessionId, 15000);
+            tapReady = !!(chk.result && chk.result.value);
+            if (!tapReady) await sleep(250);
+          }
+          const ukurTap = async () => {
+            const res = await send('Runtime.evaluate', {expression: TAP_PROBE_EXPRESSION, returnByValue: true}, sessionId, 20000);
+            return JSON.parse(res.result && res.result.value);
+          };
+          const setFold = async (expr) => {
+            await send('Runtime.evaluate', {expression: expr, returnByValue: true}, sessionId, 15000);
+            await sleep(350);
+          };
+          tap360 = {};
+          await sleep(400);
+          tap360.beranda = await ukurTap();
+          await setFold("(() => { const d = document.getElementById('dailyTextFold'); if (d) d.open = true; })()");
+          tap360.teks = await ukurTap();
+          await setFold("(() => { const t = document.getElementById('dailyTextFold'); if (t) t.open = false; const m = document.getElementById('dailyMoreOptions'); if (m) m.open = true; const v = document.getElementById('voiceOverCard'); if (v) v.open = true; })()");
+          tap360.suara = await ukurTap();
+          await setFold("(() => { const m = document.getElementById('dailyMoreOptions'); if (m) m.open = false; window.__debugShowResultCard({ext: 'mp4', fileName: 'reel-uji.mp4'}); })()");
+          tap360['kartu-hasil'] = await ukurTap();
+          await setFold("(() => { window.__debugHideResultCard(); })()");
+          await send('Emulation.clearDeviceMetricsOverride', {}, sessionId);
+          for (const [nama, m] of Object.entries(tap360)) {
+            if (!m) { errors.push(`area ketuk ${nama}: probe tidak mengembalikan data`); continue; }
+            if (m.jumlahKecil) {
+              errors.push(`area ketuk ${nama}: ${m.jumlahKecil} tombol/tautan di bawah 44 px (${m.small.slice(0, 5).map((x) => `${x.id || x.teks} ${x.l}x${x.t}`).join('; ')})`);
+            }
+            if (m.jumlahOverlap) {
+              errors.push(`area ketuk ${nama}: ${m.jumlahOverlap} pasang area ketuk saling menimpa (${m.overlaps.slice(0, 3).map((x) => `${x.a}~${x.b}`).join('; ')})`);
+            }
+            if (m.jumlahMini) {
+              errors.push(`teks ${nama}: ${m.jumlahMini} teks di bawah 12 px (${m.mini.slice(0, 5).join('; ')})`);
+            }
+            if (m.lebarLebih > 1) errors.push(`gulir menyamping ${nama}: ${m.lebarLebih} px`);
+          }
+        } catch (error) {
+          errors.push('area ketuk 360: probe gagal — ' + String(error.message || error));
+          try { await send('Emulation.clearDeviceMetricsOverride', {}, sessionId); } catch { /* opsional */ }
+        }
         if (pageErrors.length) {
           for (const text of pageErrors.slice(0, 5)) errors.push('error JS: ' + text);
         }
       } catch (error) {
         errors.push('smoke: ' + String(error.message || error));
       }
-      finish({errors, optionCount, frameCount, voUx, voHold, onboarding, paceTicks, ownScriptProbe, shareProbe, share360, wakeProbe});
+      finish({errors, optionCount, frameCount, voUx, voHold, onboarding, paceTicks, ownScriptProbe, shareProbe, share360, wakeProbe, tap360});
     })();
   });
 }
@@ -1088,7 +1197,10 @@ try {
     const tickNote = result.paceTicks && result.paceTicks.after && result.paceTicks.before
       ? `, garis adegan ${result.paceTicks.before.map((v) => Math.round(v)).join('/')}% → ${result.paceTicks.after.map((v) => Math.round(v)).join('/')}%`
       : '';
-    console.log(`smoke-test: OK (DOM render, ${result.optionCount} opsi, ${result.frameCount} frame ekspor${voNote}${holdNote}${tickNote}, tanpa error CSP/uncaught/console.error)`);
+    const tapNote = result.tap360 && result.tap360.beranda
+      ? `, area ketuk 360px: ${Object.entries(result.tap360).map(([nama, m]) => `${nama} ${m.jumlahKecil}/${m.jumlahMini}`).join(' ')} (tombol<44/teks<12), tinggi ${result.tap360.beranda.tinggi}px, ${result.tap360.beranda.exception} pengecualian tertulis`
+      : '';
+    console.log(`smoke-test: OK (DOM render, ${result.optionCount} opsi, ${result.frameCount} frame ekspor${voNote}${holdNote}${tickNote}${tapNote}, tanpa error CSP/uncaught/console.error)`);
   }
 } catch (error) {
   console.error('smoke-test: GAGAL —', error.message);
