@@ -125,7 +125,10 @@
       "tips": "Tips Praktis",
       "libur": "Libur Sekolah",
       "ramadhan": "Ramadhan",
-      "lebaran": "Lebaran"
+      "lebaran": "Lebaran",
+      "usaha": "Usaha Kecil",
+      "kantor": "Kerja Kantor",
+      "belajar": "Belajar"
     },
     "formulas": {
       "problem_solution": "Problem → Solusi",
@@ -831,6 +834,33 @@
           "#Silaturahmi",
           "#RumahRapi",
           "#BeresRumah"
+        ],
+        "usaha": [
+          "#UsahaKecil",
+          "#UsahaRumahan",
+          "#TipsUsaha",
+          "#CatatStok",
+          "#FotoProduk",
+          "#HargaJelas",
+          "#UangUsaha"
+        ],
+        "kantor": [
+          "#KerjaKantor",
+          "#TipsKerja",
+          "#RapatEfisien",
+          "#EmailKerja",
+          "#ProduktifKerja",
+          "#RapikanFolder",
+          "#SerahTerima"
+        ],
+        "belajar": [
+          "#BelajarEfektif",
+          "#TipsBelajar",
+          "#CatatanBelajar",
+          "#Belajar25Menit",
+          "#UlangMateri",
+          "#TanyaGuru",
+          "#MejaBelajar"
         ]
       },
       "coreTag": "#RutinitasHalal",
@@ -848,7 +878,39 @@
         "#Lebaran",
         "#PersiapanLebaran",
         "#Silaturahmi"
-      ]
+      ],
+      "usaha": [
+        "#UsahaKecil",
+        "#UsahaRumahan",
+        "#TipsUsaha",
+        "#CatatStok",
+        "#FotoProduk",
+        "#HargaJelas",
+        "#UangUsaha"
+      ],
+      "kantor": [
+        "#KerjaKantor",
+        "#TipsKerja",
+        "#RapatEfisien",
+        "#EmailKerja",
+        "#ProduktifKerja",
+        "#RapikanFolder",
+        "#SerahTerima"
+      ],
+      "belajar": [
+        "#BelajarEfektif",
+        "#TipsBelajar",
+        "#CatatanBelajar",
+        "#Belajar25Menit",
+        "#UlangMateri",
+        "#TanyaGuru",
+        "#MejaBelajar"
+      ],
+      "coreTags": {
+        "usaha": "#UsahaKecil",
+        "kantor": "#KerjaKantor",
+        "belajar": "#BelajarFokus"
+      }
     },
     "platformAria": "Pilih platform caption",
     "platformSelected": "Caption {platform} dipilih"
@@ -1799,6 +1861,201 @@
         "Kirim pesan ke orang tua teman"
       ],
       "cta": "Belajar menjaga amanah."
+    },
+    "bank-59": {
+      "title": "Foto Produk dengan Cahaya Jendela",
+      "duration": "15 menit",
+      "formulaKey": "tips_15",
+      "hook": "Foto produk pakai cahaya jendela.",
+      "mainMessage": "Bersihkan meja dulu.",
+      "steps": [
+        "Atur posisi produk di meja.",
+        "Susun produk di rak kaca.",
+        "Manfaatkan cahaya pagi yang cerah."
+      ],
+      "cta": "Catat, lalu coba hari ini."
+    },
+    "bank-60": {
+      "title": "Catat Stok Keluar",
+      "duration": "10 menit",
+      "formulaKey": "small_habit",
+      "hook": "Stok keluar tercatat? Mulai catat.",
+      "mainMessage": "Coret barang yang sudah habis.",
+      "steps": [
+        "Hitung sisa barang di rak.",
+        "Simpan catatan stok di folder.",
+        "Pesan stok pengganti tiap sore."
+      ],
+      "cta": "Simpan catatan ini."
+    },
+    "bank-61": {
+      "title": "Balas Chat Pembeli Cepat",
+      "duration": "15 menit",
+      "formulaKey": "three_steps",
+      "hook": "Chat pembeli menumpuk? Balas segera.",
+      "mainMessage": "Tulis jawaban singkat yang sopan.",
+      "steps": [
+        "Catat topik yang sering muncul.",
+        "Bagi tugas balas chat pembeli.",
+        "Fokus ke tugas yang penting."
+      ],
+      "cta": "Pakai 3 kalimat balasan cepat."
+    },
+    "bank-62": {
+      "title": "Tulis Harga dengan Jelas",
+      "duration": "15 menit",
+      "formulaKey": "tips_15",
+      "hook": "Harga sering ditanya? Tulis jelas.",
+      "mainMessage": "Simpan daftar harga di folder.",
+      "steps": [
+        "Cek harga saat belanja.",
+        "Simpan label harga di buku.",
+        "Baca label harga di rak."
+      ],
+      "cta": "Mulai hemat dengan harga jelas."
+    },
+    "bank-63": {
+      "title": "Pisahkan Uang Usaha",
+      "duration": "10 menit",
+      "formulaKey": "small_habit",
+      "hook": "Uang usaha tercampur? Pisahkan dulu.",
+      "mainMessage": "Pisahkan pos usaha pakai amplop.",
+      "steps": [
+        "Catat pengeluaran usaha tiap hari.",
+        "Evaluasi anggaran tiap akhir bulan.",
+        "Simpan struk di folder khusus."
+      ],
+      "cta": "Bagi ulang uang usaha mulai sekarang."
+    },
+    "bank-64": {
+      "title": "Rapat 30 Menit",
+      "duration": "30 menit",
+      "formulaKey": "three_steps",
+      "hook": "Rapat mulai? Pasang timer 30 menit.",
+      "mainMessage": "Tulis satu tujuan rapat yang jelas.",
+      "steps": [
+        "Simpan agenda rapat di folder.",
+        "Fokus ke keputusan rapat saja.",
+        "Kirim surat ringkas hasil rapat."
+      ],
+      "cta": "Simpan aturan rapat ini."
+    },
+    "bank-65": {
+      "title": "Judul Email yang Jelas",
+      "duration": "10 menit",
+      "formulaKey": "tips_15",
+      "hook": "Judul email sering kabur? Tulis jelas.",
+      "mainMessage": "Tulis judul email rapi dan sopan.",
+      "steps": [
+        "Mulai dengan inti pesan.",
+        "Simpan draf email di folder.",
+        "Cek dalam 5 menit sebelum kirim."
+      ],
+      "cta": "Simpan templat email ini."
+    },
+    "bank-66": {
+      "title": "Serah Terima Sebelum Cuti",
+      "duration": "15 menit",
+      "formulaKey": "daily_checklist",
+      "hook": "Mau cuti? Tulis surat serah terima.",
+      "mainMessage": "Simpan daftar tugas di folder.",
+      "steps": [
+        "Catat berkas penting di buku.",
+        "Beri jadwal ke tim pengganti.",
+        "Simpan kunci kantor di laci."
+      ],
+      "cta": "Cicil serah terima tiap 10 menit."
+    },
+    "bank-67": {
+      "title": "Daftar Tugas 3 Prioritas",
+      "duration": "10 menit",
+      "formulaKey": "daily_checklist",
+      "hook": "Sibuk tapi bingung? Pilih tiga tugas.",
+      "mainMessage": "Tulis tiga prioritas hari ini.",
+      "steps": [
+        "Fokus ke yang paling penting dulu.",
+        "Centang lalu tinjau ulang sore.",
+        "Simpan sisa tugas untuk nanti."
+      ],
+      "cta": "Mulai dari tugas pertama."
+    },
+    "bank-68": {
+      "title": "Rapikan Folder Kerja",
+      "duration": "15 menit",
+      "formulaKey": "small_habit",
+      "hook": "Folder kerja berantakan? Rapikan dulu.",
+      "mainMessage": "Buat daftar proyek aktif.",
+      "steps": [
+        "Simpan dokumen lama di kardus bekas.",
+        "Tinjau label folder tiap bulan.",
+        "Susun barang rapi di rak."
+      ],
+      "cta": "Simpan panduan ini mulai sekarang."
+    },
+    "bank-69": {
+      "title": "Belajar 25 Menit",
+      "duration": "25 menit",
+      "formulaKey": "small_habit",
+      "hook": "Belajar? Cukup 25 menit dulu.",
+      "mainMessage": "Siapkan buku dan catatan dulu.",
+      "steps": [
+        "Pasang timer, lalu kerjakan.",
+        "Kerjakan satu tugas dulu.",
+        "Ulangi catatan besok pagi."
+      ],
+      "cta": "Simpan jadwal belajar ini."
+    },
+    "bank-70": {
+      "title": "Catatan Satu Halaman",
+      "duration": "15 menit",
+      "formulaKey": "tips_15",
+      "hook": "Catatan menumpuk? Pakai satu halaman.",
+      "mainMessage": "Tulis daftar poin penting saja.",
+      "steps": [
+        "Pilih satu bab penting dulu.",
+        "Tandai lalu simpan istilah penting.",
+        "Siapkan tanya jawab singkat."
+      ],
+      "cta": "Mulai dalam 5 menit saja."
+    },
+    "bank-71": {
+      "title": "Ulang Materi Besok Pagi",
+      "duration": "10 menit",
+      "formulaKey": "small_habit",
+      "hook": "Materi cepat lupa? Ulang besok pagi.",
+      "mainMessage": "Baca ulang catatan singkat tadi.",
+      "steps": [
+        "Tutup buku, lalu tinjau bareng.",
+        "Catat bagian yang belum paham.",
+        "Buat jadwal ulang besok pagi."
+      ],
+      "cta": "Coba ulang dalam 5 menit."
+    },
+    "bank-72": {
+      "title": "Siapkan Meja Belajar",
+      "duration": "15 menit",
+      "formulaKey": "small_habit",
+      "hook": "Meja belajar berantakan? Bereskan.",
+      "mainMessage": "Bersihkan meja dari barang sisa.",
+      "steps": [
+        "Simpan buku rapi di rak.",
+        "Pasang lampu yang cukup terang.",
+        "Siapkan air minum di meja."
+      ],
+      "cta": "Coba siapkan meja belajar besok."
+    },
+    "bank-73": {
+      "title": "Tanya Satu Hal ke Guru",
+      "duration": "10 menit",
+      "formulaKey": "daily_checklist",
+      "hook": "Tulis satu pertanyaan untuk guru.",
+      "mainMessage": "Catat pertanyaan sebelum kelas.",
+      "steps": [
+        "Siapkan 3 kalimat tanya jawab.",
+        "Simpan jawaban di buku catatan.",
+        "Ulangi di rumah besok pagi."
+      ],
+      "cta": "Coba dalam 5 menit saja."
     }
   }
 }

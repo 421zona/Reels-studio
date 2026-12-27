@@ -9541,13 +9541,20 @@ import {splitScriptToScenes} from './lib/split-script.js';
                 finance: ['#HomeBudget', '#SmartShopping', '#SimpleLiving'],
                 home: ['#TidyHome', '#HomeReset', '#HomemakingTips'],
                 time: ['#TimeManagement', '#DailyRoutine', '#SimpleHabits'],
+                usaha: ['#SmallBusiness', '#HomeBusiness', '#BusinessTips'],
+                kantor: ['#OfficeWork', '#WorkTips', '#EfficientMeeting'],
+                belajar: ['#StudyTips', '#EffectiveStudy', '#StudyNotes'],
                 defaults: {
                   kitchen: ['#CleanKitchen', '#KitchenTips', '#HomeCooking', '#DailyRoutine', '#TidyHome'],
                   kids: ['#CalmParenting', '#KidsRoutine', '#PeacefulHome', '#DailyRoutine', '#TidyHome'],
                   finance: ['#HomeBudget', '#SmartShopping', '#SimpleLiving', '#DailyRoutine', '#HomemakingTips'],
                   time: ['#TimeManagement', '#DailyRoutine', '#SimpleHabits', '#TidyHome', '#CalmParenting'],
-                  home: ['#TidyHome', '#HomeReset', '#DailyRoutine', '#HomemakingTips', '#CleanKitchen']
+                  home: ['#TidyHome', '#HomeReset', '#DailyRoutine', '#HomemakingTips', '#CleanKitchen'],
+                  usaha: ['#SmallBusiness', '#HomeBusiness', '#BusinessTips', '#StockNotes', '#ProductPhotos', '#ClearPricing', '#BusinessMoney'],
+                  kantor: ['#OfficeWork', '#WorkTips', '#EfficientMeeting', '#WorkEmail', '#WorkProductive', '#TidyFolder', '#HandoverNotes'],
+                  belajar: ['#StudyTips', '#EffectiveStudy', '#StudyNotes', '#FocusStudy', '#ReviewNotes', '#AskTeacher', '#StudyDesk']
                 },
+                coreTags: { usaha: '#SmallBusiness', kantor: '#OfficeWork', belajar: '#StudyTips' },
                 coreTag: '#DailyRoutine'
               }
             : {
@@ -9556,13 +9563,20 @@ import {splitScriptToScenes} from './lib/split-script.js';
                 finance: ['#KeuanganRumah', '#BelanjaBijak', '#HematHarian'],
                 home: ['#RumahRapi', '#BeresRumah', '#TipsRumahTangga'],
                 time: ['#ManajemenWaktu', '#RutinitasHalal', '#KebiasaanBaik'],
+                usaha: ['#UsahaKecil', '#UsahaRumahan', '#TipsUsaha'],
+                kantor: ['#KerjaKantor', '#TipsKerja', '#RapatEfisien'],
+                belajar: ['#BelajarEfektif', '#TipsBelajar', '#CatatanBelajar'],
                 defaults: {
                   kitchen: ['#DapurBersih', '#TipsDapur', '#MenuRumahan', '#RutinitasHalal', '#RumahRapi'],
                   kids: ['#ParentingHarian', '#RutinitasAnak', '#KeluargaTenang', '#RutinitasHalal', '#RumahRapi'],
                   finance: ['#KeuanganRumah', '#BelanjaBijak', '#HematHarian', '#RutinitasHalal', '#TipsRumahTangga'],
                   time: ['#ManajemenWaktu', '#RutinitasHalal', '#KebiasaanBaik', '#RumahRapi', '#ParentingHarian'],
-                  home: ['#RumahRapi', '#BeresRumah', '#RutinitasHalal', '#TipsRumahTangga', '#DapurBersih']
+                  home: ['#RumahRapi', '#BeresRumah', '#RutinitasHalal', '#TipsRumahTangga', '#DapurBersih'],
+                  usaha: ['#UsahaKecil', '#UsahaRumahan', '#TipsUsaha', '#CatatStok', '#FotoProduk', '#HargaJelas', '#UangUsaha'],
+                  kantor: ['#KerjaKantor', '#TipsKerja', '#RapatEfisien', '#EmailKerja', '#ProduktifKerja', '#RapikanFolder', '#SerahTerima'],
+                  belajar: ['#BelajarEfektif', '#TipsBelajar', '#CatatanBelajar', '#Belajar25Menit', '#UlangMateri', '#TanyaGuru', '#MejaBelajar']
                 },
+                coreTags: { usaha: '#UsahaKecil', kantor: '#KerjaKantor', belajar: '#BelajarFokus' },
                 coreTag: '#RutinitasHalal'
               };
           var cfg = (tagCfg && typeof tagCfg === 'object') ? tagCfg : fallbackCfg;
@@ -9595,7 +9609,10 @@ import {splitScriptToScenes} from './lib/split-script.js';
           for (var p = 0; p < pool.length && tags.length < tagLimit - 1; p++) {
             addTag(pool[p]);
           }
-          addTag(cfg.coreTag || fallbackCfg.coreTag);
+          var coreTagForCat = (cfg.coreTags && typeof cfg.coreTags[cat] === 'string')
+            ? cfg.coreTags[cat]
+            : (cfg.coreTag || fallbackCfg.coreTag);
+          if (coreTagForCat) addTag(coreTagForCat);
           return tags.slice(0, tagLimit);
         }
 

@@ -15,6 +15,9 @@ export var THEME_GROUPS = [
   { id: 'produktivitas', label: 'Produktivitas & Waktu' },
   { id: 'selfcare', label: 'Self-care & Ketenangan' },
   { id: 'tips', label: 'Tips Praktis' },
+  { id: 'usaha', label: 'Usaha Kecil' },
+  { id: 'kantor', label: 'Kerja Kantor' },
+  { id: 'belajar', label: 'Belajar' },
   { id: 'libur', label: 'Libur Sekolah' },
   { id: 'ramadhan', label: 'Ramadhan' },
   { id: 'lebaran', label: 'Lebaran' }
@@ -714,6 +717,193 @@ export var THEME_BANK = [
     mainMessage: 'Lebaran saatnya silaturahmi.',
     steps: ['Kirim ucapan maaf lebih dulu', 'Bawa hantaran sederhana', 'Letakkan ponsel saat mengobrol'],
     cta: 'Sapa satu keluarga hari ini.'
+  },
+
+
+  // Usaha Kecil
+  {
+    id: 'bank-59',
+    group: 'usaha',
+    formula: 'Tips 15 Menit',
+    title: 'Foto Produk dengan Cahaya Jendela',
+    duration: '15 menit',
+    icons: ['box', 'sparkles', 'broom', 'glass', 'sun', 'bookmark'],
+    hook: 'Foto produk pakai cahaya jendela.',
+    mainMessage: 'Bersihkan meja dulu.',
+    steps: ['Atur posisi produk di meja.', 'Susun produk di rak kaca.', 'Manfaatkan cahaya pagi yang cerah.'],
+    cta: 'Catat, lalu coba hari ini.'
+  },
+  {
+    id: 'bank-60',
+    group: 'usaha',
+    formula: 'Kebiasaan Kecil',
+    title: 'Catat Stok Keluar',
+    duration: '10 menit',
+    icons: ['clipboard', 'receipt', 'calculator', 'box', 'message', 'bookmark'],
+    hook: 'Stok keluar tercatat? Mulai catat.',
+    mainMessage: 'Coret barang yang sudah habis.',
+    steps: ['Hitung sisa barang di rak.', 'Simpan catatan stok di folder.', 'Pesan stok pengganti tiap sore.'],
+    cta: 'Simpan catatan ini.'
+  },
+  {
+    id: 'bank-61',
+    group: 'usaha',
+    formula: '3 Langkah Cepat',
+    title: 'Balas Chat Pembeli Cepat',
+    duration: '15 menit',
+    icons: ['message', 'timer', 'bookmark', 'list-checks', 'switch', 'clipboard'],
+    hook: 'Chat pembeli menumpuk? Balas segera.',
+    mainMessage: 'Tulis jawaban singkat yang sopan.',
+    steps: ['Catat topik yang sering muncul.', 'Bagi tugas balas chat pembeli.', 'Fokus ke tugas yang penting.'],
+    cta: 'Pakai 3 kalimat balasan cepat.'
+  },
+  {
+    id: 'bank-62',
+    group: 'usaha',
+    formula: 'Tips 15 Menit',
+    title: 'Tulis Harga dengan Jelas',
+    duration: '15 menit',
+    icons: ['clipboard', 'box', 'shopping-bag', 'bookmark', 'book', 'check-circle'],
+    hook: 'Harga sering ditanya? Tulis jelas.',
+    mainMessage: 'Simpan daftar harga di folder.',
+    steps: ['Cek harga saat belanja.', 'Simpan label harga di buku.', 'Baca label harga di rak.'],
+    cta: 'Mulai hemat dengan harga jelas.'
+  },
+  {
+    id: 'bank-63',
+    group: 'usaha',
+    formula: 'Kebiasaan Kecil',
+    title: 'Pisahkan Uang Usaha',
+    duration: '10 menit',
+    icons: ['coins', 'calculator', 'receipt', 'calendar', 'box', 'check-circle'],
+    hook: 'Uang usaha tercampur? Pisahkan dulu.',
+    mainMessage: 'Pisahkan pos usaha pakai amplop.',
+    steps: ['Catat pengeluaran usaha tiap hari.', 'Evaluasi anggaran tiap akhir bulan.', 'Simpan struk di folder khusus.'],
+    cta: 'Bagi ulang uang usaha mulai sekarang.'
+  },
+
+  // Kerja Kantor
+  {
+    id: 'bank-64',
+    group: 'kantor',
+    formula: '3 Langkah Cepat',
+    title: 'Rapat 30 Menit',
+    duration: '30 menit',
+    icons: ['timer', 'clipboard', 'box', 'switch', 'message', 'bookmark'],
+    hook: 'Rapat mulai? Pasang timer 30 menit.',
+    mainMessage: 'Tulis satu tujuan rapat yang jelas.',
+    steps: ['Simpan agenda rapat di folder.', 'Fokus ke keputusan rapat saja.', 'Kirim surat ringkas hasil rapat.'],
+    cta: 'Simpan aturan rapat ini.'
+  },
+  {
+    id: 'bank-65',
+    group: 'kantor',
+    formula: 'Tips 15 Menit',
+    title: 'Judul Email yang Jelas',
+    duration: '10 menit',
+    icons: ['clipboard', 'sparkles', 'message', 'box', 'timer', 'bookmark'],
+    hook: 'Judul email sering kabur? Tulis jelas.',
+    mainMessage: 'Tulis judul email rapi dan sopan.',
+    steps: ['Mulai dengan inti pesan.', 'Simpan draf email di folder.', 'Cek dalam 5 menit sebelum kirim.'],
+    cta: 'Simpan templat email ini.'
+  },
+  {
+    id: 'bank-66',
+    group: 'kantor',
+    formula: 'Checklist Harian',
+    title: 'Serah Terima Sebelum Cuti',
+    duration: '15 menit',
+    icons: ['clipboard', 'box', 'clipboard', 'users', 'key', 'timer'],
+    hook: 'Mau cuti? Tulis surat serah terima.',
+    mainMessage: 'Simpan daftar tugas di folder.',
+    steps: ['Catat berkas penting di buku.', 'Beri jadwal ke tim pengganti.', 'Simpan kunci kantor di laci.'],
+    cta: 'Cicil serah terima tiap 10 menit.'
+  },
+  {
+    id: 'bank-67',
+    group: 'kantor',
+    formula: 'Checklist Harian',
+    title: 'Daftar Tugas 3 Prioritas',
+    duration: '10 menit',
+    icons: ['check-circle', 'calendar', 'switch', 'list-checks', 'bookmark', 'check-circle'],
+    hook: 'Sibuk tapi bingung? Pilih tiga tugas.',
+    mainMessage: 'Tulis tiga prioritas hari ini.',
+    steps: ['Fokus ke yang paling penting dulu.', 'Centang lalu tinjau ulang sore.', 'Simpan sisa tugas untuk nanti.'],
+    cta: 'Mulai dari tugas pertama.'
+  },
+  {
+    id: 'bank-68',
+    group: 'kantor',
+    formula: 'Kebiasaan Kecil',
+    title: 'Rapikan Folder Kerja',
+    duration: '15 menit',
+    icons: ['sparkles', 'list-checks', 'box', 'calendar', 'box', 'bookmark'],
+    hook: 'Folder kerja berantakan? Rapikan dulu.',
+    mainMessage: 'Buat daftar proyek aktif.',
+    steps: ['Simpan dokumen lama di kardus bekas.', 'Tinjau label folder tiap bulan.', 'Susun barang rapi di rak.'],
+    cta: 'Simpan panduan ini mulai sekarang.'
+  },
+
+  // Belajar
+  {
+    id: 'bank-69',
+    group: 'belajar',
+    formula: 'Kebiasaan Kecil',
+    title: 'Belajar 25 Menit',
+    duration: '25 menit',
+    icons: ['book', 'clipboard', 'timer', 'list-checks', 'sun', 'calendar'],
+    hook: 'Belajar? Cukup 25 menit dulu.',
+    mainMessage: 'Siapkan buku dan catatan dulu.',
+    steps: ['Pasang timer, lalu kerjakan.', 'Kerjakan satu tugas dulu.', 'Ulangi catatan besok pagi.'],
+    cta: 'Simpan jadwal belajar ini.'
+  },
+  {
+    id: 'bank-70',
+    group: 'belajar',
+    formula: 'Tips 15 Menit',
+    title: 'Catatan Satu Halaman',
+    duration: '15 menit',
+    icons: ['clipboard', 'clipboard', 'book', 'bookmark', 'message', 'check-circle'],
+    hook: 'Catatan menumpuk? Pakai satu halaman.',
+    mainMessage: 'Tulis daftar poin penting saja.',
+    steps: ['Pilih satu bab penting dulu.', 'Tandai lalu simpan istilah penting.', 'Siapkan tanya jawab singkat.'],
+    cta: 'Mulai dalam 5 menit saja.'
+  },
+  {
+    id: 'bank-71',
+    group: 'belajar',
+    formula: 'Kebiasaan Kecil',
+    title: 'Ulang Materi Besok Pagi',
+    duration: '10 menit',
+    icons: ['sun', 'book', 'book', 'clipboard', 'calendar', 'check-circle'],
+    hook: 'Materi cepat lupa? Ulang besok pagi.',
+    mainMessage: 'Baca ulang catatan singkat tadi.',
+    steps: ['Tutup buku, lalu tinjau bareng.', 'Catat bagian yang belum paham.', 'Buat jadwal ulang besok pagi.'],
+    cta: 'Coba ulang dalam 5 menit.'
+  },
+  {
+    id: 'bank-72',
+    group: 'belajar',
+    formula: 'Kebiasaan Kecil',
+    title: 'Siapkan Meja Belajar',
+    duration: '15 menit',
+    icons: ['book', 'sparkles', 'box', 'switch', 'glass', 'check-circle'],
+    hook: 'Meja belajar berantakan? Bereskan.',
+    mainMessage: 'Bersihkan meja dari barang sisa.',
+    steps: ['Simpan buku rapi di rak.', 'Pasang lampu yang cukup terang.', 'Siapkan air minum di meja.'],
+    cta: 'Coba siapkan meja belajar besok.'
+  },
+  {
+    id: 'bank-73',
+    group: 'belajar',
+    formula: 'Checklist Harian',
+    title: 'Tanya Satu Hal ke Guru',
+    duration: '10 menit',
+    icons: ['book', 'message', 'clipboard', 'bookmark', 'sun', 'check-circle'],
+    hook: 'Tulis satu pertanyaan untuk guru.',
+    mainMessage: 'Catat pertanyaan sebelum kelas.',
+    steps: ['Siapkan 3 kalimat tanya jawab.', 'Simpan jawaban di buku catatan.', 'Ulangi di rumah besok pagi.'],
+    cta: 'Coba dalam 5 menit saja.'
   }
 ];
 

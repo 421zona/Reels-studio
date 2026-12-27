@@ -24,7 +24,10 @@ export function mapThemeGroupToTagCategory(group) {
     tips: 'time',
     libur: 'holiday',
     ramadhan: 'ramadan',
-    lebaran: 'eid'
+    lebaran: 'eid',
+    usaha: 'usaha',
+    kantor: 'kantor',
+    belajar: 'belajar'
   };
   return map[String(group || '').toLowerCase()] || '';
 }

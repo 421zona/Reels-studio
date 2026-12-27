@@ -125,7 +125,10 @@
       "tips": "Practical Tips",
       "libur": "School Break",
       "ramadhan": "Ramadan",
-      "lebaran": "Eid"
+      "lebaran": "Eid",
+      "usaha": "Small Business",
+      "kantor": "Office Work",
+      "belajar": "Study"
     },
     "formulas": {
       "problem_solution": "Problem → Solution",
@@ -830,6 +833,33 @@
           "#FamilyTime",
           "#TidyHome",
           "#HomeReset"
+        ],
+        "usaha": [
+          "#SmallBusiness",
+          "#HomeBusiness",
+          "#BusinessTips",
+          "#StockNotes",
+          "#ProductPhotos",
+          "#ClearPricing",
+          "#BusinessMoney"
+        ],
+        "kantor": [
+          "#OfficeWork",
+          "#WorkTips",
+          "#EfficientMeeting",
+          "#WorkEmail",
+          "#WorkProductive",
+          "#TidyFolder",
+          "#HandoverNotes"
+        ],
+        "belajar": [
+          "#StudyTips",
+          "#EffectiveStudy",
+          "#StudyNotes",
+          "#FocusStudy",
+          "#ReviewNotes",
+          "#AskTeacher",
+          "#StudyDesk"
         ]
       },
       "coreTag": "#MindfulRoutines",
@@ -847,7 +877,39 @@
         "#Eid",
         "#EidPrep",
         "#FamilyTime"
-      ]
+      ],
+      "usaha": [
+        "#SmallBusiness",
+        "#HomeBusiness",
+        "#BusinessTips",
+        "#StockNotes",
+        "#ProductPhotos",
+        "#ClearPricing",
+        "#BusinessMoney"
+      ],
+      "kantor": [
+        "#OfficeWork",
+        "#WorkTips",
+        "#EfficientMeeting",
+        "#WorkEmail",
+        "#WorkProductive",
+        "#TidyFolder",
+        "#HandoverNotes"
+      ],
+      "belajar": [
+        "#StudyTips",
+        "#EffectiveStudy",
+        "#StudyNotes",
+        "#FocusStudy",
+        "#ReviewNotes",
+        "#AskTeacher",
+        "#StudyDesk"
+      ],
+      "coreTags": {
+        "usaha": "#SmallBusiness",
+        "kantor": "#OfficeWork",
+        "belajar": "#StudyTips"
+      }
     },
     "platformAria": "Choose caption platform",
     "platformSelected": "{platform} caption selected"
@@ -1798,6 +1860,201 @@
         "Message the other parents"
       ],
       "cta": "Learn to keep a trust."
+    },
+    "bank-59": {
+      "title": "Product Photos with Window Light",
+      "duration": "15 mins",
+      "formulaKey": "tips_15",
+      "hook": "Take product photos by the window.",
+      "mainMessage": "Wipe the desk clean first.",
+      "steps": [
+        "Set product position on the table.",
+        "Arrange products on a glass shelf.",
+        "Use bright morning window light."
+      ],
+      "cta": "Save this reminder for today."
+    },
+    "bank-60": {
+      "title": "Record Outgoing Stock",
+      "duration": "10 mins",
+      "formulaKey": "small_habit",
+      "hook": "Stock running out? Write it down.",
+      "mainMessage": "Cross off items that are gone.",
+      "steps": [
+        "Count items left on shelf.",
+        "Keep stock notes in one folder.",
+        "Message for replacement stock today."
+      ],
+      "cta": "Try saving this note today."
+    },
+    "bank-61": {
+      "title": "Reply to Buyer Chats Fast",
+      "duration": "15 mins",
+      "formulaKey": "three_steps",
+      "hook": "Buyer chat piling up? Reply soon.",
+      "mainMessage": "Write short, polite replies.",
+      "steps": [
+        "Make a list of common topics.",
+        "Keep 3 lines for quick replies.",
+        "Focus on urgent chats first."
+      ],
+      "cta": "Save these reply lines today."
+    },
+    "bank-62": {
+      "title": "Write Clear Prices",
+      "duration": "15 mins",
+      "formulaKey": "tips_15",
+      "hook": "Prices asked often? Write them clearly.",
+      "mainMessage": "Keep price list inside a folder.",
+      "steps": [
+        "Check prices before shopping.",
+        "Save price labels in a book.",
+        "Read price labels on the shelf."
+      ],
+      "cta": "Start with a clear price budget."
+    },
+    "bank-63": {
+      "title": "Keep Business Money Separate",
+      "duration": "10 mins",
+      "formulaKey": "small_habit",
+      "hook": "Business money mixed up? Separate it.",
+      "mainMessage": "Keep business money in one folder.",
+      "steps": [
+        "List business expenses every day.",
+        "Review your monthly budget.",
+        "Save receipts in one small box."
+      ],
+      "cta": "Focus on separating business money."
+    },
+    "bank-64": {
+      "title": "30-Minute Meeting",
+      "duration": "30 mins",
+      "formulaKey": "three_steps",
+      "hook": "Meeting starting? Set timer 30 minutes.",
+      "mainMessage": "Write one clear meeting goal.",
+      "steps": [
+        "Keep the agenda in one folder.",
+        "Focus on decisions only.",
+        "Send a short meeting letter."
+      ],
+      "cta": "Save this meeting rule today."
+    },
+    "bank-65": {
+      "title": "Clear Email Subject",
+      "duration": "10 mins",
+      "formulaKey": "tips_15",
+      "hook": "Email subject blurry? Write it clear.",
+      "mainMessage": "Write a short, clear subject line.",
+      "steps": [
+        "Start with the main message.",
+        "Pick short and polite words.",
+        "Check it within 5 minutes."
+      ],
+      "cta": "Save this email template."
+    },
+    "bank-66": {
+      "title": "Handover Before Leave",
+      "duration": "15 mins",
+      "formulaKey": "daily_checklist",
+      "hook": "Going on leave? Note the handover.",
+      "mainMessage": "Keep open tasks in one folder.",
+      "steps": [
+        "Save important notes in a book.",
+        "Set a schedule for your team.",
+        "Check keys within 5 minutes."
+      ],
+      "cta": "Send a handover letter today."
+    },
+    "bank-67": {
+      "title": "Three-Priority Task List",
+      "duration": "10 mins",
+      "formulaKey": "daily_checklist",
+      "hook": "Busy but stuck? Pick three tasks.",
+      "mainMessage": "Write three priorities for today.",
+      "steps": [
+        "Focus on what matters most first.",
+        "Check and review your progress.",
+        "Save the rest for later."
+      ],
+      "cta": "Start with the first task."
+    },
+    "bank-68": {
+      "title": "Tidy Your Work Folder",
+      "duration": "15 mins",
+      "formulaKey": "small_habit",
+      "hook": "Work folder messy? Tidy it up.",
+      "mainMessage": "Make a list of active projects.",
+      "steps": [
+        "Throw old files in the trash.",
+        "Review your folder labels monthly.",
+        "Line up binders on the shelf."
+      ],
+      "cta": "Save this tidy rule starting today."
+    },
+    "bank-69": {
+      "title": "Study in 25 Minutes",
+      "duration": "25 mins",
+      "formulaKey": "small_habit",
+      "hook": "Study? Just 25 minutes first.",
+      "mainMessage": "Get your book and notes ready.",
+      "steps": [
+        "Set a timer, then start.",
+        "Do one task first.",
+        "Review notes tomorrow morning."
+      ],
+      "cta": "Save this study schedule today."
+    },
+    "bank-70": {
+      "title": "One-Page Notes",
+      "duration": "15 mins",
+      "formulaKey": "tips_15",
+      "hook": "Notes piling up? Write one page.",
+      "mainMessage": "Study one page of notes.",
+      "steps": [
+        "Pick one chapter to review.",
+        "Mark terms, then save them.",
+        "Write 3 lines of summary."
+      ],
+      "cta": "Try this method in 5 minutes."
+    },
+    "bank-71": {
+      "title": "Review Material Tomorrow Morning",
+      "duration": "10 mins",
+      "formulaKey": "small_habit",
+      "hook": "Forget quickly? Review tomorrow morning.",
+      "mainMessage": "Read your short notes again.",
+      "steps": [
+        "Close book, then review your notes.",
+        "Note the parts still unclear.",
+        "Schedule another review tomorrow morning."
+      ],
+      "cta": "Check this review in 5 minutes."
+    },
+    "bank-72": {
+      "title": "Prepare Your Study Desk",
+      "duration": "15 mins",
+      "formulaKey": "small_habit",
+      "hook": "Study desk messy? Clear it up.",
+      "mainMessage": "Wipe desk and put things away.",
+      "steps": [
+        "Keep books tidy on the shelf.",
+        "Turn on a bright desk lamp.",
+        "Set out water and a glass."
+      ],
+      "cta": "Try desk setup in 5 minutes."
+    },
+    "bank-73": {
+      "title": "Ask Your Teacher One Question",
+      "duration": "10 mins",
+      "formulaKey": "daily_checklist",
+      "hook": "Confused in class? Ask one thing.",
+      "mainMessage": "Prepare clear questions to ask.",
+      "steps": [
+        "Write three important questions.",
+        "Note the teacher answers neatly.",
+        "Review at home the next morning."
+      ],
+      "cta": "Try asking one question tomorrow."
     }
   }
 }
