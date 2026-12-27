@@ -3881,6 +3881,56 @@ body.is-record-mode .stage-placeholder {
   border-radius: 14px;
 }
 
+/* "Tulis naskah sendiri": tombol sekunder + kotak naskah bebas. */
+.own-script-toggle {
+  width: 100%;
+  min-height: 44px;
+  justify-content: center;
+  white-space: normal;
+  text-align: center;
+}
+
+.own-script-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background-color: var(--sage-soft);
+}
+
+.own-script-panel[hidden] {
+  display: none;
+}
+
+.own-script-input {
+  min-height: 120px;
+  resize: vertical;
+  line-height: 1.45;
+}
+
+.own-script-apply {
+  width: 100%;
+  min-height: 44px;
+}
+
+.own-script-feedback {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--ink-muted);
+}
+
+.own-script-feedback:empty {
+  display: none;
+}
+
+.own-script-feedback.is-warn {
+  color: var(--terracotta);
+  font-weight: 600;
+}
+
 .surprise-chip-row {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));

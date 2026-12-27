@@ -31,6 +31,7 @@ import {formatSecondsLabel, hashThemeSeed, buildShortThemeTag, resolveWidgetCate
 import {SHARIA_FORBIDDEN_TERMS, SHARIA_FORBIDDEN_ICON_TERMS, escapeRegexLite, findShariaForbiddenTerms, sanitizeCompliantCaptionLine} from './qc/sharia.js';
 import {computeAdaptiveFontSize, breakWordToFit, buildHeadlineSegments, HEADLINE_MIN_SIZE, TEXT_SAFE_TOP, TEXT_SAFE_BOTTOM, TEXT_SAFE_LEFT, TEXT_SAFE_RIGHT, drawSceneIconCanvas, renderSceneToCanvas as renderSceneToCanvasCore, buildVideoBackdropCanvas, drawPersistentStepBarCanvas, drawVisualAnchorCanvas, easeOutCubic, easeOutBack, getVignetteCanvas, getGrainTileCanvas, getGrainPattern} from './render/canvas.js';
 import {resolveIconDef, detectThemeCategory, keywordContextAllowed, keywordMatchInfo, keywordMatchesText, keywordMatchWeight, getMatchedKeywords, scoreIconForScene, computeMappedIconsForCurrentTheme} from './icons/mapping.js';
+import {splitScriptToScenes} from './lib/split-script.js';
 
       (function () {
         'use strict';
@@ -3791,6 +3792,142 @@ import {resolveIconDef, detectThemeCategory, keywordContextAllowed, keywordMatch
           });
         }
 
+        // "Tulis naskah sendiri": satu kotak naskah bebas, dipecah jadi 6 adegan.
+        var OWN_SCRIPT_DRAFT_KEY = 'mg_script_draft_v1';
+        var OWN_SCRIPT_MAX_CHARS = 600;
+        var OWN_SCRIPT_LEFT_NOTE_MAX = 120;
+
+        function setOwnScriptFeedback(message, isWarn) {
+          var el = document.getElementById('ownScriptFeedback');
+          if (!el) return;
+          el.textContent = message || '';
+          setClassState(el, 'is-warn', !!isWarn);
+        }
+
+        function saveOwnScriptDraft(value) {
+          try {
+            if (typeof window.localStorage === 'undefined') return;
+            var text = String(value || '').slice(0, OWN_SCRIPT_MAX_CHARS);
+            if (text) window.localStorage.setItem(OWN_SCRIPT_DRAFT_KEY, text);
+            else window.localStorage.removeItem(OWN_SCRIPT_DRAFT_KEY);
+          } catch (_) {}
+        }
+
+        function loadOwnScriptDraft() {
+          try {
+            if (typeof window.localStorage === 'undefined') return '';
+            return String(window.localStorage.getItem(OWN_SCRIPT_DRAFT_KEY) || '');
+          } catch (_) {
+            return '';
+          }
+        }
+
+        function joinSceneNumbers(indexes) {
+          var nums = (indexes || []).map(function (i) { return String(i + 1); });
+          if (!nums.length) return '';
+          if (nums.length === 1) return nums[0];
+          var conj = currentLang === 'en' ? ' and ' : ' dan ';
+          if (nums.length === 2) return nums[0] + conj + nums[1];
+          var multiConj = currentLang === 'en' ? ', and ' : ', dan ';
+          return nums.slice(0, -1).join(', ') + multiConj + nums[nums.length - 1];
+        }
+
+        function openTextFoldAtScene(index) {
+          var fold = document.getElementById('dailyTextFold');
+          if (fold) fold.open = true;
+          var input = document.querySelector('[data-scene-input="' + index + '"]');
+          if (!input) return;
+          try { input.scrollIntoView({ block: 'center' }); } catch (_) {}
+          try { input.focus({ preventScroll: true }); } catch (_) {}
+        }
+
+        function applyOwnScript() {
+          var input = document.getElementById('ownScriptInput');
+          if (!input) return;
+          var raw = String(input.value || '').trim();
+          if (!raw) {
+            setOwnScriptFeedback(t('studio.ownScriptNeedText') || 'Tulis atau tempel naskah dulu.', true);
+            try { input.focus(); } catch (_) {}
+            return;
+          }
+          var blocked = findShariaForbiddenTerms(raw);
+          if (blocked.length > 0) {
+            shariaBlockedAttemptCount += 1;
+            var blockedMsg = getShariaBlockMsg();
+            setOwnScriptFeedback(blockedMsg, true);
+            showThemeFeedback(blockedMsg, true, 5200);
+            renderShariaQcReport();
+            return;
+          }
+          saveOwnScriptDraft(raw);
+          var split = splitScriptToScenes(raw);
+          var texts = split.scenes || [];
+          var themeObj = {
+            id: '',
+            title: String(texts[0] || ''),
+            duration: currentThemeDuration || t('daily.defaultThemeDuration') || '15 menit',
+            hook: String(texts[0] || ''),
+            mainMessage: String(texts[1] || ''),
+            steps: [String(texts[2] || ''), String(texts[3] || ''), String(texts[4] || '')],
+            cta: String(texts[5] || ''),
+            exactTexts: true
+          };
+          currentThemeMetaState = { type: 'ownScript' };
+          applyThemeToScenes(themeObj, t('daily.ownScriptMeta') || 'Naskah sendiri');
+          if (customThemeInput) customThemeInput.value = '';
+
+          var empty = split.empty || [];
+          var long = split.long || [];
+          var leftover = split.leftover || [];
+          var message = '';
+          var isWarn = false;
+          if (empty.length) {
+            message = t('studio.ownScriptMissing', { list: joinSceneNumbers(empty) }) || '';
+            isWarn = true;
+            openTextFoldAtScene(empty[0]);
+          } else if (long.length) {
+            message = t('studio.ownScriptTooLong', { n: long[0] + 1 }) || '';
+            isWarn = true;
+            openTextFoldAtScene(long[0]);
+          } else {
+            message = t('studio.ownScriptDone') || 'Naskahmu jadi 6 adegan.';
+          }
+          if (leftover.length) {
+            var note = leftover.join(' ');
+            if (note.length > OWN_SCRIPT_LEFT_NOTE_MAX) {
+              note = note.slice(0, OWN_SCRIPT_LEFT_NOTE_MAX - 1).trim() + '\u2026';
+            }
+            var leftMsg = t('studio.ownScriptLeftover', { count: leftover.length, list: note }) || '';
+            if (leftMsg) message = message ? (message + ' ' + leftMsg) : leftMsg;
+          }
+          setOwnScriptFeedback(message, isWarn);
+        }
+
+        function bindOwnScriptBox() {
+          var toggleBtn = document.getElementById('ownScriptBtn');
+          var panel = document.getElementById('ownScriptPanel');
+          var input = document.getElementById('ownScriptInput');
+          var applyBtn = document.getElementById('ownScriptApplyBtn');
+          if (!toggleBtn || !panel || !input) return;
+          var draft = loadOwnScriptDraft();
+          if (draft) input.value = draft;
+          safeOn(toggleBtn, 'click', function () {
+            var opening = panel.hidden;
+            panel.hidden = !opening;
+            toggleBtn.setAttribute('aria-expanded', opening ? 'true' : 'false');
+            if (opening) {
+              try { input.focus({ preventScroll: true }); } catch (_) {}
+            }
+          });
+          safeOn(input, 'input', function () {
+            if (input.value.length > OWN_SCRIPT_MAX_CHARS) {
+              input.value = input.value.slice(0, OWN_SCRIPT_MAX_CHARS);
+            }
+            saveOwnScriptDraft(input.value);
+          });
+          if (applyBtn) safeOn(applyBtn, 'click', applyOwnScript);
+        }
+
         function bindPicturePicker() {
           // cacheDomRefs memindahkan isi panggung ke pembungkus kamera; kanvas ini
           // harus tetap anak langsung supaya tidak ikut disembunyikan/bergoyang.
@@ -5014,7 +5151,7 @@ import {resolveIconDef, detectThemeCategory, keywordContextAllowed, keywordMatch
           if (!themeObj) return;
           var steps = themeObj.steps && themeObj.steps.length === 3 ? themeObj.steps : ['', '', ''];
           SCENES[0].text = String(themeObj.hook || '');
-          SCENES[1].text = String(themeObj.mainMessage || SCENES[1].defaultText);
+          SCENES[1].text = themeObj.exactTexts ? String(themeObj.mainMessage || '') : String(themeObj.mainMessage || SCENES[1].defaultText);
           SCENES[2].text = String(steps[0] || '');
           SCENES[3].text = String(steps[1] || '');
           SCENES[4].text = String(steps[2] || '');
@@ -5247,7 +5384,7 @@ import {resolveIconDef, detectThemeCategory, keywordContextAllowed, keywordMatch
           if (saveAfter) {
             handleSaveCurrentTheme();
           } else {
-            showThemeFeedback(t('daily.themeApplied', { title: typed }) || ('Tema \u201C' + typed + '\u201D diterapkan.'));
+            showThemeFeedback(t('daily.videoTitleApplied') || 'Judul diganti. Teks adegan tidak berubah.');
           }
           renderShariaQcReport();
           replayAnimation();
@@ -11263,6 +11400,8 @@ import {resolveIconDef, detectThemeCategory, keywordContextAllowed, keywordMatch
           } else if (currentThemeMetaState) {
             if (currentThemeMetaState.type === 'custom') {
               setActiveThemeBanner(currentThemeTitle, t('daily.customThemeMeta') || '15\u201330 menit \u00B7 Tema Kustom');
+            } else if (currentThemeMetaState.type === 'ownScript') {
+              setActiveThemeBanner(currentThemeTitle, t('daily.ownScriptMeta') || 'Naskah sendiri');
             } else if (currentThemeMetaState.type === 'history') {
               var hDate = formatHistoryDate(currentThemeMetaState.createdAt);
               setActiveThemeBanner(currentThemeTitle, t('daily.historyThemeMeta', { date: hDate }) || ('Riwayat \u00B7 ' + hDate));
@@ -11591,6 +11730,7 @@ import {resolveIconDef, detectThemeCategory, keywordContextAllowed, keywordMatch
             bindMotionPresetPicker();
             bindPicturePicker();
             bindTextSheet();
+            bindOwnScriptBox();
             buildSceneList();
             syncAllInputsFromScenes();
             syncAllIconControlsFromScenes();

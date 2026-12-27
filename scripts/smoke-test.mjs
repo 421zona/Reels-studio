@@ -274,6 +274,94 @@ const VO_HOLD_PROBE_EXPRESSION = `(async () => {
   return JSON.stringify(out);
 })()`;
 
+// Probe "Tulis naskah sendiri": kotak naskah bebas → 6 adegan, pesan jujur,
+// kata terlarang ditolak tanpa mengubah teks lama, draf tersimpan lokal.
+const OWN_SCRIPT_PROBE_EXPRESSION = `(async () => {
+  const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+  const out = {checks: {}, steps: {}};
+  const setText = (el, v) => { el.value = v; el.dispatchEvent(new Event('input', {bubbles: true})); };
+  const scenes = () => [...document.querySelectorAll('[data-scene-input]')].map((i) => i.value);
+  const icons = () => [...document.querySelectorAll('[data-scene-icon-select]')].map((s) => s.value);
+  const fb = () => ((document.getElementById('ownScriptFeedback') || {}).textContent || '').trim();
+  try { localStorage.removeItem('mg_script_draft_v1'); } catch (e) {}
+  const btn = document.getElementById('ownScriptBtn');
+  const panel = document.getElementById('ownScriptPanel');
+  if (!btn || !panel) { out.error = 'tombol/kotak naskah tidak ada'; return JSON.stringify(out); }
+  out.checks.panelHiddenAtStart = panel.hidden;
+  btn.click();
+  await sleep(150);
+  out.checks.panelOpenAfterClick = !panel.hidden;
+  out.checks.ariaExpanded = btn.getAttribute('aria-expanded');
+  const ta = document.getElementById('ownScriptInput');
+  const label = document.querySelector('label[for="ownScriptInput"]');
+  out.checks.textarea = {max: ta ? ta.getAttribute('maxlength') : null, label: label ? label.textContent.trim() : '', placeholder: ta ? ta.getAttribute('placeholder') : ''};
+  const applyBtn = document.getElementById('ownScriptApplyBtn');
+  out.checks.applyLabel = applyBtn ? applyBtn.textContent.trim() : '';
+  out.checks.toggleHeight = Math.round(btn.getBoundingClientRect().height);
+  out.checks.applyHeight = Math.round(applyBtn.getBoundingClientRect().height);
+  out.checks.overflow360 = document.documentElement.scrollWidth - window.innerWidth;
+  out.checks.buttonLabel = btn.textContent.trim();
+
+  // 1) Enam baris pas.
+  const six = ['Stok barang sering selisih?', 'Catat setiap barang keluar', 'Pakai satu buku saja', 'Hitung ulang tiap Senin', 'Pisahkan yang paling laris', 'Coba mulai pekan ini.'].join('\\n');
+  setText(ta, six);
+  await sleep(120);
+  out.steps.draftSaved = (function () { try { return localStorage.getItem('mg_script_draft_v1') === six; } catch (e) { return false; } })();
+  applyBtn.click();
+  await sleep(450);
+  out.steps.six = {
+    scenes: scenes(),
+    icons: icons(),
+    feedback: fb(),
+    title: ((document.getElementById('activeThemeTitle') || {}).textContent || '').trim(),
+    meta: ((document.getElementById('activeThemeMeta') || {}).textContent || '').trim(),
+    foldOpen: !!document.getElementById('dailyTextFold').open
+  };
+
+  // 2) Tiga baris: adegan 3-5 kosong, Ubah teks terbuka di kolom kosong pertama.
+  setText(ta, ['Satu baris pembuka', 'Dua baris isi', 'Tiga baris penutup'].join('\\n'));
+  applyBtn.click();
+  await sleep(400);
+  out.steps.three = {
+    scenes: scenes(),
+    feedback: fb(),
+    foldOpen: !!document.getElementById('dailyTextFold').open,
+    activeId: (document.activeElement && document.activeElement.id) || ''
+  };
+
+  // 3) Kata terlarang ditolak, teks lama utuh.
+  const beforeBad = scenes();
+  setText(ta, ['Rayakan ulang tahun di kantor', 'Titik dua', 'Titik tiga'].join('\\n'));
+  applyBtn.click();
+  await sleep(350);
+  out.steps.blocked = {feedback: fb(), sameText: JSON.stringify(scenes()) === JSON.stringify(beforeBad)};
+
+  // 4) Baris lebih dari 6 kata.
+  setText(ta, ['Stok barang sering selisih?', 'Catat semua barang keluar masuk gudang setiap hari', 'Pakai satu buku saja', 'Hitung ulang tiap Senin', 'Pisahkan yang paling laris', 'Coba mulai pekan ini.'].join('\\n'));
+  applyBtn.click();
+  await sleep(400);
+  out.steps.long = {feedback: fb()};
+
+  // 5) Kelebihan kalimat tidak muat.
+  setText(ta, ['Satu dua tiga', 'Empat lima enam', 'Tujuh delapan sembilan', 'Sepuluh sebelas dua belas', 'Tiga belas empat belas', 'Lima belas enam belas', 'Tujuh belas delapan belas', 'Sembilan belas dua puluh'].join('\\n'));
+  applyBtn.click();
+  await sleep(400);
+  out.steps.leftover = {feedback: fb(), scenes: scenes()};
+
+  // 6) Label EN lengkap.
+  const enBtn = document.getElementById('langBtnEn');
+  if (enBtn) { enBtn.click(); await sleep(400); }
+  out.checks.en = {
+    button: btn.textContent.trim(),
+    apply: applyBtn.textContent.trim(),
+    label: (document.querySelector('label[for="ownScriptInput"]') || {}).textContent.trim(),
+    placeholder: ta.getAttribute('placeholder')
+  };
+  const idBtn = document.getElementById('langBtnId');
+  if (idBtn) { idBtn.click(); await sleep(300); }
+  return JSON.stringify(out);
+})()`;
+
 function newProfile() {
   // Profil unik menghindari Chrome meneruskan URL ke instance lain yang sudah jalan.
   return fs.mkdtempSync(path.join(os.tmpdir(), 'reels-smoke-'));
@@ -403,6 +491,7 @@ function runBrowserChecks() {
       let voHold = null;
       let onboarding = null;
       let paceTicks = null;
+      let ownScriptProbe = null;
       try {
         mark('attach');
         const created = await send('Target.createTarget', {url: 'about:blank'});
@@ -647,13 +736,82 @@ function runBrowserChecks() {
             }
           }
         }
+        // --- Fase 5: "Tulis naskah sendiri" (kotak naskah → 6 adegan) ---
+        mark('navigate-script');
+        const loadedScript = waitEvent('Page.loadEventFired', 30000);
+        await send('Page.navigate', {url: baseUrl}, sessionId);
+        await loadedScript;
+        let ownReady = false;
+        for (let i = 0; i < 80 && !ownReady; i += 1) {
+          const chk = await send('Runtime.evaluate', {
+            expression: "!!document.getElementById('ownScriptBtn') && !!document.getElementById('ownScriptApplyBtn') && document.querySelectorAll('[data-scene-input]').length === 6",
+            returnByValue: true,
+          }, sessionId, 15000);
+          ownReady = !!(chk.result && chk.result.value);
+          if (!ownReady) await sleep(250);
+        }
+        if (!ownReady) {
+          errors.push('naskah sendiri: tombol/kotak naskah tidak render');
+        } else {
+          mark('own-script');
+          let own = null;
+          try {
+            const res = await send('Runtime.evaluate', {expression: OWN_SCRIPT_PROBE_EXPRESSION, returnByValue: true, awaitPromise: true}, sessionId, 30000);
+            own = JSON.parse(res.result && res.result.value);
+          } catch (error) {
+            errors.push('naskah sendiri: probe gagal — ' + String(error.message || error));
+          }
+          if (own && own.error) {
+            errors.push('naskah sendiri: ' + own.error);
+          } else if (own) {
+            const c = own.checks || {};
+            const six = own.steps.six || {};
+            const three = own.steps.three || {};
+            const blocked = own.steps.blocked || {};
+            const longStep = own.steps.long || {};
+            const leftover = own.steps.leftover || {};
+            if (c.buttonLabel !== 'Tulis naskah sendiri') errors.push(`naskah sendiri: label tombol "${c.buttonLabel}"`);
+            if (!c.panelHiddenAtStart) errors.push('naskah sendiri: kotak naskah terbuka saat muat awal');
+            if (!c.panelOpenAfterClick) errors.push('naskah sendiri: kotak naskah tidak terbuka saat ditekan');
+            if (c.ariaExpanded !== 'true') errors.push('naskah sendiri: aria-expanded tidak true');
+            if (!c.textarea || c.textarea.max !== '600') errors.push('naskah sendiri: textarea tanpa maxlength 600');
+            if (!c.textarea || c.textarea.label !== 'Tempel atau tulis naskahmu') errors.push(`naskah sendiri: label textarea "${c.textarea && c.textarea.label}"`);
+            if (!c.textarea || !/Satu kalimat per baris/.test(c.textarea.placeholder || '')) errors.push('naskah sendiri: contoh isi placeholder tidak ada');
+            if (c.applyLabel !== 'Jadikan video') errors.push(`naskah sendiri: label tombol "${c.applyLabel}"`);
+            if (c.toggleHeight < 44) errors.push(`naskah sendiri: tombol naskah cuma ${c.toggleHeight}px`);
+            if (c.applyHeight < 44) errors.push(`naskah sendiri: tombol Jadikan video cuma ${c.applyHeight}px`);
+            if (c.overflow360 > 1) errors.push(`naskah sendiri: melebar keluar 360px (${c.overflow360}px)`);
+            if (!own.steps.draftSaved) errors.push('naskah sendiri: draf tidak tersimpan di mg_script_draft_v1');
+            const wantSix = ['Stok barang sering selisih?', 'Catat setiap barang keluar', 'Pakai satu buku saja', 'Hitung ulang tiap Senin', 'Pisahkan yang paling laris', 'Coba mulai pekan ini.'];
+            if (JSON.stringify(six.scenes) !== JSON.stringify(wantSix)) errors.push('naskah sendiri: 6 kolom tidak sesuai naskah (' + JSON.stringify(six.scenes) + ')');
+            if (six.feedback !== 'Naskahmu jadi 6 adegan.') errors.push(`naskah sendiri: pesan 6 adegan "${six.feedback}"`);
+            if (six.title !== wantSix[0]) errors.push(`naskah sendiri: judul tema aktif "${six.title}"`);
+            if (!six.icons || six.icons.length !== 6 || six.icons.some((v) => !v)) errors.push('naskah sendiri: ikon otomatis tidak terisi semua');
+            if (six.foldOpen) errors.push('naskah sendiri: Ubah teks terbuka padahal 6 adegan lengkap');
+            if (!/Adegan 3, 4, dan 5 masih kosong\. Isi di Ubah teks\./.test(three.feedback || '')) errors.push(`naskah sendiri: pesan adegan kosong "${three.feedback}"`);
+            if (three.scenes && (three.scenes[2] || three.scenes[3] || three.scenes[4])) errors.push('naskah sendiri: adegan kosong diisi karangan');
+            if (three.scenes && three.scenes[5] !== 'Tiga baris penutup') errors.push('naskah sendiri: baris terakhir bukan penutup');
+            if (!three.foldOpen) errors.push('naskah sendiri: Ubah teks tidak terbuka saat ada yang kosong');
+            if (three.activeId !== 'inputScene2') errors.push(`naskah sendiri: fokus tidak di kolom kosong pertama ("${three.activeId}")`);
+            if (blocked.sameText !== true) errors.push('naskah sendiri: kata terlarang mengubah teks lama');
+            if (!/tidak sesuai panduan aplikasi|sesuai panduan aplikasi/.test(blocked.feedback || '')) errors.push(`naskah sendiri: pesan tolak kata terlarang "${blocked.feedback}"`);
+            if (!/Adegan 2 terlalu panjang untuk dibaca\. Ringkas di Ubah teks\./.test(longStep.feedback || '')) errors.push(`naskah sendiri: pesan terlalu panjang "${longStep.feedback}"`);
+            if (!/2 kalimat tidak muat: /.test(leftover.feedback || '')) errors.push(`naskah sendiri: pesan sisa kalimat "${leftover.feedback}"`);
+            const enLabels = c.en || {};
+            if (enLabels.button !== 'Write your own script') errors.push(`naskah sendiri: label EN tombol "${enLabels.button}"`);
+            if (enLabels.apply !== 'Make video') errors.push(`naskah sendiri: label EN tombol utama "${enLabels.apply}"`);
+            if (enLabels.label !== 'Paste or write your script') errors.push(`naskah sendiri: label EN textarea "${enLabels.label}"`);
+            if (!/One sentence per line/.test(enLabels.placeholder || '')) errors.push('naskah sendiri: contoh isi EN tidak ada');
+            ownScriptProbe = own;
+          }
+        }
         if (pageErrors.length) {
           for (const text of pageErrors.slice(0, 5)) errors.push('error JS: ' + text);
         }
       } catch (error) {
         errors.push('smoke: ' + String(error.message || error));
       }
-      finish({errors, optionCount, frameCount, voUx, voHold, onboarding, paceTicks});
+      finish({errors, optionCount, frameCount, voUx, voHold, onboarding, paceTicks, ownScriptProbe});
     })();
   });
 }

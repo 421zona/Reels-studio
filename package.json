@@ -17,7 +17,8 @@
     "vo-pacing-test": "node scripts/vo-pacing-test.mjs",
     "picture-test": "node scripts/picture-test.mjs",
     "security-audit": "node scripts/security-audit.mjs",
-    "script-test": "node scripts/split-script-test.mjs"
+    "script-test": "node scripts/split-script-test.mjs",
+    "frame-hash": "node scripts/frame-hash.mjs"
   },
   "dependencies": {
     "mp4-muxer": "^5.2.2"

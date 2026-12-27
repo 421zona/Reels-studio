@@ -502,6 +502,31 @@
                 </svg>
                 <span data-i18n="buttons.surpriseMe">Acak Ide ✨</span>
               </button>
+              <button type="button" class="btn btn-secondary own-script-toggle" id="ownScriptBtn" aria-expanded="false" aria-controls="ownScriptPanel">
+                <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M4 5h16" />
+                  <path d="M4 10h16" />
+                  <path d="M4 15h10" />
+                  <path d="M15.5 19.5l4-4" />
+                </svg>
+                <span data-i18n="buttons.writeOwnScript">Tulis naskah sendiri</span>
+              </button>
+              <div class="own-script-panel" id="ownScriptPanel" hidden>
+                <label class="field-label" for="ownScriptInput" data-i18n="studio.ownScriptLabel">Tempel atau tulis naskahmu</label>
+                <textarea
+                  class="field-input own-script-input"
+                  id="ownScriptInput"
+                  rows="6"
+                  maxlength="600"
+                  spellcheck="false"
+                  data-i18n-placeholder="studio.ownScriptPlaceholder"
+                  placeholder="Satu kalimat per baris. Baris pertama jadi pembuka, baris terakhir jadi penutup."
+                ></textarea>
+                <button type="button" class="btn btn-primary own-script-apply" id="ownScriptApplyBtn">
+                  <span data-i18n="buttons.makeVideoFromScript">Jadikan video</span>
+                </button>
+                <p class="own-script-feedback" id="ownScriptFeedback" role="status" aria-live="polite"></p>
+              </div>
 
                 <p class="theme-feedback" id="themeFeedback" role="status" aria-live="polite"></p>
                 </div>
