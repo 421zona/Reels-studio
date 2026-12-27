@@ -5974,6 +5974,18 @@ body.is-exporting-video .scrubber-row {
   transition: width 120ms linear;
 }
 
+.video-progress-hint {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.35;
+  color: var(--ink-muted);
+}
+
+.video-progress-hint.is-paused {
+  color: #B42318;
+  font-weight: 600;
+}
+
 .export-check-banner {
   display: none;
   flex-direction: column;
@@ -6173,6 +6185,19 @@ body.is-exporting-video .scrubber-row {
 
 .video-result-share-note.is-error {
   color: #B42318;
+}
+
+.video-result-wake-warning {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.35;
+  color: #B42318;
+  font-weight: 600;
+  order: 2;
+}
+
+.video-result-wake-warning[hidden] {
+  display: none;
 }
 
 .video-feedback-actions .btn-copy-caption .btn-icon,

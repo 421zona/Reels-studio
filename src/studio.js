@@ -4,6 +4,7 @@ import {normalizeCaptionPlatform, getCaptionPlatformTagCount, mapThemeGroupToTag
 import {renderMixedVideoAudioBuffer as renderMixedExportAudio} from './export/audio-mix.js';
 import {exportVideoViaWebCodecs as exportVideoWebCodecs} from './export/webcodecs.js';
 import {exportVideoViaMediaRecorder as exportVideoRecorder} from './export/mediarecorder.js';
+import {createExportWakeLock} from './export/wakelock.js';
 import {MOTION_PRESET_ORDER, getMotionPreset, kineticWordState, smoothCameraState, maskRevealProgress, glitchState, applyGlitchPost} from './motion/presets.js';
 import {syncMotionPreview, pulseMotionPreview} from './motion/preview.js';
 import {drawStyleBackdropFx, drawStyleIconDecor, drawStyleWordText} from './motion/styles.js';
@@ -1284,6 +1285,8 @@ import {splitScriptToScenes} from './lib/split-script.js';
           videoProgressText = document.getElementById('videoProgressText');
           videoProgressPct = document.getElementById('videoProgressPct');
           videoProgressFill = document.getElementById('videoProgressFill');
+          videoProgressHint = document.getElementById('videoProgressHint');
+          videoResultWakeWarning = document.getElementById('videoResultWakeWarning');
           cancelVideoExportBtn = document.getElementById('cancelVideoExportBtn');
           videoFeedback = document.getElementById('videoFeedback');
           videoFeedbackText = document.getElementById('videoFeedbackText');
@@ -6769,6 +6772,11 @@ import {splitScriptToScenes} from './lib/split-script.js';
         var isExportingVideo = false;
         var cancelVideoRequested = false;
         var activeMediaRecorder = null;
+        var exportUsedMediaRecorder = false;
+        var exportHintPaused = false;
+        var exportWakeLock = createExportWakeLock({ navigator: typeof navigator !== 'undefined' ? navigator : null, document: typeof document !== 'undefined' ? document : null });
+        var videoProgressHint = null;
+        var videoResultWakeWarning = null;
         var lastVideoBlobUrl = '';
         var activeResultBlob = null;
         var uploadedNarrationBuffer = null;
@@ -6960,6 +6968,15 @@ import {splitScriptToScenes} from './lib/split-script.js';
             copyCaptionLabel.textContent = t('buttons.copyCaptionFull') || 'Salin Caption Lengkap';
           }
           setResultShareNote('');
+          if (videoResultWakeWarning) {
+            if (options.warnInterrupted) {
+              videoResultWakeWarning.textContent = t('resultCard.mediaRecorderInterrupted') || 'Videonya mungkin terputus. Coba buat ulang.';
+              videoResultWakeWarning.removeAttribute('hidden');
+            } else {
+              videoResultWakeWarning.textContent = '';
+              videoResultWakeWarning.setAttribute('hidden', '');
+            }
+          }
           syncShareResultButton();
           updateResultDownloadState(alreadyDownloaded, !!options.showFileName);
 
@@ -6994,11 +7011,36 @@ import {splitScriptToScenes} from './lib/split-script.js';
           if (videoResultSavedFile) {
             videoResultSavedFile.classList.remove('is-visible');
           }
+          if (videoResultWakeWarning) {
+            videoResultWakeWarning.textContent = '';
+            videoResultWakeWarning.setAttribute('hidden', '');
+          }
           if (stageColumn) {
             stageColumn.classList.remove('has-video-feedback');
             scheduleStageScale();
             setTimeout(updateStageScale, 210);
           }
+        }
+
+        function syncExportProgressHint() {
+          if (!videoProgressHint) return;
+          if (exportHintPaused) {
+            videoProgressHint.textContent = t('export.keepScreenOpenPaused') || 'Sempat berhenti karena pindah aplikasi. Dilanjutkan lagi.';
+          } else {
+            videoProgressHint.textContent = t('export.keepScreenOpen') || 'Biarkan halaman ini terbuka sampai selesai.';
+          }
+          setClassState(videoProgressHint, 'is-paused', !!exportHintPaused);
+        }
+
+        function handleExportVisibilityChange() {
+          if (!isExportingVideo && !exportWakeLock.isActive()) return;
+          if (document.visibilityState === 'hidden') {
+            exportHintPaused = true;
+            syncExportProgressHint();
+          }
+        }
+        if (typeof document !== 'undefined' && document.addEventListener) {
+          document.addEventListener('visibilitychange', handleExportVisibilityChange);
         }
 
         function setVideoProgressUI(visible, label, pct) {
@@ -7009,6 +7051,7 @@ import {splitScriptToScenes} from './lib/split-script.js';
           if (videoProgressText && label) videoProgressText.textContent = label;
           if (videoProgressPct) videoProgressPct.textContent = clamped + '%';
           if (videoProgressFill) videoProgressFill.style.width = clamped + '%';
+          if (visible) syncExportProgressHint();
         }
 
         function clearUploadedNarrationState() {
@@ -8521,6 +8564,7 @@ import {splitScriptToScenes} from './lib/split-script.js';
 
         // MediaRecorder Export: Awaits audioContext.resume(), routes ALL foley + user narration (via MediaElementAudioSourceNode) to audioDest = createMediaStreamDestination(), combines with canvas.captureStream(30), and records with audioBitsPerSecond: 128000
         function exportVideoViaMediaRecorder(format, resumePromise) {
+          exportUsedMediaRecorder = true;
           return exportVideoRecorder({
             format: format,
             resumePromise: resumePromise,
@@ -8571,6 +8615,7 @@ import {splitScriptToScenes} from './lib/split-script.js';
           if (exportWebmBtn) exportWebmBtn.disabled = false;
           if (exportVideoLabel) exportVideoLabel.textContent = t('buttons.downloadMp4') || 'Unduh MP4';
           if (exportWebmLabel) exportWebmLabel.textContent = t('buttons.exportWebm') || 'Alternatif .WebM';
+          exportWakeLock.stop();
           setVideoProgressUI(false, '', 0);
           lastAppliedScale = -1;
           updateStageScale();
@@ -8591,6 +8636,9 @@ import {splitScriptToScenes} from './lib/split-script.js';
           var wantWebm = mode === 'webm';
           isExportingVideo = true;
           cancelVideoRequested = false;
+          exportUsedMediaRecorder = false;
+          exportHintPaused = false;
+          exportWakeLock.start();
           hideVideoFeedback();
 
           // Hide all control panels cleanly while recording/rendering video
@@ -8650,6 +8698,8 @@ import {splitScriptToScenes} from './lib/split-script.js';
               return;
             }
             setVideoProgressUI(true, t('export.downloadingVideo') || 'Mengunduh video...', 100);
+            var wakeInterrupted = exportWakeLock.wasHidden();
+            var usedMediaRecorder = exportUsedMediaRecorder;
             var fileName = buildVideoFileName(result.ext);
             if (lastVideoBlobUrl && typeof URL !== 'undefined' && typeof URL.revokeObjectURL === 'function') {
               try { URL.revokeObjectURL(lastVideoBlobUrl); } catch (_) {}
@@ -8677,7 +8727,8 @@ import {splitScriptToScenes} from './lib/split-script.js';
               fileName: fileName,
               ext: result.ext,
               signature: contentSig,
-              alreadyDownloaded: alreadyDownloadedBefore
+              alreadyDownloaded: alreadyDownloadedBefore,
+              warnInterrupted: usedMediaRecorder && wakeInterrupted
             });
             // Kalau video ini bagian dari antrean hari ini, tandai otomatis selesai.
             if (typeof window.__markWeeklyDone === 'function') window.__markWeeklyDone();
@@ -11971,7 +12022,7 @@ import {splitScriptToScenes} from './lib/split-script.js';
             }
             var blobUrl = URL.createObjectURL(blob);
             lastVideoBlobUrl = blobUrl;
-            showVideoReadyCard({ blob: blob, blobUrl: blobUrl, fileName: fileName, ext: ext, signature: 'debug-result', alreadyDownloaded: true });
+            showVideoReadyCard({ blob: blob, blobUrl: blobUrl, fileName: fileName, ext: ext, signature: 'debug-result', alreadyDownloaded: true, warnInterrupted: !!opts.warnInterrupted });
             return { fileName: fileName, size: blob.size, type: blob.type };
           };
           window.__debugResultShareState = function () {
@@ -11992,10 +12043,27 @@ import {splitScriptToScenes} from './lib/split-script.js';
               blobType: activeResultBlob ? activeResultBlob.type : '',
               note: resultShareNote && !resultShareNote.hasAttribute('hidden') ? resultShareNote.textContent : '',
               noteError: !!(resultShareNote && resultShareNote.classList.contains('is-error')),
+              wakeWarning: videoResultWakeWarning && !videoResultWakeWarning.hasAttribute('hidden') ? videoResultWakeWarning.textContent : '',
               overflow: document.documentElement.scrollWidth - innerWidth
             };
           };
           window.__debugHideResultCard = hideVideoFeedback;
+          window.__debugWakeLockStart = function () { exportWakeLock.start(); syncExportProgressHint(); return true; };
+          window.__debugWakeLockStop = function () { exportWakeLock.stop(); return true; };
+          window.__debugWakeLockState = function () {
+            return {
+              held: exportWakeLock.isHeld(),
+              wasHidden: exportWakeLock.wasHidden(),
+              paused: exportHintPaused,
+              hint: videoProgressHint ? videoProgressHint.textContent : '',
+              hintVisible: !!(videoProgressHint && getComputedStyle(videoProgressHint).display !== 'none')
+            };
+          };
+          window.__debugShowExportProgress = function (label, pct) {
+            setVideoProgressUI(true, label || t('export.renderingMp4') || 'Merender video MP4 (1080\u00D71920)...', pct || 42);
+            return true;
+          };
+          window.__debugHideExportProgress = function () { setVideoProgressUI(false, '', 0); return true; };
           window.__debugCaption = function (platform, lang) {
             return buildPostingCaption(null, lang || currentLang, platform || 'instagram');
           };

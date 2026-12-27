@@ -444,6 +444,62 @@ const SHARE_PROBE_EXPRESSION = `(async () => {
   return JSON.stringify(out);
 })()`;
 
+const WAKE_LOCK_PROBE_EXPRESSION = `(async () => {
+  const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+  const out = {checks: {}, errors: []};
+  let requests = 0;
+  let released = 0;
+  let vis = 'visible';
+  try {
+    Object.defineProperty(navigator, 'wakeLock', {configurable: true, value: {
+      request: (type) => {
+        requests += 1;
+        if (type !== 'screen') out.errors.push('bukan screen: ' + type);
+        return Promise.resolve({release: () => { released += 1; return Promise.resolve(); }, addEventListener: () => {}});
+      }
+    }});
+    Object.defineProperty(document, 'visibilityState', {configurable: true, get: () => vis});
+  } catch (e) { out.errors.push('mock gagal: ' + String(e)); }
+  window.__debugShowExportProgress('Merender video MP4 (1080×1920)...', 42);
+  await sleep(60);
+  out.checks.hint = window.__debugWakeLockState();
+  window.__debugWakeLockStart();
+  await sleep(60);
+  out.checks.afterStart = {requests: requests, released: released, state: window.__debugWakeLockState()};
+  window.__debugWakeLockStop();
+  await sleep(50);
+  out.checks.afterCancel = {requests: requests, released: released, state: window.__debugWakeLockState()};
+  window.__debugWakeLockStart();
+  await sleep(60);
+  vis = 'hidden';
+  document.dispatchEvent(new Event('visibilitychange'));
+  await sleep(40);
+  out.checks.afterHidden = window.__debugWakeLockState();
+  vis = 'visible';
+  document.dispatchEvent(new Event('visibilitychange'));
+  await sleep(70);
+  out.checks.afterVisible = {requests: requests, released: released, state: window.__debugWakeLockState()};
+  window.__debugWakeLockStop();
+  await sleep(50);
+  out.checks.afterStop = {requests: requests, released: released};
+  try { Object.defineProperty(navigator, 'wakeLock', {configurable: true, value: undefined}); }
+  catch (e) { out.errors.push('hapus mock gagal: ' + String(e)); }
+  window.__debugWakeLockStart();
+  window.__debugWakeLockStop();
+  await sleep(40);
+  out.checks.withoutSupport = {ok: true};
+  window.__debugHideExportProgress();
+  window.__debugShowResultCard({ext: 'mp4', fileName: 'reel-uji.mp4', warnInterrupted: true});
+  await sleep(60);
+  out.checks.warn = window.__debugResultShareState();
+  window.__debugHideResultCard();
+  window.__debugShowResultCard({ext: 'mp4', fileName: 'reel-uji.mp4'});
+  await sleep(60);
+  out.checks.noWarn = window.__debugResultShareState();
+  window.__debugHideResultCard();
+  return JSON.stringify(out);
+})()`;
+
 function newProfile() {
   // Profil unik menghindari Chrome meneruskan URL ke instance lain yang sudah jalan.
   return fs.mkdtempSync(path.join(os.tmpdir(), 'reels-smoke-'));
@@ -576,6 +632,7 @@ function runBrowserChecks() {
       let ownScriptProbe = null;
       let shareProbe = null;
       let share360 = null;
+      let wakeProbe = null;
       try {
         mark('attach');
         const created = await send('Target.createTarget', {url: 'about:blank'});
@@ -966,13 +1023,38 @@ function runBrowserChecks() {
             if (share360.overflow > 1) errors.push(`bagikan video 360: melebar keluar 360px (${share360.overflow}px)`);
           }
         }
+        // --- Fase 7: Wake Lock layar saat ekspor (wakeLock tiruan) ---
+        mark('wake-lock');
+        try {
+          const res = await send('Runtime.evaluate', {returnByValue: true, awaitPromise: true, expression: WAKE_LOCK_PROBE_EXPRESSION}, sessionId, 30000);
+          wakeProbe = JSON.parse(res.result && res.result.value);
+        } catch (error) {
+          errors.push('wake lock: probe gagal — ' + String(error.message || error));
+        }
+        if (wakeProbe) {
+          const c = wakeProbe.checks || {};
+          if (wakeProbe.errors && wakeProbe.errors.length) errors.push('wake lock: ' + wakeProbe.errors.join('; '));
+          if (!c.hint || !/Biarkan halaman ini terbuka sampai selesai\./.test(c.hint.hint || '')) errors.push(`wake lock: baris tetap tidak muncul (\"${c.hint && c.hint.hint}\")`);
+          if (c.hint && !c.hint.hintVisible) errors.push('wake lock: baris tetap tidak terlihat saat progres tampil');
+          if (!c.afterStart || c.afterStart.requests !== 1) errors.push(`wake lock: tidak diminta sekali saat mulai (${c.afterStart && c.afterStart.requests})`);
+          if (!c.afterStart || !c.afterStart.state.held) errors.push('wake lock: tidak dipegang setelah mulai');
+          if (!c.afterCancel || c.afterCancel.released !== 1) errors.push(`wake lock: tidak dilepas saat batal (${c.afterCancel && c.afterCancel.released})`);
+          if (!c.afterHidden || !c.afterHidden.paused) errors.push('wake lock: baris tidak berubah saat halaman tersembunyi');
+          if (!c.afterHidden || !/Sempat berhenti karena pindah aplikasi\. Dilanjutkan lagi\./.test(c.afterHidden.hint || '')) errors.push(`wake lock: teks jeda salah (\"${c.afterHidden && c.afterHidden.hint}\")`);
+          if (!c.afterVisible || c.afterVisible.requests !== 3) errors.push(`wake lock: tidak diminta lagi setelah visibilitychange (${c.afterVisible && c.afterVisible.requests})`);
+          if (!c.afterVisible || !c.afterVisible.state.held) errors.push('wake lock: tidak dipegang lagi setelah kembali terlihat');
+          if (!c.afterStop || c.afterStop.released !== 3) errors.push(`wake lock: tidak dilepas saat selesai (${c.afterStop && c.afterStop.released})`);
+          if (!c.withoutSupport || !c.withoutSupport.ok) errors.push('wake lock: ekspor terganggu tanpa dukungan wakeLock');
+          if (!c.warn || c.warn.wakeWarning !== 'Videonya mungkin terputus. Coba buat ulang.') errors.push(`wake lock: peringatan MediaRecorder tidak tampil (\"${c.warn && c.warn.wakeWarning}\")`);
+          if (c.noWarn && c.noWarn.wakeWarning) errors.push('wake lock: peringatan muncul padahal tidak terputus');
+        }
         if (pageErrors.length) {
           for (const text of pageErrors.slice(0, 5)) errors.push('error JS: ' + text);
         }
       } catch (error) {
         errors.push('smoke: ' + String(error.message || error));
       }
-      finish({errors, optionCount, frameCount, voUx, voHold, onboarding, paceTicks, ownScriptProbe, shareProbe, share360});
+      finish({errors, optionCount, frameCount, voUx, voHold, onboarding, paceTicks, ownScriptProbe, shareProbe, share360, wakeProbe});
     })();
   });
 }

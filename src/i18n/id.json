@@ -280,7 +280,8 @@
     "dismissAria": "Tutup kartu hasil",
     "openAdvanced": "Ingin ubah teks atau tambah suara sendiri? Buka Atur Lanjutan",
     "shareCaptionCopied": "Caption disalin. Tempel setelah memilih aplikasi.",
-    "shareFailed": "Belum bisa dibagikan. Pakai Unduh ulang."
+    "shareFailed": "Belum bisa dibagikan. Pakai Unduh ulang.",
+    "mediaRecorderInterrupted": "Videonya mungkin terputus. Coba buat ulang."
   },
   "exportCheck": {
     "title": "Periksa cepat sebelum unduh:",
@@ -316,6 +317,8 @@
     "narrationUnsupported": "Browser tidak dapat membaca file audio narasi.",
     "narrationLoading": "Memuat narasi...",
     "narrationReadError": "File audio narasi tidak dapat dibaca. Gunakan format MP3, M4A, atau WAV.",
+    "keepScreenOpen": "Biarkan halaman ini terbuka sampai selesai.",
+    "keepScreenOpenPaused": "Sempat berhenti karena pindah aplikasi. Dilanjutkan lagi.",
     "secShort": "dtk",
     "secLong": "detik",
     "etaRemaining": "sisa ±{sec} dtk"

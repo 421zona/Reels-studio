@@ -280,7 +280,8 @@
     "dismissAria": "Close result card",
     "openAdvanced": "Want to edit text or add your own voice? Open Advanced Settings",
     "shareCaptionCopied": "Caption copied. Paste it after choosing an app.",
-    "shareFailed": "Couldn't share yet. Use Download again."
+    "shareFailed": "Could not share yet. Use Download again.",
+    "mediaRecorderInterrupted": "The video may be cut off. Try making it again."
   },
   "exportCheck": {
     "title": "Quick check before downloading:",
@@ -316,6 +317,8 @@
     "narrationUnsupported": "This browser cannot read voiceover audio files.",
     "narrationLoading": "Loading voiceover...",
     "narrationReadError": "Could not decode audio file. Please use MP3, M4A, or WAV.",
+    "keepScreenOpen": "Keep this page open until it finishes.",
+    "keepScreenOpenPaused": "It paused while you switched apps. Resumed again.",
     "secShort": "s",
     "secLong": "secs",
     "etaRemaining": "±{sec}s left"
