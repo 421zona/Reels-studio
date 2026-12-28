@@ -334,7 +334,12 @@ const OWN_SCRIPT_PROBE_EXPRESSION = `(async () => {
   setText(ta, ['Rayakan ulang tahun di kantor', 'Titik dua', 'Titik tiga'].join('\\n'));
   applyBtn.click();
   await sleep(350);
-  out.steps.blocked = {feedback: fb(), sameText: JSON.stringify(scenes()) === JSON.stringify(beforeBad)};
+  out.steps.blocked = {
+    feedback: fb(),
+    sameText: JSON.stringify(scenes()) === JSON.stringify(beforeBad),
+    guideOpen: !!(document.getElementById('ownScriptGuide') || {}).open,
+    guideTitle: ((document.querySelector('#ownScriptGuide summary') || {}).textContent || '').trim()
+  };
 
   // 4) Baris lebih dari 6 kata.
   setText(ta, ['Stok barang sering selisih?', 'Catat semua barang keluar masuk gudang setiap hari', 'Pakai satu buku saja', 'Hitung ulang tiap Senin', 'Pisahkan yang paling laris', 'Coba mulai pekan ini.'].join('\\n'));
@@ -992,7 +997,10 @@ function runBrowserChecks() {
             if (!three.foldOpen) errors.push('naskah sendiri: Ubah teks tidak terbuka saat ada yang kosong');
             if (three.activeId !== 'inputScene2') errors.push(`naskah sendiri: fokus tidak di kolom kosong pertama ("${three.activeId}")`);
             if (blocked.sameText !== true) errors.push('naskah sendiri: kata terlarang mengubah teks lama');
-            if (!/tidak sesuai panduan aplikasi|sesuai panduan aplikasi/.test(blocked.feedback || '')) errors.push(`naskah sendiri: pesan tolak kata terlarang "${blocked.feedback}"`);
+            if (!/Kata “ulang tahun” tidak bisa dipakai/.test(blocked.feedback || '')) errors.push(`naskah sendiri: pesan tidak menyebut kata terlarang "${blocked.feedback}"`);
+            if (!/Panduan lengkap ada di bawah kotak naskah/.test(blocked.feedback || '')) errors.push(`naskah sendiri: pesan tidak menunjuk panduan "${blocked.feedback}"`);
+            if (blocked.guideOpen !== true) errors.push('naskah sendiri: panduan kata terlarang tidak terbuka saat ditolak');
+            if (!/Panduan: kata yang tidak bisa dipakai/.test(blocked.guideTitle || '')) errors.push(`naskah sendiri: judul panduan "${blocked.guideTitle}"`);
             if (!/Adegan 2 terlalu panjang untuk dibaca\. Ringkas di Ubah teks\./.test(longStep.feedback || '')) errors.push(`naskah sendiri: pesan terlalu panjang "${longStep.feedback}"`);
             if (!/2 kalimat tidak muat: /.test(leftover.feedback || '')) errors.push(`naskah sendiri: pesan sisa kalimat "${leftover.feedback}"`);
             const enLabels = c.en || {};

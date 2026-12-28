@@ -218,7 +218,12 @@ import {splitScriptToScenes} from './lib/split-script.js';
           return tr || canonicalStatus;
         }
 
-        function getShariaBlockMsg(langOverride) {
+        function getShariaBlockMsg(langOverride, terms) {
+          var list = Array.isArray(terms) ? terms.join(', ') : '';
+          if (list) {
+            var withTerms = t('sharia.blockMsgTerms', { terms: list }, langOverride);
+            if (withTerms) return withTerms;
+          }
           return t('sharia.blockMsg', null, langOverride) || SHARIA_BLOCK_MSG;
         }
 
@@ -3811,6 +3816,12 @@ import {splitScriptToScenes} from './lib/split-script.js';
           if (!el) return;
           el.textContent = message || '';
           setClassState(el, 'is-warn', !!isWarn);
+          if (!isWarn) setOwnScriptGuideOpen(false);
+        }
+
+        function setOwnScriptGuideOpen(open) {
+          var guide = document.getElementById('ownScriptGuide');
+          if (guide) guide.open = !!open;
         }
 
         function saveOwnScriptDraft(value) {
@@ -3862,9 +3873,10 @@ import {splitScriptToScenes} from './lib/split-script.js';
           var blocked = findShariaForbiddenTerms(raw);
           if (blocked.length > 0) {
             shariaBlockedAttemptCount += 1;
-            var blockedMsg = getShariaBlockMsg();
+            var blockedMsg = t('studio.ownScriptBlocked', { terms: blocked.join(', ') })
+              || ('Kata \u201C' + blocked.join(', ') + '\u201D tidak bisa dipakai. Lihat panduan di bawah kotak naskah.');
             setOwnScriptFeedback(blockedMsg, true);
-            showThemeFeedback(blockedMsg, true, 5200);
+            setOwnScriptGuideOpen(true);
             renderShariaQcReport();
             return;
           }
@@ -5312,7 +5324,7 @@ import {splitScriptToScenes} from './lib/split-script.js';
           var blockedSave = findShariaForbiddenTerms(allSaveText);
           if (blockedSave.length > 0) {
             shariaBlockedAttemptCount += 1;
-            var blockMsg = getShariaBlockMsg();
+            var blockMsg = getShariaBlockMsg(null, blockedSave);
             showCustomThemeComplianceNotice(blockMsg);
             showThemeFeedback(blockMsg, true, 5200);
             renderShariaQcReport();
@@ -5372,7 +5384,7 @@ import {splitScriptToScenes} from './lib/split-script.js';
           var blockedTerms = findShariaForbiddenTerms(typed);
           if (blockedTerms.length > 0) {
             shariaBlockedAttemptCount += 1;
-            var blockMsg = getShariaBlockMsg();
+            var blockMsg = getShariaBlockMsg(null, blockedTerms);
             showCustomThemeComplianceNotice(blockMsg);
             showThemeFeedback(blockMsg, true, 5200);
             renderShariaQcReport();

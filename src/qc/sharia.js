@@ -34,8 +34,16 @@ export function findShariaForbiddenTerms(text) {
   var hits = [];
   for (var i = 0; i < SHARIA_FORBIDDEN_TERMS.length; i++) {
     var term = SHARIA_FORBIDDEN_TERMS[i];
+    // Bentuk penolakan ("tanpa musik", "no music") bukan pelanggaran. Buang
+    // hanya bila kata negasinya menempel langsung di depan istilah.
+    var negated = new RegExp(
+      '(^|[^a-z0-9])(?:tanpa|bukan|no|without|bebas|anti|tidak\\s+(?:ada|pakai|mau|ingin)|gak\\s+(?:ada|pakai)|nggak\\s+(?:ada|pakai)|ga\\s+(?:ada|pakai))\\s+'
+      + escapeRegexLite(term) + '($|[^a-z0-9])',
+      'gi'
+    );
+    var check = src.replace(negated, ' ');
     var re = new RegExp('(^|[^a-z0-9])' + escapeRegexLite(term) + '($|[^a-z0-9])', 'i');
-    if (re.test(src)) {
+    if (re.test(check)) {
       hits.push(term);
     }
   }

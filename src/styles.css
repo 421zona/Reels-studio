@@ -3931,6 +3931,34 @@ body.is-record-mode .stage-placeholder {
   font-weight: 600;
 }
 
+.own-script-guide {
+  margin-top: 4px;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--ink-muted);
+}
+
+.own-script-guide summary {
+  cursor: pointer;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.own-script-guide-body {
+  padding-top: 4px;
+}
+
+.own-script-guide-note {
+  margin: 0 0 6px;
+}
+
+.own-script-guide-list {
+  margin: 0;
+  padding-left: 18px;
+  display: grid;
+  gap: 2px;
+}
+
 .surprise-chip-row {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
