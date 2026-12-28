@@ -1,5 +1,5 @@
 /* Reel Studio Service Worker — safe app-shell caching with relative paths for GitHub Pages */
-var CACHE_VERSION = 'reel-studio-v3';
+var CACHE_VERSION = 'reel-studio-v4';
 var SHELL_CACHE = CACHE_VERSION + '-shell';
 var STATIC_CACHE = CACHE_VERSION + '-static';
 
@@ -141,7 +141,8 @@ self.addEventListener('activate', function (event) {
     caches.keys().then(function (keys) {
       return Promise.all(
         keys.map(function (key) {
-          if (key !== SHELL_CACHE && key !== STATIC_CACHE) {
+          // Aplikasi lain di alamat yang sama berbagi Cache Storage: hapus milik sendiri saja.
+          if (key.indexOf('reel-studio-') === 0 && key !== SHELL_CACHE && key !== STATIC_CACHE) {
             return caches.delete(key);
           }
           return null;
