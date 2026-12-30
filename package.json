@@ -20,7 +20,8 @@
     "sw-cache-test": "node scripts/sw-cache-test.mjs",
     "script-test": "node scripts/split-script-test.mjs",
     "sharia-test": "node scripts/sharia-test.mjs",
-    "frame-hash": "node scripts/frame-hash.mjs"
+    "frame-hash": "node scripts/frame-hash.mjs",
+    "frame-hash:update": "node scripts/frame-hash.mjs --update-baseline --build"
   },
   "dependencies": {
     "mp4-muxer": "^5.2.2"

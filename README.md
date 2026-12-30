@@ -100,6 +100,8 @@ npm run build      # Bangun folder dist/ siap deploy ke GitHub Pages
 npm run verify     # Cek CSP, hash bootstrap, SRI, https, dan kebocoran kredensial
 npm run smoke      # Uji runtime dist/ via Chrome headless (CHROME_BIN jika tidak di PATH; SMOKE_SANDBOX=1 untuk sandbox)
 npm run picture-test # Uji pembaca naskah & cue gambar (tanpa browser)
+npm run frame-hash # Bandingkan hasil render 6 titik waktu dengan baseline (scripts/frame-hash-baseline.json); beda = gagal
+npm run frame-hash:update # Build ulang lalu tulis ulang baseline (hanya bila perubahan hasil ekspor disengaja)
 npm run dev        # Jalankan mode pengembangan di http://localhost:3000
 npm run preview    # Uji hasil build produksi secara lokal
 ```

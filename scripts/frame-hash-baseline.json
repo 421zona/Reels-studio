@@ -1,0 +1,35 @@
+{
+  "commit": "9fd277c84e50e999463e8ec8c20cc0675f519fc2",
+  "frames": [
+    {
+      "ms": 0,
+      "sha256": "045ccd2f609272a678c9b619a03f4a54e9f75ec88c0602fc2ae721a6f7bbc95d",
+      "bytes": 168572
+    },
+    {
+      "ms": 3000,
+      "sha256": "e7d49b077a998881c97fb190e9837beeab3fadd1c871a1c9df26ebef90428976",
+      "bytes": 142289
+    },
+    {
+      "ms": 7000,
+      "sha256": "58f76d5ad1fd90bc42faa86e58e5ac8bc6bd6b4754f56faf7e4c2c211cf63353",
+      "bytes": 146175
+    },
+    {
+      "ms": 10000,
+      "sha256": "fd84e5adae441ee16f338daf723421910db629fdd133a8a5e459eb25a3d5a038",
+      "bytes": 232490
+    },
+    {
+      "ms": 14400,
+      "sha256": "e137492f328d1e21ffc2fa1238226494a3c397976787d07e0b5c90a44cd32421",
+      "bytes": 163147
+    },
+    {
+      "ms": 19500,
+      "sha256": "42eaae45f24f1ef5a809bf6a05c8afbcdaae077eb0fc12901e458344af6cc1b9",
+      "bytes": 158388
+    }
+  ]
+}

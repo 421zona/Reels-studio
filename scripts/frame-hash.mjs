@@ -1,9 +1,14 @@
-// Cetak sha256 PNG hasil __renderDebugFrame untuk 6 titik waktu, supaya bisa
-// dibandingkan sebelum/sesudah refactor: perilaku ekspor harus identik.
+// Bandingkan sha256 PNG hasil __renderDebugFrame untuk 6 titik waktu dengan
+// baseline tersimpan (scripts/frame-hash-baseline.json): perilaku ekspor harus
+// identik, jadi satu hash berbeda = gagal (exit 1).
 //
-//   node scripts/frame-hash.mjs            # pakai dist/ yang sudah ada
-//   node scripts/frame-hash.mjs --build    # npm run build dulu
-//   node scripts/frame-hash.mjs --out dir  # simpan juga PNG-nya ke dir
+//   node scripts/frame-hash.mjs                  # bandingkan dengan baseline
+//   node scripts/frame-hash.mjs --build          # npm run build dulu
+//   node scripts/frame-hash.mjs --out dir        # simpan juga PNG-nya ke dir
+//   node scripts/frame-hash.mjs --update-baseline  # tulis ulang baseline
+//
+// Baseline sengaja hanya diperbarui lewat perintah terpisah
+// (`npm run frame-hash:update`) supaya perubahan hasil ekspor tidak lolos diam-diam.
 //
 // Chrome dikendalikan lewat CDP di atas pipe (--remote-debugging-pipe), sama
 // seperti scripts/smoke-test.mjs. Hash dihitung di dalam halaman dengan
@@ -14,11 +19,15 @@ import http from 'node:http';
 import os from 'node:os';
 import path from 'node:path';
 
+import {findBrowser} from './find-browser.mjs';
+
 const root = path.resolve(import.meta.dirname, '..');
 const dist = path.join(root, 'dist');
+const BASELINE = path.join(root, 'scripts', 'frame-hash-baseline.json');
 const TIMES = [0, 3000, 7000, 10000, 14400, 19500];
 const args = process.argv.slice(2);
 const wantBuild = args.includes('--build');
+const wantUpdate = args.includes('--update-baseline');
 const outIndex = args.indexOf('--out');
 const outDir = outIndex !== -1 ? path.resolve(args[outIndex + 1] || '') : null;
 
@@ -34,17 +43,30 @@ if (!fs.existsSync(path.join(dist, 'index.html'))) {
   process.exit(1);
 }
 
-const candidates = [
-  process.env.CHROME_BIN,
-  'google-chrome',
-  'google-chrome-stable',
-  'chromium',
-  'chromium-browser',
-].filter(Boolean);
-const chrome = candidates.find((candidate) => {
-  if (candidate.includes('/')) return fs.existsSync(candidate);
-  return spawnSync('which', [candidate], {encoding: 'utf8'}).status === 0;
-});
+function readBaseline() {
+  let raw;
+  try {
+    raw = fs.readFileSync(BASELINE, 'utf8');
+  } catch {
+    return null;
+  }
+  try {
+    const parsed = JSON.parse(raw);
+    if (!parsed || !Array.isArray(parsed.frames)) return null;
+    return parsed;
+  } catch {
+    return null;
+  }
+}
+
+const baseline = readBaseline();
+if (!wantUpdate && !baseline) {
+  console.error('frame-hash: baseline belum ada atau rusak di scripts/frame-hash-baseline.json.');
+  console.error('frame-hash: isi baseline dengan `npm run frame-hash:update` (hanya bila perubahan hasil ekspor memang disengaja).');
+  process.exit(1);
+}
+
+const chrome = findBrowser();
 if (!chrome) {
   console.error('frame-hash: browser tidak ditemukan. Set CHROME_BIN ke path Chrome/Chromium.');
   process.exit(1);
@@ -209,6 +231,38 @@ try {
     results.push({ms: info.ms, sha256: info.sha256, bytes: info.bytes});
     console.log(`${String(ms).padStart(5, ' ')} ms  ${info.sha256}  ${info.bytes} bytes`);
     try { await send('HeapProfiler.collectGarbage', {}, sessionId); } catch { /* opsional */ }
+  }
+
+  if (wantUpdate) {
+    const commit = spawnSync('git', ['rev-parse', 'HEAD'], {cwd: root, encoding: 'utf8'}).stdout?.trim() || null;
+    const body = {commit, frames: results.map(({ms, sha256, bytes}) => ({ms, sha256, bytes}))};
+    fs.writeFileSync(BASELINE, `${JSON.stringify(body, null, 2)}\n`);
+    console.log(`frame-hash: baseline diperbarui di scripts/frame-hash-baseline.json (${results.length} titik waktu, commit ${commit || 'tidak diketahui'})`);
+  } else {
+    const expectedByMs = new Map(baseline.frames.map((frame) => [Number(frame.ms), frame]));
+    const measuredMs = new Set(TIMES);
+    const broken = [];
+    for (const result of results) {
+      const expected = expectedByMs.get(result.ms);
+      if (!expected) {
+        broken.push(`${result.ms} ms: tidak ada di baseline (terukur ${result.sha256})`);
+        continue;
+      }
+      if (expected.sha256 !== result.sha256) {
+        broken.push(`${result.ms} ms: beda\n    baseline ${expected.sha256} (${expected.bytes} bytes)\n    terukur  ${result.sha256} (${result.bytes} bytes)`);
+      }
+    }
+    for (const frame of baseline.frames) {
+      if (!measuredMs.has(Number(frame.ms))) broken.push(`${frame.ms} ms: ada di baseline tetapi tidak diukur lagi`);
+    }
+    if (broken.length) {
+      console.error(`frame-hash: GAGAL — ${broken.length} dari ${results.length} titik waktu berbeda dari baseline (commit ${baseline.commit || 'tidak diketahui'}):`);
+      for (const line of broken) console.error(`  ${line}`);
+      console.error('frame-hash: bila perubahan hasil ekspor memang disengaja, jalankan `npm run frame-hash:update` dan tinjau diff scripts/frame-hash-baseline.json.');
+      failure.code = 1;
+    } else {
+      console.log(`frame-hash: OK — ${results.length} dari ${results.length} titik waktu sama dengan baseline (commit ${baseline.commit || 'tidak diketahui'})`);
+    }
   }
 } catch (error) {
   console.error('frame-hash: GAGAL —', error.message);
