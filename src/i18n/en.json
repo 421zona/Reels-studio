@@ -940,6 +940,22 @@
     "analyticsNote": "Anonymous visit statistics (GoatCounter, no cookies). Video & audio are never uploaded.",
     "copyright": "Copyright © 2026 421zona."
   },
+  "masukan": {
+    "title": "Send feedback",
+    "namaLabel": "Nickname (optional)",
+    "namaPlaceholder": "e.g. Ari",
+    "isiLabel": "Feedback",
+    "isiPlaceholder": "Write your feedback or the problem you ran into…",
+    "hint": "Don't include full names or personal data. The app version and phone type are sent along.",
+    "kirim": "Send",
+    "mengirim": "Sending…",
+    "terkirim": "Sent, thank you!",
+    "ditolak": "Could not send yet. Try again later.",
+    "gagal": "Failed to send. Check your internet, then try again.",
+    "errNamaPanjang": "Nickname is 40 characters max.",
+    "errPendek": "Feedback needs at least 3 characters.",
+    "errPanjang": "Feedback is 1000 characters max."
+  },
   "voiceOver": {
     "wayMask": "Record yourself, then disguise it with Voice character.",
     "wayApp": "Copy the script, paste it into a text-to-speech app, then upload the result.",

@@ -33,6 +33,7 @@ import {SHARIA_FORBIDDEN_TERMS, SHARIA_FORBIDDEN_ICON_TERMS, escapeRegexLite, fi
 import {computeAdaptiveFontSize, breakWordToFit, buildHeadlineSegments, HEADLINE_MIN_SIZE, TEXT_SAFE_TOP, TEXT_SAFE_BOTTOM, TEXT_SAFE_LEFT, TEXT_SAFE_RIGHT, drawSceneIconCanvas, renderSceneToCanvas as renderSceneToCanvasCore, buildVideoBackdropCanvas, drawPersistentStepBarCanvas, drawVisualAnchorCanvas, easeOutCubic, easeOutBack, getVignetteCanvas, getGrainTileCanvas, getGrainPattern} from './render/canvas.js';
 import {resolveIconDef, detectThemeCategory, keywordContextAllowed, keywordMatchInfo, keywordMatchesText, keywordMatchWeight, getMatchedKeywords, scoreIconForScene, computeMappedIconsForCurrentTheme} from './icons/mapping.js';
 import {splitScriptToScenes} from './lib/split-script.js';
+import {kirimMasukan, periksaIsian} from './lib/masukan.js';
 
       (function () {
         'use strict';
@@ -11840,6 +11841,127 @@ import {splitScriptToScenes} from './lib/split-script.js';
           safeOn(toggleSoundBtn, 'click', hideExportCheckBanner);
         }
 
+        // ---- Kirim masukan dari aplikasi (disamakan dengan Murajaah-play MP-23) ----
+        // Tampilan saja: semua pemeriksaan, penyusunan JSON, dan pengiriman ada
+        // di src/lib/masukan.js. Draf isian disimpan terpisah dari riwayat supaya
+        // tulisan pengguna tidak hilang saat memuat ulang, dan kegagalan kirim
+        // tidak pernah menghapus tulisan.
+        var VERSI_MASUKAN = 'reel-studio-v4';
+        var KUNCI_DRAF_MASUKAN = 'reelstudio_masukan_draf_v1';
+
+        function bindMasukanForm() {
+          var form = document.getElementById('formMasukan');
+          if (!form) return;
+          var inpNama = document.getElementById('masukanNama');
+          var inpIsi = document.getElementById('masukanIsi');
+          var inpJebakan = document.getElementById('masukanJebakan');
+          var btn = document.getElementById('btnKirimMasukan');
+          var btnTeks = document.getElementById('btnKirimMasukanTeks');
+          var statusEl = document.getElementById('masukanStatus');
+          var sedangKirim = false;
+
+          function ambilIsian() {
+            return {
+              nama: inpNama ? inpNama.value : '',
+              masukan: inpIsi ? inpIsi.value : '',
+              jebakan: inpJebakan ? inpJebakan.value : '',
+            };
+          }
+
+          function simpanDraf() {
+            try {
+              var isian = ambilIsian();
+              localStorage.setItem(KUNCI_DRAF_MASUKAN, JSON.stringify({ nama: isian.nama, masukan: isian.masukan }));
+            } catch (_) {
+              // Penyimpanan penuh atau diblokir: isian tetap ada selama halaman terbuka.
+            }
+          }
+
+          function pulihkanDraf() {
+            try {
+              var teks = localStorage.getItem(KUNCI_DRAF_MASUKAN);
+              if (!teks) return;
+              var draf = JSON.parse(teks);
+              if (inpNama && typeof draf?.nama === 'string') inpNama.value = draf.nama;
+              if (inpIsi && typeof draf?.masukan === 'string') inpIsi.value = draf.masukan;
+            } catch (_) {
+              // Draf rusak diabaikan; isian dimulai kosong.
+            }
+          }
+
+          function tampilkanStatus(pesan, gagal) {
+            if (!statusEl) return;
+            statusEl.textContent = pesan;
+            if (gagal) statusEl.classList.add('is-error');
+            else statusEl.classList.remove('is-error');
+            statusEl.hidden = false;
+          }
+
+          function aturTombol(mengirim) {
+            if (btn) btn.disabled = mengirim;
+            if (btnTeks) {
+              var kunci = mengirim ? 'masukan.mengirim' : 'masukan.kirim';
+              btnTeks.setAttribute('data-i18n', kunci);
+              btnTeks.textContent = t(kunci) || (mengirim ? 'Mengirim…' : 'Kirim');
+            }
+          }
+
+          function pesanGalat(periksa) {
+            if (periksa.galat.masukan === 'terlalu-pendek') return t('masukan.errPendek');
+            if (periksa.galat.masukan === 'terlalu-panjang') return t('masukan.errPanjang');
+            if (periksa.galat.nama === 'nama-panjang') return t('masukan.errNamaPanjang');
+            return '';
+          }
+
+          form.addEventListener('submit', async function (event) {
+            event.preventDefault();
+            if (sedangKirim) return;
+            var isian = ambilIsian();
+            var periksa = periksaIsian({ nama: isian.nama, masukan: isian.masukan });
+            if (!periksa.sah) {
+              tampilkanStatus(pesanGalat(periksa), true);
+              return;
+            }
+
+            sedangKirim = true;
+            aturTombol(true);
+            tampilkanStatus(t('masukan.mengirim'), false);
+
+            var hasil;
+            try {
+              hasil = await kirimMasukan({
+                nama: periksa.nilai.nama,
+                masukan: periksa.nilai.masukan,
+                versi: VERSI_MASUKAN,
+                jebakan: isian.jebakan,
+              });
+            } catch (_) {
+              hasil = { status: 'gagal', sebab: 'jaringan' };
+            } finally {
+              sedangKirim = false;
+              aturTombol(false);
+            }
+
+            if (hasil.status === 'terkirim') {
+              tampilkanStatus(t('masukan.terkirim'), false);
+              if (inpIsi) inpIsi.value = '';
+              simpanDraf();
+              return;
+            }
+            if (hasil.status === 'ditolak') {
+              tampilkanStatus(t('masukan.ditolak'), true);
+              return;
+            }
+            // Offline, lewat batas waktu, atau gagal jaringan: tulisan tetap utuh.
+            tampilkanStatus(t('masukan.gagal'), true);
+            simpanDraf();
+          });
+
+          if (inpNama) inpNama.addEventListener('input', simpanDraf);
+          if (inpIsi) inpIsi.addEventListener('input', simpanDraf);
+          pulihkanDraf();
+        }
+
         // Initialize safely once DOM is ready
         var hasInitialized = false;
 
@@ -11927,6 +12049,7 @@ import {splitScriptToScenes} from './lib/split-script.js';
             bindThemePanel();
             bindTemplateEditor();
             bindProductionFeatures();
+            bindMasukanForm();
             bindControls();
             bindGlobalAudioUnlock();
             bindLanguageSwitcher();

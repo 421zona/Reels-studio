@@ -20,6 +20,7 @@
     "sw-cache-test": "node scripts/sw-cache-test.mjs",
     "script-test": "node scripts/split-script-test.mjs",
     "sharia-test": "node scripts/sharia-test.mjs",
+    "masukan-test": "node scripts/masukan-test.mjs",
     "frame-hash": "node scripts/frame-hash.mjs"
   },
   "dependencies": {

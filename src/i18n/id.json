@@ -941,6 +941,22 @@
     "analyticsNote": "Statistik kunjungan anonim (GoatCounter, tanpa cookie). Video & suara tidak pernah diunggah.",
     "copyright": "Hak cipta © 2026 421zona."
   },
+  "masukan": {
+    "title": "Kirim masukan",
+    "namaLabel": "Nama panggilan (boleh kosong)",
+    "namaPlaceholder": "Contoh: Ari",
+    "isiLabel": "Masukan",
+    "isiPlaceholder": "Tulis masukan atau kendala yang kamu temui…",
+    "hint": "Jangan tulis nama lengkap atau data pribadi. Versi aplikasi dan jenis HP ikut terkirim.",
+    "kirim": "Kirim",
+    "mengirim": "Mengirim…",
+    "terkirim": "Terkirim, terima kasih!",
+    "ditolak": "Belum bisa terkirim. Coba lagi nanti.",
+    "gagal": "Gagal terkirim. Cek internet, lalu coba lagi.",
+    "errNamaPanjang": "Nama panggilan maksimal 40 karakter.",
+    "errPendek": "Masukan minimal 3 karakter.",
+    "errPanjang": "Masukan maksimal 1000 karakter."
+  },
   "voiceOver": {
     "wayMask": "Rekam sendiri, lalu samarkan lewat Karakter suara.",
     "wayApp": "Salin naskah, tempel ke aplikasi teks-ke-suara, lalu unggah hasilnya.",

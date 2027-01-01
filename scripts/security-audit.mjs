@@ -11,7 +11,13 @@ const root = rootArg !== -1 && process.argv[rootArg + 1]
   ? path.resolve(process.argv[rootArg + 1])
   : path.resolve(__dirname, '..');
 
-const ALLOWED_ORIGINS = new Set(['https://gc.zgo.at', 'https://reelstudio.goatcounter.com']);
+const ALLOWED_ORIGINS = new Set([
+  'https://gc.zgo.at',
+  'https://reelstudio.goatcounter.com',
+  // Lembar masukan (Google Apps Script) — sama dengan Murajaah-play MP-23.
+  'https://script.google.com',
+  'https://script.googleusercontent.com',
+]);
 const OWN_ORIGINS = new Set(['https://421zona.github.io']);
 const results = [];
 

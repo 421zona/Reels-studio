@@ -7544,3 +7544,38 @@ body.is-record-mode.record-playing .record-overlay {
     min-width: 0;
   }
 }
+
+
+/* Kirim masukan dari aplikasi (MP-23): kartu kecil di dalam "Opsi lainnya". */
+.masukan-group .masukan-sub-label {
+  display: block;
+  margin: 8px 0 4px;
+  font-size: 13px;
+  opacity: 0.8;
+}
+.masukan-group .masukan-isi {
+  min-height: 96px;
+  resize: vertical;
+}
+.masukan-keterangan {
+  margin: 8px 0 10px;
+  font-size: 12px;
+  line-height: 1.5;
+  opacity: 0.7;
+}
+.masukan-jebakan[hidden] {
+  display: none;
+}
+.masukan-status {
+  margin: 10px 0 0;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.4;
+  color: #2f6b3c;
+}
+.masukan-status.is-error {
+  color: #a8321f;
+}
+.masukan-group #btnKirimMasukan {
+  min-width: 120px;
+}

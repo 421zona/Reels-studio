@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://gc.zgo.at 'sha256-ZYb110IbndBW0moS9dAb/5QxoDlM3oQ/cgqwF1tcw68='; connect-src 'self' https://gc.zgo.at https://reelstudio.goatcounter.com; worker-src 'self' blob:; child-src 'self' blob:; style-src 'self'; img-src 'self' data: blob: https://gc.zgo.at https://reelstudio.goatcounter.com; media-src 'self' data: blob:; font-src 'self' data:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://gc.zgo.at 'sha256-ZYb110IbndBW0moS9dAb/5QxoDlM3oQ/cgqwF1tcw68='; connect-src 'self' https://gc.zgo.at https://reelstudio.goatcounter.com https://script.google.com https://script.googleusercontent.com; worker-src 'self' blob:; child-src 'self' blob:; style-src 'self'; img-src 'self' data: blob: https://gc.zgo.at https://reelstudio.goatcounter.com; media-src 'self' data: blob:; font-src 'self' data:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests" />
     <title>Reel Studio — Reels Faceless Tanpa Musik (9:16)</title>
     <meta
       name="description"
@@ -880,6 +880,48 @@
                 </button>
               </div>
 
+                  <!-- Kirim masukan dari aplikasi (disamakan dengan Murajaah-play MP-23) -->
+                  <div class="field-group masukan-group" id="masukanGroup">
+                    <div class="field-label-row">
+                      <span class="field-label" data-i18n="masukan.title">Kirim masukan</span>
+                    </div>
+                    <form id="formMasukan" novalidate>
+                      <label class="field-label masukan-sub-label" for="masukanNama" data-i18n="masukan.namaLabel">Nama panggilan (boleh kosong)</label>
+                      <input
+                        class="field-input"
+                        type="text"
+                        id="masukanNama"
+                        name="nama"
+                        maxlength="40"
+                        autocomplete="off"
+                        enterkeyhint="next"
+                        data-i18n-placeholder="masukan.namaPlaceholder"
+                        placeholder="Contoh: Ari"
+                      />
+                      <label class="field-label masukan-sub-label" for="masukanIsi" data-i18n="masukan.isiLabel">Masukan</label>
+                      <textarea
+                        class="field-input masukan-isi"
+                        id="masukanIsi"
+                        name="masukan"
+                        rows="3"
+                        maxlength="1000"
+                        required
+                        data-i18n-placeholder="masukan.isiPlaceholder"
+                        placeholder="Tulis masukan atau kendala yang kamu temui…"
+                      ></textarea>
+                      <p class="masukan-keterangan" id="masukanKeterangan" data-i18n="masukan.hint">
+                        Jangan tulis nama lengkap atau data pribadi. Versi aplikasi dan jenis HP ikut terkirim.
+                      </p>
+                      <!-- Kolom jebakan robot: tersembunyi dari pengguna, pembaca layar, dan urutan Tab. -->
+                      <div class="masukan-jebakan" aria-hidden="true" hidden>
+                        <label for="masukanJebakan">Jebakan</label>
+                        <input id="masukanJebakan" name="jebakan" type="text" tabindex="-1" autocomplete="off" />
+                      </div>
+                      <button type="submit" class="btn btn-secondary" id="btnKirimMasukan">
+                        <span id="btnKirimMasukanTeks" data-i18n="masukan.kirim">Kirim</span>
+                      </button>
+                      <p class="masukan-status" id="masukanStatus" role="status" aria-live="polite" hidden></p>
+                    </form>
                   </div>
                 </div>
               </details>
