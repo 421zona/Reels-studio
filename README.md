@@ -18,16 +18,17 @@ Aplikasi studio motion graphic vertikal **9:16 (1080×1920)** untuk membuat Reel
 - **QC Syariat & Riwayat Lokal**: Pemeriksaan konten otomatis dan penyimpanan riwayat & antrean secara lokal di `localStorage`.
 - **Dwibahasa (ID | EN)**: Pergantian bahasa instan dan tersimpan otomatis.
 - **PWA Siap Offline**: Dapat dipasang ke layar utama (*Add to Home Screen*) dan tetap bisa dibuka saat koneksi terputus.
+- **Kirim Masukan**: Di lipatan *Opsi lainnya* ada kartu *Kirim masukan* (nama panggilan boleh kosong + isi masukan 3–1000 karakter). Isi dikirim lewat lembar Google Apps Script yang sama dengan Murajaah-play: hanya nama panggilan, isi masukan, versi aplikasi, dan ringkasan perangkat (mis. "Android 14, Chrome") — bukan video, suara, atau user agent utuh. Draf disimpan di `localStorage` (`reelstudio_masukan_draf_v1`); kalau gagal terkirim, tulisan tetap utuh. Mesin murni di `src/lib/masukan.js`, tes `npm run masukan-test`.
 
 ---
 
 ## Keamanan, Analitik & Privasi
 
 - **Analitik Ringan (GoatCounter)**: Kami hanya menghitung jumlah kunjungan, tanpa cookie dan tanpa data pribadi.
-- **100% Client-Side**: Reel Studio berjalan sepenuhnya di browser pengguna tanpa backend API dan tanpa panggilan LLM/server eksternal.
+- **100% Client-Side**: Reel Studio berjalan sepenuhnya di browser pengguna tanpa backend API dan tanpa panggilan LLM/server eksternal. Satu-satunya kiriman ke luar adalah formulir *Kirim masukan* (opsional, lewat Google Apps Script) dan hitungan kunjungan GoatCounter.
 - **Tanpa API Key di Frontend**: Tidak ada API key, token, secret, atau kredensial apa pun yang tertanam di kode sumber maupun hasil build `dist/`.
 - **Service Worker Aman**: `sw.js` hanya menyimpan cache *app shell* dan aset statis same-origin, serta secara eksplisit tidak menyimpan cache skrip analitik GoatCounter, endpoint `/api/`, `/auth/`, header `Authorization`, maupun permintaan sensitif.
-- **CSP & SRI GoatCounter**: `index.html` memasang meta Content-Security-Policy dengan `default-src 'self'`, `object-src 'none'`, `base-uri 'self'`, dan `script-src` yang **tidak memakai `unsafe-inline`** — bootstrap kecil di `<head>` diizinkan lewat hash SHA-256, sedangkan seluruh logika aplikasi dimuat sebagai modul eksternal dari `src/studio.js`. Endpoint analitik dibatasi ke `gc.zgo.at` dan `reelstudio.goatcounter.com` (tanpa wildcard), dengan URL skrip `https://` eksplisit, `crossorigin="anonymous"`, dan SRI resmi `sha384-atnOLvQb9t+jTSipvd75X2yginT4PjVbqDdlJAmxMm+wYElFmeR6EmLP5bYeoRVQ`. Versi terpin tidak menerima pembaruan otomatis, jadi hash/URL perlu diperbarui manual saat upgrade. Catatan: meta CSP tidak bisa menetapkan `frame-ancestors`, jadi proteksi clickjacking bergantung pada header server.
+- **CSP & SRI GoatCounter**: `index.html` memasang meta Content-Security-Policy dengan `default-src 'self'`, `object-src 'none'`, `base-uri 'self'`, dan `script-src` yang **tidak memakai `unsafe-inline`** — bootstrap kecil di `<head>` diizinkan lewat hash SHA-256, sedangkan seluruh logika aplikasi dimuat sebagai modul eksternal dari `src/studio.js`. Endpoint analitik dibatasi ke `gc.zgo.at` dan `reelstudio.goatcounter.com` (tanpa wildcard), dengan URL skrip `https://` eksplisit, `crossorigin="anonymous"`, dan SRI resmi `sha384-atnOLvQb9t+jTSipvd75X2yginT4PjVbqDdlJAmxMm+wYElFmeR6EmLP5bYeoRVQ`. `connect-src` juga mengizinkan `script.google.com` + `script.googleusercontent.com` untuk formulir *Kirim masukan*. Versi terpin tidak menerima pembaruan otomatis, jadi hash/URL perlu diperbarui manual saat upgrade. Catatan: meta CSP tidak bisa menetapkan `frame-ancestors`, jadi proteksi clickjacking bergantung pada header server.
 
 ---
 
@@ -65,6 +66,7 @@ Aplikasi studio motion graphic vertikal **9:16 (1080×1920)** untuk membuat Reel
 │       └── icon.svg
 └── src/
     ├── studio.js               # Seluruh logika aplikasi (dimuat sebagai modul, bukan inline)
+    ├── lib/masukan.js          # Mesin kirim masukan (validasi, JSON, kirim, batas waktu)
     ├── i18n/                   # Kamus Bahasa Indonesia (id.json) & English (en.json)
     ├── i18n-bridge.ts
     └── video-muxer-bridge.ts
